@@ -1,0 +1,12 @@
+# Infrastructure roadmap
+
+**Purpose and scope.** Owns proposed implementation order and acceptance gates. Baseline 2026-11-29. Work below requires its own approved change scope. See [unknowns and gaps](gap-analysis.md) for evidence collection and [ADR catalog](../decisions/README.md) for unsettled technology.
+
+| Order | Work | Acceptance evidence |
+|---|---|---|
+| 1 | Protect OpenBranch data and ownership. Address G01–G03 first. Read current job settings and edge/management policy, then authorize a scheduled off-host archive and isolated rehearsal. Resolve IaC dispositions before any apply | Fresh PostgreSQL+originals point, manifest, independent checksums and measured app+gateway restore against approved workload targets. Reviewed 105/106/108 actions and reachability policy. [Management](../decisions/ADR-001-management.md) · [Protection](../decisions/ADR-006-protection.md) |
+| 2 | Establish independent observation and safe releases. Address G04, G10 and G12. Run outside-in probes and validate staging promotion/rollback | A Mini outage generates and clears an alert outside Vietnam. Traced immutable digest, reviewed release and recovery path. Coverage and failure intervals recorded. [Protection](../decisions/ADR-006-protection.md) · [Deployment](../operations/deployment.md) |
+| 3 | Prepare local recovery capacity and physical/network evidence. Address G05 and G07–G09 before selecting storage or voting | Verified stable LAN and link constraints, measured capacity including restart overhead, current storage topology and isolated local recovery. Combined node/witness/partition failure cases planned. [Compute](../decisions/ADR-002-compute.md) · [Storage](../decisions/ADR-003-storage.md) · [Networking](../decisions/ADR-004-network.md) |
+| 4 | Prove Canada restore and return path. Address G06 and G10 using approved data and measured transfer | Usable independent point, isolated restore, validated external route, measured RTO/RPO and one write-capable origin through failback. Use results to select standby tier. [Ingress](../decisions/ADR-005-ingress.md) · [Protection](../decisions/ADR-006-protection.md) |
+| 5 | Reassess local HA and geographic automation using work above | Rehearsed N+1, fencing, votes and storage/ingress recovery. Continuous end-to-end SLI evidence before any 99.9% claim. [Reliability](../architecture/reliability.md) |
+| Parallel | Inventory specialized compute when available (G11) | Verified lifecycle, power and workload performance without a quorum dependency. [Compute](../decisions/ADR-002-compute.md) |
