@@ -32,6 +32,24 @@ reported roughly 190–230 ms. Sustained UDP jitter and WAN ceiling remain unkno
 
 At 05:04–05:15 UTC a capped HTTPS download of ~2.3 MiB from the existing Proxmox Web UI succeeded in each Mini–Lenovo direction over tailnet IPv4. The Mini received 263,658 B/s and Lenovo received 262,599 B/s (~2.1 Mb/s each), with `curl --limit-rate 256K`, one connection and a 25-second timeout. This establishes a bounded application transfer. WAN ceiling, storage replication throughput and large restore behavior remain UNKNOWN.
 
+**VERIFIED · 14:00–14:15 UTC refresh.** Ansible reached all three hosts.
+Lenovo's SSH identity verified on both tailnet address families. VN-to-Canada
+tests used Seattle DERP and Canada-to-Mini used Singapore DERP. Warm RTT
+was 189–214 ms with 3/3 replies per tested path, and the first VN samples
+were 552–619 ms. A separate operator-to-Lenovo probe selected direct IPv6
+at 261 ms. Each of Mini→Lenovo, Ryzen→Lenovo and Lenovo→Mini completed one
+2.25–2.33 MiB HTTPS transfer at the 256 KiB/s cap in about 9.0–9.3 seconds.
+Three success samples establish the tested rate. Transfer failure rates,
+incremental volume and a daily backup completion window require longer
+measurement.
+
+**BLOCKED_PHYSICAL_ACCESS · Ryzen Ethernet.** The NIC again negotiated
+100 Mb/s full-duplex. RX and TX errors were zero at the sample, with four
+cumulative TX drops. Kernel logs contain earlier link-down events.
+Inspect or replace the cable and test another switch port on site. Accept
+after stable 1 Gb/s full-duplex with verified error counts and bounded
+throughput. Mini and Lenovo remained at 1 Gb/s full-duplex.
+
 | Boundary | Observed listeners and policy |
 |---|---|
 | All three hosts | TCP 22, 111, 3128, 8006 and UDP 111, 41641 on wildcard or broadly bound addresses. PVE firewall reports `disabled/running`. The nftables unit was active. IPv4 and IPv6 iptables default INPUT and FORWARD policies were ACCEPT, each with a chain rule. Effective end-to-end filtering, router policy and Internet reachability remain UNKNOWN. |

@@ -37,3 +37,20 @@ Proxmox capacity is in GiB converted from its KiB output. Directory availability
 The former Research Hub host bind path was outside the managed guest volumes. Its backing datastore was inactive at retirement and its contents remain unverified. See the [retirement record](configuration-drift.md).
 
 Current LVM-thin guest disks lack the ZFS backend required by native local Proxmox storage replication. No dedicated backup storage is active on Mini. Directory availability on Ryzen and Lenovo is shared host space, not a reserved retention budget. Keep thin data and metadata headroom separate from filesystem free space.
+
+**VERIFIED · 14:04 UTC refresh.** Mini had 31 GiB available on its system
+filesystem and 199.5 GiB available in mini-sata. Both inactive storage paths
+resolve to the system filesystem without their expected devices. Proxmox
+reports both inactive and `is_mountpoint 1` protects native jobs. Ryzen had
+83 GiB free on the existing archive filesystem and 336 GiB free in local-lvm.
+Lenovo had 59 GiB free on its system filesystem and 141 GiB in local-lvm,
+both on one SATA SSD. Its USB media remains unmounted and unsuitable for
+backup or restore based on current evidence.
+
+**BLOCKED_PHYSICAL_ACCESS · Mini USB.** The kernel logged repeated USB
+resets on an enumerated mass-storage port. The 500 GB Hitachi is visible and
+unmounted. The configured 1 TB backup filesystem and the three former
+archive members have no active mount. Keep the paths inactive until an
+on-site operator compares filesystem IDs with the private fstab history,
+checks cables and power, and confirms stable enumeration, SMART and expected
+contents. Review the mount plan before enabling any scheduled jobs.

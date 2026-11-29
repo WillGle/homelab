@@ -1,10 +1,18 @@
 # ADR-006 · Backup server, independent monitoring and Canada standby
 
-**Decision · PROPOSED versioned off-host backup and independent Canada probe. PBS placement and standby tier BLOCKED.** First prove restore and alert delivery using an authorized consistent copy.
+**Decision · VERIFIED manual off-host VN data point and Canada public read
+probe.** Scheduling, encrypted geographic copies, independent alert delivery
+and the standby tier remain gated.
 
 **Purpose, context and problem.** Protect production data and detect failure of the site that currently hosts both production and its monitoring. [Backup evidence](../concepts/backup-and-dr.md) · [Observability evidence](../concepts/observability.md)
 
-**Constraints and evidence.** A local historical restore is documented and archive checksums match. Scheduled production backup, Canada retention and actual site restore timing remain UNKNOWN. Canada native IPv6 verified the public route. Approve data transfer scope and key custody before copying data.
+**Constraints and evidence.** The 2026-11-29 production capture matched 10
+database file references and has a second, checksum-verified copy on Ryzen.
+Lenovo has 59 GiB free on the system filesystem and 141 GiB thin available
+on the same SSD. Native IPv6 works for bounded external probes from the host.
+The mounted Lenovo system disk can fit a bounded pilot copy, but growth,
+independent device capacity, guest networking and long-term retention need
+validation. Approve transfer scope and key custody first.
 
 | Alternative | Trade-offs and consequences |
 |---|---|
@@ -15,3 +23,21 @@
 | Cold, warm or hot Canada standby | Cold uses fewer resources and requires restore on failure. Warm can reduce setup time if kept current. Hot needs proven replication, automated routing, data readiness, fencing, operator coverage and tested failback |
 
 **Reconsideration.** Measure data growth, retain/recover workspace, backup age, restore time and notification delivery during Vietnam loss. Evaluate PBS and cold/warm/hot using those measurements and approved service and data objectives. Geographic standby must work without access to credentials, DNS or configuration stored only in Vietnam.
+
+The initial Canada recovery review can authorize one encrypted 14:08 UTC
+data point plus the separately verified image archives. Use an operator
+recovery key held outside Vietnam and a bounded destination with at least
+16 GiB of remaining host filesystem headroom if it stores the pilot copy.
+Verify the transferred ciphertext checksum, decryption on an isolated
+receiver, and retention independence before any scheduler is enabled.
+Roll back the pilot by removing only its newly created copy after confirming
+the operator and Ryzen copies. Consider a dedicated PBS VM only when
+measured growth and isolated restore space fit an approved datastore.
+Keep PBS installation off the live hypervisor.
+
+Start with a cold Canada rehearsal. The local 4-second application restore
+measures only the data and web process after images are ready. The
+2.1 Mb/s bounded transfer sample establishes the tested rate. Warm standby
+would need a measured asynchronous refresh interval, safe write isolation
+and enough reserved resources. Hot standby remains blocked by unverified
+capacity, fencing, routing, and single-writer promotion and failback.

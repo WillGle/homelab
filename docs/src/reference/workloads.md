@@ -22,8 +22,16 @@ CPU is the PVE reported fraction ×100. Day peaks are maxima of retained RRD sam
 | 102 | Both | Baseline and Docker | P2, runner registration/rebuild rehearsal UNKNOWN |
 | 103 | Both | Baseline and Docker | P1, local monitoring and retention/restore UNKNOWN |
 | 104 | Both | Baseline and Docker | P2, media-volume restore UNKNOWN |
-| 106 | Neither | Absent | P2, staging archive checksum verified on Ryzen. Rehearsal UNKNOWN |
+| 106 | Operator-owned, adoption rehearsal failed | Operator runtime with OpenBranch release ownership | P2, historical staging archive checksum verified on Ryzen |
 | 107 | Neither | Absent | Recovery evidence, no live service. See [backup history](../concepts/backup-and-dr.md) |
-| 108 | Neither | Absent | P0 with 100. Historical pre-launch archive exists. Current recovery point and readiness UNKNOWN |
+| 108 | Operator-owned, adoption rehearsal failed | Read-only production backup play. Operator runtime with OpenBranch release ownership | P0 with 100. Current PostgreSQL, originals and ingress configuration captured and checked |
 
-Ansible scope means inventory membership and applicable playbooks. No guest has active Proxmox HA. Individual HA eligibility is UNKNOWN pending the [compute gates](../concepts/compute.md#ha-and-quorum-topology). Specialized-node guest and workload inventory are UNKNOWN.
+The 14:03 UTC inspection confirmed both 106 and 108 are unprivileged Debian
+containers with 3 vCPU, 512 MiB swap, nesting, keyctl, one DHCP NIC on vmbr0
+and no additional PVE mounts. Each runs a separate Docker Compose project
+with web, worker, a healthy PostgreSQL 16 container and separate database and
+originals volumes. The running image identities matched across environments.
+See the [application boundary](https://github.com/WillGle/homelab/blob/main/apps/openbranch/README.md)
+and [adoption rehearsal](../how-to/terraform-migration.md#openbranch-adoption-rehearsal).
+
+No guest has active Proxmox HA. Individual HA eligibility is UNKNOWN pending the [compute gates](../concepts/compute.md#ha-and-quorum-topology). Specialized-node guest and workload inventory are UNKNOWN.

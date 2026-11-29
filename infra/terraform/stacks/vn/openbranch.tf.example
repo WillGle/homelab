@@ -1,0 +1,83 @@
+# Adoption rehearsal only. Both imports plan replacement with bpg/proxmox 0.70.1.
+# See the Terraform migration report before loading this into an operational root.
+resource "proxmox_virtual_environment_container" "openbranch_staging" {
+  node_name     = local.lxc_node
+  vm_id         = local.inventory.all.children.site_vn.children.vn_guests.hosts["staging-01"].vmid
+  unprivileged  = true
+  started       = true
+  start_on_boot = false
+
+  initialization {
+    hostname = "staging-01"
+    ip_config {
+      ipv4 {
+        address = "dhcp"
+      }
+    }
+  }
+
+  cpu {
+    cores = 3
+  }
+
+  memory {
+    dedicated = 4096
+    swap      = 512
+  }
+
+  disk {
+    datastore_id = local.storage_tiers.tier2_apps
+    size         = 20
+  }
+
+  network_interface {
+    name   = "eth0"
+    bridge = "vmbr0"
+  }
+
+  features {
+    nesting = true
+    keyctl  = true
+  }
+}
+
+resource "proxmox_virtual_environment_container" "openbranch_prod" {
+  node_name     = local.lxc_node
+  vm_id         = local.inventory.all.children.site_vn.children.vn_guests.hosts["openbranch-prod"].vmid
+  unprivileged  = true
+  started       = true
+  start_on_boot = true
+
+  initialization {
+    hostname = "openbranch-prod"
+    ip_config {
+      ipv4 {
+        address = "dhcp"
+      }
+    }
+  }
+
+  cpu {
+    cores = 3
+  }
+
+  memory {
+    dedicated = 6144
+    swap      = 512
+  }
+
+  disk {
+    datastore_id = local.storage_tiers.tier2_apps
+    size         = 128
+  }
+
+  network_interface {
+    name   = "eth0"
+    bridge = "vmbr0"
+  }
+
+  features {
+    nesting = true
+    keyctl  = true
+  }
+}

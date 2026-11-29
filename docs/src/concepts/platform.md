@@ -31,7 +31,8 @@ The operator administers the Canadian hardware, PVE host, host network configura
 
 ## Current platform architecture
 
-**Current · deployed service and recovery boundaries.** Solid arrows are an active service path. The dashed arrow is a historical manual archive transfer.
+**Current · verified service and recovery boundaries.** Arrows show an active
+service path, the manual recovery point or a bounded probe, as labeled.
 
 ```mermaid
 flowchart LR
@@ -44,15 +45,17 @@ flowchart LR
             N["Staging and other workloads"]
         end
         subgraph R["Ryzen · single-node cluster"]
-            B["Historical archives"]
+            B["Verified production data point"]
             X["Stopped restore guest"]
         end
     end
     subgraph CA["Canada"]
-        L["Lenovo · standalone PVE, no guests"]
+        L["Lenovo · standalone PVE<br/>Verified on-demand public probe"]
     end
     CF --> GW --> P
-    P -.->|"Manual recovery point"| B
+    P -->|"2026-11-29 capture"| A["Operator receiver"]
+    A -->|"Checksum-verified copy"| B
+    L -->|"Public /blog sample"| CF
 ```
 
 ## Target platform architecture
@@ -66,7 +69,7 @@ flowchart TB
     U["Internet users"] --> E["Cloudflare Tunnel"]
     O["Operator management<br/>Terraform (VN) · Ansible · Proxmox Web UI"]
     subgraph VN["Vietnam · primary site"]
-        subgraph HA["Candidate local HA boundary"]
+        subgraph HA["Local HA · BLOCKED_DEPENDENCY"]
             subgraph M["pve-mini · always on"]
                 GW(["Caddy / ingress"]) --> P(["Production guests"])
                 P --> S[("Guest storage")]
@@ -81,8 +84,8 @@ flowchart TB
     end
     subgraph CA["Canada · independent site"]
         subgraph L["pve-lenovo-m920q · always on"]
-            B[("Versioned off-site backup")] -.->|"Restore"| D(["Recovery origin"])
-            OBS(["Independent monitoring"])
+            B[("Versioned off-site backup<br/>BLOCKED_APPROVAL")] -.->|"Restore"| D(["Recovery origin"])
+            OBS(["Independent monitoring guest<br/>BLOCKED_APPROVAL"])
         end
     end
     E --> GW

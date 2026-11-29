@@ -36,6 +36,10 @@ flowchart LR
 
 See the [discovery evidence](../reference/discovery-evidence.md) for the later public HTTPS retest.
 
-The SSH session is initiated by 108 toward 100. Request traffic traverses that reverse connection in the opposite direction. Production and staging run separate web/database deployments. The production web and worker images carry candidate tag `32552e1` with `latest`. Release provenance and immutable digest are UNKNOWN. Database and originals must be recovered together. Job replay behavior, outbound email/AI providers and application-level transactions were outside the reachability check.
+The SSH session is initiated by 108 toward 100. Request traffic traverses that reverse connection in the opposite direction. Production and staging run separate web/database deployments. The production web and worker images carry candidate tag `32552e1` with `latest`. The 14:03 UTC inspection resolved the exact running image IDs and recorded them in the private recovery manifest. Staging and production had matching IDs and separate projects and volumes. The application pipeline has no production promotion workflow at the inspected revision.
+
+OpenBranch implements sign-in at `/?signin=1`. The gateway and native IPv6
+public `/blog` checks exercise the PostgreSQL-backed view. Authenticated
+transactions, job replay and outbound providers remain unverified.
 
 Other Caddy routes target static content, Grafana on 103 and media/drive at the documented media address. Those routes were inspected in configuration. The Home Assistant route was removed from Caddy on 2026-11-29. Caddy's active configuration matched the validated file after reload, and public OpenBranch HTTPS returned 200 before and after the change. Their external reachability and access controls are UNKNOWN. A stopped media guest prevents claiming readiness from the route entries.

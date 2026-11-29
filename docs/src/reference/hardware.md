@@ -1,5 +1,11 @@
 # Physical hardware inventory
 
+**Power readiness · 2026-11-29.** Mini and Lenovo report magic-packet
+Wake-on-LAN enabled on the Ethernet NIC. Ryzen reports it disabled.
+No power-loss or wake test was performed. UPS presence, shared outlets,
+switch/router/ONT runtime and BIOS power-restoration policy require on-site
+verification before relying on unattended recovery.
+
 **Purpose and scope.** Owns machine identity, CPU, memory, expansion, PCIe and power capabilities. Disk assets and health belong to [storage inventory](storage.md). **OBSERVED** on 2026-11-29 at 05:04–05:06 UTC over SSH using `dmidecode`, `lscpu`, `lspci`, sysfs and `ethtool`. DMI, CPU and PCI enumeration was repeated via Ansible at 12:50 UTC on the three always-on hosts. See [physical topology](../concepts/platform.md#physical-infrastructure-topology).
 
 | Host and site | Manufacturer and model | CPU and virtualization | Installed RAM and DIMM topology | GPU | IOMMU |

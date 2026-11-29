@@ -4,8 +4,8 @@
 
 | VMID | Desired and state | Runtime evidence | Operational implication |
 |---|---|---|---|
-| 106 | Absent from HCL and state, and from Ansible | Running staging, DHCP, disabled at boot | Existing guest lifecycle and configuration lack repository ownership. Define ownership and boot policy before adoption |
-| 108 | Absent from HCL and state, and from Ansible | Running production and origin unit, DHCP, enabled at boot | Production lifecycle, configuration, ingress unit and stateful deployment need explicit ownership and protected adoption |
+| 106 | Operator-owned. Candidate HCL is inactive and no state address exists | Running staging, DHCP, disabled at boot | Copied-state adoption failed validation. See the [rehearsal](../how-to/terraform-migration.md#openbranch-adoption-rehearsal) |
+| 108 | Operator-owned. Candidate HCL is inactive and no state address exists | Running production and origin unit, DHCP, enabled at boot | Backup is managed by the capture play. Guest lifecycle and runtime reconciliation remain gated pending adoption and review |
 | 107 | Absent from this Terraform scope and Ansible | Stopped isolated restore guest on Ryzen | Record whether it is an ephemeral rehearsal artifact or a maintained recovery resource |
 | 104 | HCL/state have `started=true`. HCL ignores mount changes. State records `/music` as a host bind mount | Stopped. `/music` is now a managed thin volume with backup flag | Record actual placement and restore needs before changing mounts. Inventory IP is unconfirmed |
 | 100, 102, 103 | Config and state track these resources | Guest identity, CPU, RAM, root storage and running state align in the scoped comparison | Guest app configuration and lease policy still require independent validation |

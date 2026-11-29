@@ -1,10 +1,15 @@
 # Backup and disaster recovery
 
-**Purpose and scope.** Owns recovery-point contents, retention, copy boundaries and DR strategy. **VERIFIED** archive presence and adjacent SHA-256 checks on 2026-11-29 about 05:06 UTC. **DOCUMENTED** prior rehearsal. Canada recovery remains **PROPOSED**. See [restore procedure](../how-to/recovery.md), [storage inventory](../reference/storage.md) and [protection ADR](../decisions/ADR-006-protection.md).
+**Purpose and scope.** Owns point contents, retention, copy boundaries and DR.
+**VERIFIED** OpenBranch production capture on 2026-11-29 at 14:08 UTC. Canada
+copy and recovery are **BLOCKED_APPROVAL**. See [backup and restore procedure](../how-to/recovery.md#openbranch-backup-and-isolated-restore),
+[storage inventory](../reference/storage.md) and [protection ADR](../decisions/ADR-006-protection.md).
 
 ## Backup and disaster recovery flow
 
-**Current and proposed · copy, retention and restore boundaries.** Solid arrows show the historical manual copy. The labeled rehearsal is documented. Dotted arrows mark proposed independent copies or restores.
+**Current and proposed · copy, retention and restore boundaries.** Solid
+arrows show observed capture or historical copies. Dotted arrows mark pending
+schedule, off-site copy and promotion.
 
 ```mermaid
 flowchart LR
@@ -14,19 +19,21 @@ flowchart LR
             I["Ingress and workload configuration"]
         end
         subgraph R["Ryzen · local failure boundary"]
-            B["Manual archives · host SSD"]
+            B["Verified and historical points · host SSD"]
             X["107 · isolated rehearsal, stopped"]
             R1["Proposed versioned retention"]
             B -->|"Rehearsal documented"| X
         end
         P -->|"Historical pre-launch export"| B
-        P -.-> R1
-        I -.-> R1
+        P --> A["Operator receiver · verified point"]
+        I --> A
+        A -->|"Checksum-verified VN copy"| B
+        A -.-> R1
     end
     subgraph CA["Canada · independent site"]
         subgraph L["Lenovo"]
-            C["Proposed encrypted versioned copy"]
-            D["Proposed isolated restore"]
+            C["Encrypted versioned copy<br/>BLOCKED_APPROVAL"]
+            D["Isolated restore<br/>BLOCKED_APPROVAL"]
             C -.-> D
         end
     end
@@ -39,8 +46,15 @@ flowchart LR
 |---|---|---|
 | Staging archive, 2026-11-28 19:16:31 UTC, ~917 MiB | SHA-256 matched. DOCUMENTED isolated staging restore into 107 and web/data checks | Rehearsal duration and retained run logs UNKNOWN |
 | Production pre-launch archive, 2026-11-28 19:28:12 UTC, ~2.13 MiB | SHA-256 matched. Archive lists PostgreSQL dump, originals archive and manifest. DOCUMENTED test DB restore and comparison of nine originals | ~9h38m old at discovery, before live production writes. No current measured RPO or end-to-end production RTO |
+| Production point, 2026-11-29 14:07:58 UTC dump start, ~2.7 MiB | Nine artifact digests, 10 active PostgreSQL file references and all 10 originals verified. Ryzen copy passed nine checksum checks. All three standalone OCI archives match the running manifest IDs | Local isolated restore passed in 4 seconds after prerequisites resolved. The point was 17m36s old at rehearsal start. Site RTO and RPO remain unmeasured |
 
-No Proxmox backup jobs were configured in the queried APIs. No OpenBranch backup-specific systemd timer was identified on the production guest. A filename-only scan of host and production cron/systemd locations for common backup commands identified no backup job. Alternative schedulers, scripts, wrappers and external jobs remain UNKNOWN. A current scheduled production point, independent Canada copy, gateway restore and tested off-site retention are UNKNOWN. Mini's inactive backup datastore has a pruning policy in configuration and is currently unmounted.
+No Proxmox backup jobs were configured on the three hosts. Mini's two
+unmounted datastores are already configured with `is_mountpoint 1`. The
+OpenBranch capture independently validates its expected filesystem, free
+space and a maximum of 30 saved points. Retention deletion is a separate
+operator action. Protect a known-good point before pruning. Scheduling
+requires an approved receiver, constrained capture credential and failure
+delivery. Gateway archive restore and Canada version history remain untested.
 
 Capture a write-consistent point containing PostgreSQL and the corresponding originals, plus a manifest, release identity, IaC/config references and an independent credential recovery path. Include required host bind-mounted data explicitly. Verify integrity and restore it in isolation. Separate backup creation, read/restore and deletion permissions. Define at least one independent version history resistant to host failure and mistaken deletion. Approve data scope, encryption, key recovery, retention and deletion obligations before copying customer data to Canada.
 

@@ -1,10 +1,16 @@
 # Observability
 
-**Purpose and scope.** Owns metrics, logs, probes and alert delivery. **OBSERVED** Prometheus and Grafana on 103 and Prometheus target/API results at 2026-11-29 05:06 UTC. **PROPOSED** independent detection and notification. See [failure scenarios](reliability.md) and [observability ADR](../decisions/ADR-006-protection.md).
+**Purpose and scope.** Owns metrics, logs, probes and alert delivery. Mini
+hosts Prometheus and Grafana on 103. The native IPv6 Canada public read
+probe is **VERIFIED** for bounded samples. The dedicated guest and alerts
+remain **BLOCKED_APPROVAL**. See [failure scenarios](reliability.md) and
+[observability ADR](../decisions/ADR-006-protection.md).
 
 ## Observability architecture
 
-**Current and proposed · signal paths and monitoring failure domains.** Solid paths are deployed. Dotted paths are proposed.
+**Current and proposed · signal paths and monitoring failure domains.** Solid
+paths are deployed or sampled as labeled. Dotted paths require approval and
+verification.
 
 ```mermaid
 flowchart LR
@@ -18,11 +24,30 @@ flowchart LR
         end
     end
     subgraph CA["Canada"]
-        L["Lenovo · proposed independent probe"]
+        L["Lenovo · verified on-demand IPv6 probe"]
+        P2["Independent collector · BLOCKED_APPROVAL"]
     end
-    L -.->|"Public HTTPS"| CF["Cloudflare and production"]
+    L -->|"Public /blog sample"| CF["Cloudflare and production"]
     A -.-> O["Operator"]
-    L -.->|"Independent notification"| O
+    P2 -.->|"Independent notification"| O
 ```
 
-Prometheus self-scrape and Mini node scrape were up. Mini SMART scrape was down. No active Alertmanager was returned. Persistent independent probing, alert delivery, retention, central logs and coverage of Ryzen/Lenovo are UNKNOWN. The discovery HTTPS request from Lenovo was a one-off test. Target signals are public journey health, resource pressure, mounts, backup age, restore rehearsal age and alert delivery health. Verify both outage and recovery notifications independently of the failed site.
+At the 14:26 UTC refresh, Prometheus readiness and Grafana health returned
+200. Prometheus showed two targets up, one down and zero active
+Alertmanagers. The earlier discovery identified the SMART scrape as down.
+`just probe-openbranch /private/connections.ini` measures the public
+DB-backed `/blog` response, TLS validation, Cloudflare cache status and
+latency from Canada without logging page contents. A missing sample is
+recorded as a gap in SLI coverage. The probe covers anonymous reads.
+Authenticated reads, writes, originals, worker progress and notification
+delivery need separate checks.
+
+Lenovo reached Debian and the Docker Hub registry over native IPv6.
+Package and registry access from the future guest remain to be tested.
+The initial review scope is one unprivileged Debian LXC, 1 vCPU, 1 GiB RAM,
+8 GiB on `local-lvm`, and IPv6 limited to the existing Canada bridge.
+Run Prometheus, Blackbox Exporter and Alertmanager with bounded retention.
+Require an independently reachable alert receiver to be chosen and tested.
+Verify guest IPv6/DNS and external probe first, then send failure and recovery
+alerts using a disposable failing target. Remove only the new guest and its
+collector data to roll back. Leave VMID 103 in service throughout.

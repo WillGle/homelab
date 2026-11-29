@@ -4,7 +4,8 @@
 
 ## Compute and workload placement
 
-**Current · physical placement and compute role.** Containment indicates placement. Solid arrows fold the shared ingress service into the production path. The GPU node's configured workload is UNKNOWN.
+**VERIFIED · physical placement of running guests on 2026-11-29.**
+Containment indicates placement. The GPU node's configured workload is UNKNOWN.
 
 ```mermaid
 flowchart LR
@@ -21,13 +22,15 @@ flowchart LR
         GPU["On-demand GPU · documented"]
     end
     subgraph CA["Canada"]
-        L["Lenovo · no guests"]
+        L["Lenovo · no guests<br/>On-demand public probe verified"]
     end
 ```
 
 ## HA and quorum topology
 
-**Current and PROPOSED · voting and fencing.** Views are separated below. A dotted connection is a candidate quorum/fencing interaction. Canada can host a candidate witness service if ADR evidence supports it. Canada is outside Vietnam's proposed Corosync membership.
+**Current and PROPOSED · voting and fencing.** A dotted connection is a
+candidate quorum/fencing interaction. Canada is outside Vietnam's proposed
+Corosync membership.
 
 ```mermaid
 flowchart TB
@@ -42,7 +45,7 @@ flowchart TB
             CL["Lenovo · standalone"]
         end
     end
-    subgraph P["PROPOSED · local failover only"]
+    subgraph P["Local failover · BLOCKED_DEPENDENCY"]
         subgraph PV["Vietnam Corosync members"]
             PM["Mini · 1 voter"]
             PR["Ryzen · 1 voter"]
@@ -52,11 +55,27 @@ flowchart TB
             PR -.-> PF
         end
         Q["QDevice vote via qnetd · candidate independent local host or Lenovo in Canada"]
+        B["Required: RAM headroom, 1 GbE, eligible storage and provider validation"]
         PM -.-> Q
         PR -.-> Q
+        B -.-> PF
     end
 ```
 
 With a typical three-vote configuration, two votes are required. One surviving host without the witness can lose quorum. A witness supplies arbitration and zero workload capacity. Verify vote assignment, fencing and resource restart under host loss, witness loss and partitions before automatic recovery.
 
-**Capacity gate.** Gateway plus production currently reserve 8 GiB of RAM in guest configuration, above Ryzen's usable host capacity before host overhead. This rules out promising recovery at current allocations. Sampled usage is far below configured caps but covers a short window. Measure CPU, peak memory, disk I/O, restore staging space and cold-start load. Reserve survivor capacity before moving staging or CI. Validate exclusive writers and public ingress after a restore. Keep GPU jobs independently schedulable and exclude that node from always-on voting and spare capacity.
+**BLOCKED_DEPENDENCY · capacity.** Gateway plus production allocate 8 GiB.
+Ryzen saw only 6,863 MiB physical RAM and 4,989 MiB available at the
+2026-11-29 sample, before starting a recovery workload. Its day series
+had a 4,780 MiB minimum available and 22.7% maximum CPU utilization.
+The two guests
+peaked at roughly 69 and 376 MiB in available day samples, which do not
+bound a cold start or production peaks. Production disk writes reached
+105 MiB/s in an individual retained minute average. Test cold-start disk
+latency, IOPS and headroom on the actual future storage.
+
+Target at least 16 GiB installed on Ryzen before an N+1 drill. It would
+provide room for the 8 GiB guest allocation, the hypervisor, a bounded
+restore process and margin. Keep staging and CI outside the initial N+1
+budget, and verify memory pressure under concurrent recovery and load.
+Keep the on-demand GPU node outside voting and guaranteed spare capacity.
