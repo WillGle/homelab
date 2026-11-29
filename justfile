@@ -4,8 +4,11 @@ default:
     @just --list
 
 # Show canonical site, guest and role groups.
-status:
+inventory:
     @cd infra/ansible && ansible-inventory --graph
+
+# Compatibility alias for the static inventory listing.
+status: inventory
 
 # Write private read-only evidence for the selected site (vn or ca).
 discover site connections:
@@ -22,6 +25,22 @@ configure site guest play connections:
 # Check SSH identity, Proxmox API, bridge, Tailscale and storage visibility.
 test-live site connections:
     @bash infra/ansible/run.sh check-access "$1" "$2"
+
+# Create a private OpenBranch point on an explicitly identified filesystem.
+backup site connections destination mount source:
+    @bash infra/ansible/run.sh backup "$1" "$2" "$3" "$4" "$5"
+
+# Verify the contents and PostgreSQL/originals correspondence for a saved point.
+verify-backup point:
+    @python3 infra/ansible/playbooks/files/verify-openbranch.py "$1"
+
+# Check a saved production point against its 24-hour recovery objective.
+backup-status point:
+    @python3 infra/ansible/playbooks/files/verify-openbranch.py "$1" --check-age
+
+# Sample the public OpenBranch /blog path from Canada's native IPv6 uplink.
+probe-openbranch connections:
+    @bash infra/ansible/run.sh probe-openbranch ca "$1"
 
 # Run offline checks used by pull request CI, including the book and diagrams.
 test:

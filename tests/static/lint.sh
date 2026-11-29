@@ -5,7 +5,10 @@ terraform fmt -check -recursive infra/terraform
 just --unstable --fmt --check
 bash -n infra/ansible/run.sh
 bash -n infra/ansible/playbooks/files/discover.sh
+bash -n infra/ansible/playbooks/files/backup-openbranch.sh
+bash -n infra/ansible/playbooks/files/openbranch-source.sh
 bash -n infra/terraform/plan.sh
+bash -n tests/reliability/restore-openbranch.sh
 yamllint -d '{extends: default, rules: {line-length: {max: 140}, truthy: {check-keys: false}}}' \
     infra/inventory/hosts.yml infra/inventory/group_vars infra/inventory/connection.example.yml \
     infra/ansible/playbooks infra/ansible/requirements.yml .github/workflows

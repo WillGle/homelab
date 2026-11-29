@@ -1,0 +1,31 @@
+---
+- name: Capture an OpenBranch production recovery point
+  hosts: pve-mini
+  gather_facts: false
+  tasks:
+    - name: Require the private source endpoint and explicit destination mount
+      ansible.builtin.assert:
+        that:
+          - ansible_host is defined
+          - backup_destination is defined
+          - backup_mount is defined
+          - backup_source is defined
+
+    - name: Stream and verify the private recovery point on the backup receiver
+      ansible.builtin.command:
+        argv:
+          - bash
+          - "{{ playbook_dir }}/files/backup-openbranch.sh"
+          - "{{ ansible_host }}"
+          - "{{ ansible_port | default(22) }}"
+          - "{{ backup_destination }}"
+          - "{{ backup_mount }}"
+          - "{{ backup_source }}"
+      delegate_to: localhost
+      no_log: true
+      register: openbranch_backup
+      changed_when: true
+
+    - name: Report recovery point location and aggregate verification
+      ansible.builtin.debug:
+        msg: "{{ openbranch_backup.stdout_lines }}"

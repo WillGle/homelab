@@ -7,5 +7,8 @@ status. This proves controller access and basic operational visibility.
 Use the [discovery runbook](../../docs/src/how-to/discovery.md) to inspect leases,
 routes, SMART, backup and replication jobs and to sample overlay paths.
 
-External HTTPS, DNS and backup freshness need an approved endpoint and freshness
-specification before becoming automated assertions. No PR job contacts a site.
+`just probe-openbranch /private/connections.ini` checks the public database-backed
+Blog path from Lenovo over native IPv6. The sample reports response validation,
+TLS, Cloudflare cache status and latency. `just backup-status POINT` checks a
+private production point's integrity and 24-hour age limit. No PR job contacts
+a site.

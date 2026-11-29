@@ -30,6 +30,19 @@ case "$action" in
         options=(-u root)
         play=check-access
         ;;
+    backup)
+        destination=$(realpath -e -- "$4")
+        play=backup-openbranch
+        limit="site_$site:&pve-mini"
+        options=(-e "$(python3 -c 'import json, sys; print(json.dumps(dict(zip(
+    ("backup_destination", "backup_mount", "backup_source"), sys.argv[1:], strict=True
+))))' "$destination" "$5" "$6")")
+        ;;
+    probe-openbranch)
+        play=check-openbranch
+        limit="site_$site:&ca_hypervisors:&always_on"
+        options=(-u root)
+        ;;
     configure)
         guest=$4
         if [[ ! $guest =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
@@ -43,6 +56,7 @@ case "$action" in
         esac
         limit="site_$site:&$group:&$guest"
         ;;
+    *) echo "Unknown Ansible action '$action'." >&2; exit 2 ;;
 esac
 
 # Ansible normally exits successfully for an unmatched limit.

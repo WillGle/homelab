@@ -1,0 +1,23 @@
+---
+- name: Sample the public OpenBranch database-backed read from Canada
+  hosts: ca_hypervisors:&always_on
+  gather_facts: false
+  tasks:
+    - name: Require a private endpoint
+      ansible.builtin.assert:
+        that:
+          - ansible_host is defined
+
+    - name: Check HTTPS, response and edge cache status from native IPv6
+      ansible.builtin.raw: |
+        set -e
+        test "$(hostname -s)" = {{ inventory_hostname | quote }}
+        python3 - <<'PY'
+        {{ lookup('ansible.builtin.file', 'probe-openbranch.py') }}
+        PY
+      register: openbranch_probe
+      changed_when: false
+
+    - name: Report the independent read sample
+      ansible.builtin.debug:
+        msg: "{{ openbranch_probe.stdout | trim }}"

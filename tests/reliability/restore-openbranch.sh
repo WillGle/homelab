@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Run a bounded restore in two disposable containers sharing a loopback-only network.
+set -euo pipefail
+shopt -s inherit_errexit
+umask 077
+
+point=$(realpath -e -- "$1")
+archive_dir=$(realpath -e -- "$2")
+repo=$(realpath -- "$(dirname -- "${BASH_SOURCE[0]}")/../..")
+python3 "$repo/infra/ansible/playbooks/files/verify-openbranch.py" "$point"
+
+engine=${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}')}
+if [[ $engine != unix://* ]] || [[ -n ${DOCKER_CONTEXT:-} ]]; then
+    echo 'The restore needs a local Unix-socket Docker context with no context override.' >&2
+    exit 2
+fi
+resolve_image() {
+    local service=$1 image archive config
+    image=$(awk -v name="openbranch-prod-$service-1" '$1==name {print $2}' "$point/images.tsv")
+    [[ $image =~ ^sha256:[0-9a-f]{64}$ ]]
+    if docker image inspect "$image" >/dev/null 2>&1; then
+        printf '%s\n' "$image"
+        return
+    fi
+
+    # The production engine identifies images by OCI manifest. A classic
+    # receiver store identifies the same loaded image by its config digest.
+    archive="$archive_dir/openbranch-$service-image.tar.gz"
+    config=$(python3 - "$archive" "$image" <<'PY'
+import hashlib
+import json
+import sys
+import tarfile
+
+archive_name, image = sys.argv[1:]
+with tarfile.open(archive_name, "r:gz") as archive:
+    manifest = archive.extractfile("blobs/sha256/" + image.removeprefix("sha256:")).read()
+if "sha256:" + hashlib.sha256(manifest).hexdigest() != image:
+    raise SystemExit("Archived OCI manifest does not match the running image")
+print(json.loads(manifest)["config"]["digest"])
+PY
+    )
+    [[ $config =~ ^sha256:[0-9a-f]{64}$ ]]
+    if ! docker image inspect "$config" >/dev/null 2>&1; then
+        timeout 180 docker load --input "$archive" >&2
+    fi
+    if docker image inspect "$image" >/dev/null 2>&1; then
+        printf '%s\n' "$image"
+    else
+        test "$(docker image inspect --format '{{.Id}}' "$config")" = "$config"
+        printf '%s\n' "$config"
+    fi
+}
+
+db_image=$(resolve_image db)
+web_image=$(resolve_image web)
+
+scratch=$(mktemp -d)
+db=
+web=
+cleanup() {
+    local status=$?
+    if [[ -n $web ]]; then docker rm -fv "$web" >/dev/null || status=1; fi
+    if [[ -n $db ]]; then docker rm -fv "$db" >/dev/null || status=1; fi
+    rm -rf -- "$scratch" || status=1
+    exit "$status"
+}
+trap cleanup EXIT
+started=$(date +%s)
+mkdir -m 0755 "$scratch/originals"
+tar --no-same-owner --no-same-permissions -xf "$point/originals.tar" -C "$scratch/originals"
+find "$scratch/originals" -type f -exec chmod a+r -- {} +
+
+db=$(docker run -d --pull=never --network none --restart=no --memory 512m --cpus 1 \
+    --tmpfs /var/lib/postgresql/data:rw,size=256m \
+    -e POSTGRES_USER=plank_restore -e POSTGRES_PASSWORD=isolated-restore \
+    -e POSTGRES_DB=postgres "$db_image")
+timeout 45 sh -c 'until docker exec "$1" pg_isready -q -h 127.0.0.1 -U plank_restore; do sleep 1; done' sh "$db"
+psql=(docker exec -i "$db" psql -XqAt -v ON_ERROR_STOP=1 -U plank_restore)
+timeout 30 "${psql[@]}" -d postgres <"$point/roles.sql"
+timeout 90 docker exec -i "$db" pg_restore --exit-on-error --create -U plank_restore \
+    -d postgres <"$point/database.dump"
+timeout 30 "${psql[@]}" -d openbranch_prod >"$scratch/restored-references.tsv" <<'SQL'
+COPY (
+    SELECT v.checksum, v.object_key
+    FROM file_versions v JOIN materials m ON m.id = v.material_id
+    WHERE m.purged_at IS NULL
+    ORDER BY v.object_key
+) TO STDOUT;
+ALTER ROLE wisdomtree_web PASSWORD 'isolated-web';
+BEGIN;
+CREATE TEMP TABLE plank_restore_check (value integer);
+INSERT INTO plank_restore_check VALUES (1);
+SELECT value FROM plank_restore_check;
+ROLLBACK;
+SQL
+test "$(tail -1 "$scratch/restored-references.tsv")" = 1
+sed -i '$d' "$scratch/restored-references.tsv"
+cmp "$point/references.tsv" "$scratch/restored-references.tsv"
+
+web=$(docker run -d --pull=never --network "container:$db" --restart=no --memory 768m --cpus 1 \
+    -v "$scratch/originals:/data/originals:ro" \
+    -e DATABASE_URL=postgresql://wisdomtree_web:isolated-web@127.0.0.1:5432/openbranch_prod \
+    -e APP_URL=http://127.0.0.1:3000 -e FILE_STORAGE_DIR=/data/originals "$web_image")
+timeout 45 bash -c '
+    until docker exec "$1" node -e '\''
+        fetch("http://127.0.0.1:3000/blog", {signal: AbortSignal.timeout(4000)})
+          .then(async r => {
+              if (r.status !== 200 || !(await r.text()).includes("OpenBranch / Blog"))
+                  process.exitCode = 1;
+          })
+          .catch(() => { process.exitCode = 1; });
+    '\''; do sleep 1; done
+' bash "$web"
+printf 'Isolated restore verified in %s seconds. PostgreSQL refs=%s, write transaction and /blog passed.\n' \
+    "$(( $(date +%s) - started ))" "$(wc -l <"$scratch/restored-references.tsv")"
