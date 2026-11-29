@@ -29,7 +29,9 @@ flowchart LR
     end
     L -->|"Public /blog sample"| CF["Cloudflare and production"]
     A -.-> O["Operator"]
-    P2 -.->|"Independent notification"| O
+    P2 -.->|"SMTP or REST"| MAIL["Email Sending · verified operators"]
+    MAIL -.-> O
+    W["Optional scheduled Worker"] -.->|"Supplementary probe"| CF
 ```
 
 At the 14:26 UTC refresh, Prometheus readiness and Grafana health returned
@@ -51,3 +53,7 @@ Require an independently reachable alert receiver to be chosen and tested.
 Verify guest IPv6/DNS and external probe first, then send failure and recovery
 alerts using a disposable failing target. Remove only the new guest and its
 collector data to roll back. Leave VMID 103 in service throughout.
+Cloudflare Email Sending is a candidate only for verified operator
+destinations, with direct SMTP or REST preferred. Sending remains gated on
+the account audit and delivery test. Publish dashboards through the private
+management path. [Free-only policy](../decisions/ADR-008-edge-free-only.md)

@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    U["Public user"] -->|"HTTPS"| CF["Cloudflare edge"]
+    U["Public user"] -->|"HTTPS"| CF["Cloudflare edge<br/>Free-only policy"]
     subgraph VN["Vietnam"]
         subgraph M["Mini · common host failure domain"]
             subgraph GW["LXC 100 · app gateway"]
@@ -42,4 +42,10 @@ OpenBranch implements sign-in at `/?signin=1`. The gateway and native IPv6
 public `/blog` checks exercise the PostgreSQL-backed view. Authenticated
 transactions, job replay and outbound providers remain unverified.
 
-Other Caddy routes target static content, Grafana on 103 and media/drive at the documented media address. Those routes were inspected in configuration. The Home Assistant route was removed from Caddy on 2026-11-29. Caddy's active configuration matched the validated file after reload, and public OpenBranch HTTPS returned 200 before and after the change. Their external reachability and access controls are UNKNOWN. A stopped media guest prevents claiming readiness from the route entries.
+Other Caddy routes serve static content directly or target Grafana on 103
+and media/drive at the documented media address. OpenBranch and the static
+site returned HTTPS 200 in the edge review. Cloudflare account routes and
+Worker bindings need separate inspection. Grafana's login and health API
+are publicly reachable and must move to private-only access. The Home
+Assistant route was removed on 2026-11-29. A stopped media guest prevents
+claiming readiness from the route entries. [Edge policy](../decisions/ADR-008-edge-free-only.md) · [Exposure evidence](../reference/network.md)

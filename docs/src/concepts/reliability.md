@@ -23,6 +23,20 @@ HTTP request and represents a measurement gap. Unsampled time remains a
 coverage gap. Continuous 30-day coverage, incident duration and authenticated
 transactions remain unmeasured.
 
+The [Free-only edge policy](../decisions/ADR-008-edge-free-only.md) keeps
+Workers and infrastructure email outside the production request path. A
+watchdog failure or quota exhaustion can remove a secondary signal while
+Canada remains the primary observer. Production continues to depend on
+Cloudflare DNS, TLS and Tunnel. Treat that shared edge as a failure domain
+for both sites.
+
+Geographic recovery uses an approved DNS record change after Canada
+readiness and single-writer fencing are verified. Count detection, operator
+response, fencing, promotion, DNS and edge convergence, and external
+validation toward service downtime. The 43m12s monthly error budget can
+be consumed by one manual recovery. Measure the full sequence before
+crediting it toward the SLO.
+
 ## Failure scenario matrix
 
 **Targets and status.** Each row is a proposed response. “Unknown” means expected elapsed recovery or loss is unmeasured. “Backup age” means the latest consistent usable point, whose actual age is UNKNOWN. The workload backup objectives remain those linked above. Automatic perception or restart listed as a candidate requires verification before credit.

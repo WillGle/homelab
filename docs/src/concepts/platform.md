@@ -36,7 +36,7 @@ service path, the manual recovery point or a bounded probe, as labeled.
 
 ```mermaid
 flowchart LR
-    U["Internet user"] --> CF["Cloudflare edge"]
+    U["Internet user"] --> CF["Cloudflare edge<br/>Free-only policy, account audit pending"]
     subgraph VN["Vietnam"]
         subgraph M["Mini · standalone"]
             GW["Public gateway"]
@@ -66,7 +66,8 @@ HA boundary. Rounded boxes indicate virtual workloads or services.
 
 ```mermaid
 flowchart TB
-    U["Internet users"] --> E["Cloudflare Tunnel"]
+    U["Internet users"] --> E["Cloudflare Free-only edge<br/>DNS, TLS, CDN, DDoS and WAF"]
+    E --> TV["Vietnam Tunnel"]
     O["Operator management<br/>Terraform (VN) · Ansible · Proxmox Web UI"]
     subgraph VN["Vietnam · primary site"]
         subgraph HA["Local HA · BLOCKED_DEPENDENCY"]
@@ -88,16 +89,23 @@ flowchart TB
             OBS(["Independent monitoring guest<br/>BLOCKED_APPROVAL"])
         end
     end
-    E --> GW
-    E -.->|"Local failover"| RR
-    E -.->|"Geographic failover"| D
+    TV --> GW
+    TV -.->|"Same-origin replica"| RR
+    E -.->|"Approved DNS switch after fencing"| TC["Canada Tunnel"]
+    TC -.-> D
     S -.->|"Asynchronous backups"| B
     OBS -.->|"Public probe"| E
+    OBS -.->|"SMTP or REST"| MAIL["Email Sending<br/>Verified operator destinations"]
+    W["Optional scheduled-only Worker"] -.->|"Supplementary probe"| E
+    W -.->|"Bounded notifications"| MAIL
     O --> VN
     O --> CA
+    O -.->|"Reviewed traffic switch"| E
     style HA stroke-dasharray: 5 5
 ```
 
-First prove independent restore and alert delivery. The Vietnam HA pair and
-Canada recovery origin depend on the [reliability gates](reliability.md) and
-[roadmap](../roadmap.md).
+Canada owns independent observability and recovery. A scheduled watchdog is
+optional and its quota only affects its own signal. Geographic switching
+requires a verified origin, fencing and an operator-approved DNS change.
+See the [edge policy](../decisions/ADR-008-edge-free-only.md),
+[reliability gates](reliability.md) and [roadmap](../roadmap.md).

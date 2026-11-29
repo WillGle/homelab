@@ -50,6 +50,24 @@ Inspect or replace the cable and test another switch port on site. Accept
 after stable 1 Gb/s full-duplex with verified error counts and bounded
 throughput. Mini and Lenovo remained at 1 Gb/s full-duplex.
 
+## Edge and management exposure
+
+**VERIFIED · 2026-11-29 edge review.** OpenBranch `/blog` and the static
+site returned HTTP 200 with valid TLS. Caddy and cloudflared were active.
+The Grafana hostname returned HTTP 200 for `/login` and `/api/health`
+without credentials, and `/api/user` returned 401. The guest-local health
+endpoint on VMID 103 returned 200 through private Proxmox access. A Caddy
+route closure is prepared and **BLOCKED_APPROVAL**. Cloudflare account
+plans, products and billing remain **BLOCKED_DEPENDENCY** pending authorized
+read access. [Ingress decision](../decisions/ADR-005-ingress.md) · [Edge policy](../decisions/ADR-008-edge-free-only.md)
+
+Lenovo's global IPv6 bridge address was present and IPv6 or wildcard
+listeners covered SSH, rpcbind, Proxmox proxy and Web UI. The native
+external IPv6 probe timed out on TCP 22, 111, 3128, 8006, 3000 and 9090
+from one network. PVE reported its firewall as `disabled/running` and
+the `proxmox-firewall` unit was active. This is an external sample from a
+single network. Effective upstream and host filtering still need a review.
+
 | Boundary | Observed listeners and policy |
 |---|---|
 | All three hosts | TCP 22, 111, 3128, 8006 and UDP 111, 41641 on wildcard or broadly bound addresses. PVE firewall reports `disabled/running`. The nftables unit was active. IPv4 and IPv6 iptables default INPUT and FORWARD policies were ACCEPT, each with a chain rule. Effective end-to-end filtering, router policy and Internet reachability remain UNKNOWN. |

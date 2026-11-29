@@ -63,7 +63,12 @@ switching are additional steps in site recovery.
 2. Choose in-place repair when data is intact and the outage permits it. Before restoring or changing ingress, fence the previous writer using independently verified isolation. If control or fencing cannot be confirmed, keep the candidate isolated and escalate.
 3. Select a checksum-verified consistent point. Calculate its age at the failure timestamp. Confirm destination capacity, host credentials, archived configuration and access to secrets. Use Ryzen for the local path if capacity is confirmed. Use Canada only with an approved usable copy and independent edge access.
 4. Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, worker state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.
-5. After verification and explicit cutover, test public HTTPS and expected response from outside the affected site. Confirm a single write-capable origin, observe errors and record elapsed service recovery and recovered point.
+5. After verification, fencing and approval, switch the reviewed proxied
+   DNS record to the separate Canada tunnel. Keep the previous record.
+   Test DNS, TLS and expected application behavior from outside the
+   affected site. Confirm a single write-capable origin, observe errors
+   and record elapsed service recovery and recovered point.
+   [Edge policy](../decisions/ADR-008-edge-free-only.md)
 6. For rollback before new writes, retain isolation and restore the previous route only to a healthy, verified sole writer. Once the recovery site has accepted writes, freeze or fence it, capture a final consistent transfer, restore and validate Vietnam, then return ingress and check single-writer operation again.
 
 ## Production failure and recovery flow

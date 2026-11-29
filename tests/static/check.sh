@@ -3,6 +3,7 @@ set -euo pipefail
 umask 077
 
 just lint
+python3 tests/static/check-edge-policy.py
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 
