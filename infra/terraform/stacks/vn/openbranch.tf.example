@@ -1,11 +1,25 @@
-# Adoption rehearsal only. Both imports plan replacement with bpg/proxmox 0.70.1.
-# See the Terraform migration report before loading this into an operational root.
+# Import-only rehearsal with bpg/proxmox 0.124.0. See the Terraform migration report.
 resource "proxmox_virtual_environment_container" "openbranch_staging" {
   node_name     = local.lxc_node
-  vm_id         = local.inventory.all.children.site_vn.children.vn_guests.hosts["staging-01"].vmid
   unprivileged  = true
   started       = true
   start_on_boot = false
+
+  # Import lacks the original OS template and the deprecated provider-only timeout.
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [operating_system, timeout_start]
+
+    postcondition {
+      condition     = self.id == tostring(local.inventory.all.children.site_vn.children.vn_guests.hosts["staging-01"].vmid)
+      error_message = "Imported container identity must match canonical VMID 106."
+    }
+  }
+
+  console {
+    type      = "tty"
+    tty_count = 2
+  }
 
   initialization {
     hostname = "staging-01"
@@ -43,10 +57,24 @@ resource "proxmox_virtual_environment_container" "openbranch_staging" {
 
 resource "proxmox_virtual_environment_container" "openbranch_prod" {
   node_name     = local.lxc_node
-  vm_id         = local.inventory.all.children.site_vn.children.vn_guests.hosts["openbranch-prod"].vmid
   unprivileged  = true
   started       = true
   start_on_boot = true
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [operating_system, timeout_start]
+
+    postcondition {
+      condition     = self.id == tostring(local.inventory.all.children.site_vn.children.vn_guests.hosts["openbranch-prod"].vmid)
+      error_message = "Imported container identity must match canonical VMID 108."
+    }
+  }
+
+  console {
+    type      = "tty"
+    tty_count = 2
+  }
 
   initialization {
     hostname = "openbranch-prod"
@@ -80,4 +108,14 @@ resource "proxmox_virtual_environment_container" "openbranch_prod" {
     nesting = true
     keyctl  = true
   }
+}
+
+import {
+  to = proxmox_virtual_environment_container.openbranch_staging
+  id = "${local.lxc_node}/${local.inventory.all.children.site_vn.children.vn_guests.hosts["staging-01"].vmid}"
+}
+
+import {
+  to = proxmox_virtual_environment_container.openbranch_prod
+  id = "${local.lxc_node}/${local.inventory.all.children.site_vn.children.vn_guests.hosts["openbranch-prod"].vmid}"
 }

@@ -113,11 +113,50 @@ showed 2 adds and 2 destroys.
 | `features`, `start_on_boot` | Import left empty/null where Proxmox reports nesting and keyctl, with boot disabled for 106 and enabled for 108 |
 | `console`, `initialization`, `network_interface` | Imported console defaults, empty DHCP gateway and assigned MAC need representation if the provider also plans a change after the replacement causes are resolved |
 
-The observed guest shape is recorded in the
-[inactive candidate](https://github.com/WillGle/homelab/blob/main/infra/terraform/stacks/vn/openbranch.tf.example).
-Rehearse with a copied state and a separately pinned provider candidate.
-Allow zero create, delete, replacement, restart, NIC, or mount changes for
-both guests, and require the remaining managed actions to match their
-independently reviewed baseline. Request approval for the exact production
-imports only after that plan passes. The rehearsals touched no live state.
+**VERIFIED · bpg/proxmox 0.124.0 copied-state rehearsal, 2026-11-29
+16:00 UTC.** The provider populated unprivileged mode, boot policy and
+features from Proxmox. With the original fixture it still planned to
+replace both guests because the imported Debian OS block has an empty
+original template ID. The
+[inactive candidate](https://github.com/WillGle/homelab/blob/main/infra/terraform/stacks/vn/openbranch.tf.example)
+now declares the observed two-console-TTY setting, imports canonical
+`node/VMID` pairs, and requires the resulting resource IDs to match the
+canonical VMIDs. It prevents destruction and leaves the OS block and
+deprecated provider-only `timeout_start` outside reconciliation. The
+provider preview reported Debian for both guests. Recreating either guest
+from an image or backup requires its separately reviewed recovery procedure.
+
+| Rehearsal | Result |
+| --- | --- |
+| Copied serial 50, pinned provider without adoption fixture | 0 adds, 2 updates, 0 destroys. 100 normalizes its DNS domain and 104 would start |
+| Full declarative import preview on a pristine copy | 2 imports, 0 adds, 2 updates, 0 destroys. Managed changes to existing objects matched the comparison plan |
+| Import preview targeted to 106 and 108 | 2 imports, 0 adds, 0 changes, 0 destroys |
+| Full follow-up using the separately imported state copy | 106 and 108 both `no-op`. The two pre-existing updates were unchanged |
+
+Both guests retained their identity, running state, NIC and mount values.
+The targeted plan rendered as text with the pristine legacy state. JSON
+rendering also passed after removing only the cached, deprecated datastore
+data-source object from a separate scratch copy. That cached object still
+held an `active` field incompatible with the candidate schema. The
+operational state remained byte-identical to the protected serial 50 copy.
+
+To repeat, copy the VN root, inventory, state and private inputs to protected
+scratch storage. Set the scratch provider constraint to `= 0.124.0` and
+initialize a separate lockfile. Save a refreshed baseline plan before
+loading `openbranch.tf.example` as `openbranch.tf`. Save a new full plan and
+compare the managed actions and before/after values from `terraform show
+-json`. Check each import ID, require both guest actions to be `no-op`, and
+confirm the baseline changes match. Keep saved plans and private inputs out
+of Git.
+
+**BLOCKED_APPROVAL · production ownership.** Review a provider transition
+before switching the VN provider. Once the operational root is approved
+for the candidate, back up its active state, refresh the comparisons and
+approve an import-only state operation for `pve-mini/106` and
+`pve-mini/108`. Require those two imports and zero infrastructure actions.
+The full plan includes separate 100 and 104 updates which are outside this
+operation. After an import, verify both state addresses and no-change guest
+actions. Roll back a state-only import by restoring the protected input
+state with all state writers paused and no subsequent state writes.
+
 [Provider schema](https://github.com/bpg/terraform-provider-proxmox/blob/v0.70.1/proxmoxtf/resource/container/container.go#L798) · [Provider read](https://github.com/bpg/terraform-provider-proxmox/blob/v0.70.1/proxmoxtf/resource/container/container.go#L2098)
