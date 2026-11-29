@@ -9,6 +9,8 @@
 | Vietnam node traffic | Mini and Ryzen share a LAN. Corosync and storage replication are planned on stable local addresses. |
 | Canada access | Use Tailscale for management and the planned backup transfer. Lenovo is outside the Vietnam cluster. |
 
+The observed addresses and link measurements are recorded in [Network baseline](network-baseline.md).
+
 ```mermaid
 flowchart LR
     User["Internet"] -->|"HTTPS"| CF["Cloudflare edge"]
