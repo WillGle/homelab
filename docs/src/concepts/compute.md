@@ -13,8 +13,7 @@ flowchart LR
             G["100 · gateway"] --> P["108 · OpenBranch production"]
             S["106 · staging"]
             A["102 · CI and 103 · metrics"]
-            B["105 · home automation"]
-            C["101 · research and 104 · media, stopped"]
+            C["104 · media, stopped"]
         end
         subgraph R["Ryzen · recovery compute"]
             T["107 · stopped restore check"]

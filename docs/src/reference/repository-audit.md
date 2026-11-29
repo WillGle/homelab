@@ -67,6 +67,7 @@ were excluded from the isolated source checkout. Review the
   tasks ran during verification.
 - Refreshed and no-refresh Terraform plans matched the corresponding legacy
   planned values. The existing state and state backup stayed byte-identical.
-  The refreshed plan still requires reconciliation before any apply.
+  The refreshed baseline plan required reconciliation before any apply. See the
+  [drift report](configuration-drift.md) for the subsequent targeted retirement.
 - GitHub-hosted CI, recovery drills, provider behavior after an actual HA move,
   and service availability over time remain unverified.

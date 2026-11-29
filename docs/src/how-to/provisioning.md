@@ -18,7 +18,7 @@ authorized production changes.
 1. Identify the guest, host, purpose and data dependencies in the [workload
    reference](../reference/workloads.md). Verify state ownership and backup
    readiness. Follow the [migration procedure](terraform-migration.md) for
-   existing state. A plan containing deletion of VMID 105 stays on hold.
+   existing state. Review guest starts and DNS changes before applying a broader plan.
 2. Use `just plan vn /absolute/path/to/state /absolute/path/to/variables.tfvars`
    to review provisions or updates. Exit 2 means changes were found. Review
    each action before authorizing execution in the approved root.

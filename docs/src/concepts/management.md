@@ -59,7 +59,7 @@ future Ansible application deployment coverage.
 | Resource or field | Current authority | Automation boundary |
 | --- | --- | --- |
 | Stable names, sites, role groups and guest identity | [Canonical inventory](https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml) | Ansible consumes groups directly. Terraform derives its current VN placement host plus managed guest names and VMIDs. Physical cluster membership is observed separately |
-| Declared guest lifecycle, vCPU, RAM, disk and NIC configuration, template | VN Terraform root and operator-owned local state | Ansible works inside guests. VMIDs 105, 106 and 108 need lifecycle decisions |
+| Declared guest lifecycle, vCPU, RAM, disk and NIC configuration, template | VN Terraform root and operator-owned local state | Ansible works inside guests. VMIDs 106 and 108 need lifecycle decisions |
 | Guest OS packages, timezone and Docker service | Ansible baseline and Docker playbooks for their respective groups | Terraform defines virtual hardware, initial networking and boot intent |
 | Proxmox configuration, networking, firewall, HA, replication | Proxmox and operator; observed configuration | Native runtime automation is conditional on reviewed configuration ownership and validation |
 | Tailscale, Cloudflare DNS/tunnels, Caddy and monitoring | Existing platform services and operator configuration | Capture and review current definitions before adding scoped Ansible management |

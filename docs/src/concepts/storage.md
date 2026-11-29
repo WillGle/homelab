@@ -11,7 +11,6 @@ flowchart LR
     subgraph VN["Vietnam"]
         subgraph M["Mini"]
             W["108 · database and originals"] --> S["mini-sata · LVM-thin"] --> D["SATA SSD"]
-            Q["101 · research DB volume"] --> N["local-lvm · LVM-thin"] --> V["Boot NVMe"]
         end
         subgraph R["Ryzen"]
             L["Restore guest · LVM-thin"] --> RD["SATA SSD"]

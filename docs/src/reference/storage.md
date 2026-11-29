@@ -32,8 +32,8 @@ Proxmox capacity is in GiB converted from its KiB output. Directory availability
 | Guest volume | Physical failure domain |
 |---|---|
 | All Mini LXC roots and 104 `/music` (4 GiB, backup flag set) | Mini SATA thin pool. Losing the SSD affects all these volumes. |
-| 101 `/mnt/nvme-postgres` (15 GiB) | Mini NVMe thin pool. No explicit backup inclusion flag observed. |
-| 101 host bind mount for originals | Mini `cold-archive` path, backing datastore inactive. Verify mounted data and capture independently. |
 | 107 root | Ryzen SATA thin pool, same physical device as its root filesystem and local archives. |
+
+The former Research Hub host bind path was outside the managed guest volumes. Its backing datastore was inactive at retirement and its contents remain unverified. See the [retirement record](configuration-drift.md).
 
 Current LVM-thin guest disks lack the ZFS backend required by native local Proxmox storage replication. No dedicated backup storage is active on Mini. Directory availability on Ryzen and Lenovo is shared host space, not a reserved retention budget. Keep thin data and metadata headroom separate from filesystem free space.

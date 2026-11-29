@@ -7,8 +7,6 @@ identified. The [workload inventory](../docs/src/reference/workloads.md) owns
 observed placement and runtime status.
 
 - [OpenBranch](openbranch/README.md)
-- [Research Hub](research-hub/README.md)
-- [Home automation](home-automation/README.md)
 - [Media and music](media-music/README.md)
 
 Ingress, monitoring, backup, Docker host configuration and runner infrastructure

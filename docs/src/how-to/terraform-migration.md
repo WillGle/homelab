@@ -1,8 +1,9 @@
 # Relocate the VN Terraform root
 
 **Status.** Configuration relocation and plan comparison verified on
-2026-11-29. Production state cutover is deferred. The live plan already contains
-a proposed destruction of Home Assistant. Keep all apply paths on hold.
+2026-11-29. Production state cutover is deferred. The baseline plan proposed deletion of
+Home Assistant. VMID 105 was subsequently retired through a separately authorized
+targeted plan. VMID 101 was later retired through a separate targeted plan after verifying OpenBranch data migration. Review remaining drift before a broader apply.
 
 ## Baseline and comparison
 
@@ -22,7 +23,7 @@ configuration derives the same placement node, guest names and VMIDs from canoni
 addresses, actions, before/after values, unknowns and replacement paths compared
 equal within each plan mode. State and its backup matched their pre-change
 copies after comparison. The plan files include private data and stay off Git.
-See [discrepancies](../reference/configuration-drift.md) for VMIDs 105, 106 and 108.
+See [discrepancies](../reference/configuration-drift.md) for the VMID 101 and 105 retirements and remaining VMID 106 and 108 gaps.
 
 ## Operator procedure after review
 
@@ -40,10 +41,8 @@ See [discrepancies](../reference/configuration-drift.md) for VMIDs 105, 106 and 
 
 3. Confirm all addresses and VMIDs match the legacy state and compare the
    managed-action set with a fresh legacy plan. A create, replacement, or delete
-   without an approved disposition blocks cutover. For 105 either restore its
-   reviewed declaration at the same address (then require a safe plan), or
-   approve a separate state-only handoff that preserves the live guest. For 106
-   and 108 decide lifecycle ownership before importing either. An import needs
+   without an approved disposition blocks cutover. For 106 and 108 decide
+   lifecycle ownership before importing either. An import needs
    the matching reviewed declaration and a no-change plan against a copy first.
 4. After separate authorization and a safe plan, choose exactly one writable
    local state path. Use a checked, byte-identical copy at the chosen new
