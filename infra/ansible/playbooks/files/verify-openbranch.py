@@ -93,13 +93,45 @@ def verify_images(bundle, image_dir):
     print(f"Image archive checksums and captured manifest identities verified: {len(matched)}")
 
 
+def verify_ingress(bundle):
+    with tarfile.open(bundle / "runtime.tar", "r:") as runtime:
+        key = runtime.extractfile("etc/openbranch-origin/id_ed25519.pub").read().decode().split()
+        unit = runtime.extractfile("etc/systemd/system/openbranch-origin.service").read()
+        if len(key) < 2 or key[0] != "ssh-ed25519":
+            raise ValueError("Invalid archived OpenBranch relay public key")
+        if b"openbranch-origin@" not in unit or b"127.0.0.1:13080:127.0.0.1:3000" not in unit:
+            raise ValueError("Archived OpenBranch origin service does not declare the expected relay")
+
+    with tarfile.open(bundle / "ingress.tar", "r:") as ingress:
+        relay_path = "var/lib/openbranch-origin/.ssh/authorized_keys"
+        try:
+            authorization = ingress.getmember(relay_path)
+        except KeyError:
+            raise ValueError("Ingress archive lacks the dedicated OpenBranch relay authorization") from None
+        if not authorization.isfile() or authorization.mode & 0o077:
+            raise ValueError("Archived OpenBranch relay authorization must be a private regular file")
+        relay_keys = ingress.extractfile(authorization).read().decode().splitlines()
+        matched = [line for line in relay_keys if key[1] in line.split() and not line.lstrip().startswith("#")]
+        if len(matched) != 1 or 'permitlisten="127.0.0.1:13080"' not in matched[0]:
+            raise ValueError("Archived OpenBranch relay key or its listener restriction does not match")
+        if not ingress.getmember("etc/ssh/sshd_config").isfile():
+            raise ValueError("Ingress archive lacks the SSH daemon configuration")
+        caddyfile = ingress.extractfile("etc/caddy/Caddyfile").read()
+        if b"http://openbranch.link {" not in caddyfile or b"reverse_proxy 127.0.0.1:13080" not in caddyfile:
+            raise ValueError("Archived Caddy configuration lacks the OpenBranch relay route")
+    print("Ingress archive includes the dedicated restricted relay key, SSH and Caddy configuration")
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("point", type=Path)
 parser.add_argument("--check-age", action="store_true")
 parser.add_argument("--images", type=Path)
+parser.add_argument("--check-ingress", action="store_true")
 args = parser.parse_args()
 try:
     verify(args.point, args.check_age)
+    if args.check_ingress:
+        verify_ingress(args.point)
     if args.images:
         verify_images(args.point, args.images)
 except (KeyError, OSError, ValueError, tarfile.TarError) as error:

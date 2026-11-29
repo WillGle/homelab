@@ -118,7 +118,7 @@ EOF
     sha256sum database.dump roles.sql originals.tar references.tsv guests.tar \
         runtime.tar ingress.tar images.tsv manifest.txt > SHA256SUMS
 )
-python3 "$scripts/verify-openbranch.py" "$scratch"
+python3 "$scripts/verify-openbranch.py" "$scratch" --check-ingress
 test ! -e "$point"
 test ! -L "$point"
 mv -T -- "$scratch" "$point"

@@ -15,7 +15,9 @@ case "$1" in
         ;;
     ingress)
         pct exec 100 -- tar -C / -cf - etc/caddy etc/cloudflared \
-            etc/systemd/system/cloudflared.service root/.ssh/authorized_keys
+            etc/systemd/system/cloudflared.service root/.ssh/authorized_keys \
+            etc/ssh/sshd_config etc/ssh/sshd_config.d \
+            var/lib/openbranch-origin/.ssh/authorized_keys
         ;;
     runtime)
         pct exec 108 -- tar -C / -cf - opt/openbranch-prod/.env \

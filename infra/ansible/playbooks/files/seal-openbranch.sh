@@ -27,7 +27,7 @@ done
 for file in "${image_files[@]}" images.SHA256SUMS; do
     [[ -f $images/$file && ! -L $images/$file ]]
 done
-python3 "$scripts/verify-openbranch.py" "$point" --check-age --images "$images"
+python3 "$scripts/verify-openbranch.py" "$point" --check-age --check-ingress --images "$images"
 
 required_kib=$(du -ck -- "${point_files[@]/#/$point/}" "${image_files[@]/#/$images/}" | awk 'END {print $1}')
 available_kib=$(df -Pk -- "$destination" | awk 'END {print $4}')

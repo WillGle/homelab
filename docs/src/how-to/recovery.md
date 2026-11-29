@@ -73,8 +73,20 @@ switching are additional steps in site recovery.
 **VERIFIED · worker rehearsal.** On the operator's local Docker engine,
 the same point restored the database and web checks again in five seconds
 after image resolution. The exact worker image reached extraction queue
-readiness in a further two seconds. Job replay, gateway recovery and
-Lenovo restore remain pending.
+readiness in a further two seconds.
+
+**VERIFIED · 2026-11-29 16:12:49 UTC production point.** The earlier ingress
+archive lacked the dedicated relay account's authorized key. Capture now
+includes the private relay authorization and SSH daemon configuration.
+Point creation and sealing verify that the archived public key matches the
+gateway's authorization for the loopback listener. The fresh point passed
+all nine artifact checks, ten originals checks and three OCI identity
+checks. Its isolated PostgreSQL and web restore took six seconds after
+image resolution. Worker readiness took one more second. The archived
+Caddy OpenBranch route passed a separate loopback test with a disposable
+backend, including forwarded reads and HTTP-to-HTTPS redirect. A full
+gateway rebuild, SSH reconnection, Tunnel recovery and Lenovo restore
+remain pending.
 
 ### Encrypted Canada copy
 
@@ -92,8 +104,8 @@ bash infra/ansible/playbooks/files/seal-openbranch.sh \
 ```
 
 The destination must be mode 0700. The command checks the point's age,
-the capture manifest and all three OCI archives against the running
-image identities recorded at capture. It publishes one
+capture manifest and gateway relay configuration. It also verifies all
+three OCI archives against the captured running image identities. It publishes one
 immutable `.tar.age` file and reports the ciphertext digest. For an
 approved copy, use `copy-openbranch-ca.yml` from `infra/ansible`, the
 canonical inventory and the private connection overlay. Pass
