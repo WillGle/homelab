@@ -8,18 +8,20 @@ scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 
 # Validate the tracked configuration in isolation from production state and inputs.
-target=infra/terraform/stacks/vn
-mkdir -p "$scratch/$target" "$scratch/infra/inventory"
-cp "$target"/.terraform.lock.hcl "$scratch/$target/"
-for file in "$target"/*.tf; do
-    case "$file" in
-        */override.tf|*_override.tf) ;;
-        *) cp "$file" "$scratch/$target/" ;;
-    esac
-done
+mkdir -p "$scratch/infra/inventory"
 cp infra/inventory/hosts.yml "$scratch/infra/inventory/"
-terraform -chdir="$scratch/$target" init -backend=false -input=false -lockfile=readonly
-terraform -chdir="$scratch/$target" validate -no-color
+for target in infra/terraform/stacks/{vn,ca}; do
+    mkdir -p "$scratch/$target"
+    cp "$target"/.terraform.lock.hcl "$scratch/$target/"
+    for file in "$target"/*.tf; do
+        case "$file" in
+            */override.tf|*_override.tf) ;;
+            *) cp "$file" "$scratch/$target/" ;;
+        esac
+    done
+    terraform -chdir="$scratch/$target" init -backend=false -input=false -lockfile=readonly
+    terraform -chdir="$scratch/$target" validate -no-color
+done
 
 (
     cd infra/ansible

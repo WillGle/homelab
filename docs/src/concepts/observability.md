@@ -47,13 +47,37 @@ delivery need separate checks.
 
 Lenovo reached Debian and the Docker Hub registry over native IPv6.
 Package and registry access from the future guest remain to be tested.
-The initial review scope is one unprivileged Debian LXC, 1 vCPU, 1 GiB RAM,
-8 GiB on `local-lvm`, and IPv6 limited to the existing Canada bridge.
-Run Prometheus, Blackbox Exporter and Alertmanager with bounded retention.
-Require an independently reachable alert receiver to be chosen and tested.
-Verify guest IPv6/DNS and external probe first, then send failure and recovery
-alerts using a disposable failing target. Remove only the new guest and its
-collector data to roll back. Leave VMID 103 in service throughout.
+**IMPLEMENTED · configuration. BLOCKED_APPROVAL · deployment.**
+The [Canada Terraform root](../../../infra/terraform/stacks/ca/) plans a
+checksum-pinned Debian 13 template and unprivileged `monitoring-ca-01`
+(Lenovo VMID 100, 1 vCPU, 1 GiB RAM and 8 GiB `local-lvm`). An isolated
+plan contains two creates. Read-only Lenovo checks found the ID available,
+13 GiB of available RAM and approximately 141 GiB of thin storage free.
+Guest IPv6 router advertisements, DNS and package access require live
+verification after creation.
+
+**VERIFIED · local Debian package rehearsal.** Prometheus ingested good
+and bad samples from an IPv6 TLS fixture and discovered the local
+Alertmanager. A cached 200 and a 200 missing the application marker both
+failed the probe. Restoring the fresh response and marker recovered it.
+Live Lenovo deployment and external alert delivery remain pending.
+
+`just configure-ca-monitoring /private/connections.ini` uses the Lenovo
+management connection and Proxmox console. It installs the three services
+with loopback listeners and removes guest SSH. The controller needs the
+pinned Ansible collections, Paramiko and a verified SSH host key for the
+private Lenovo endpoint in the overlay. Prometheus retains up to 32 days
+or 1 GB of time-series blocks. Alertmanager receives and groups alerts
+locally pending a verified external receiver. The play waits for a recorded
+successful OpenBranch read. VN monitoring 103 is outside the play scope.
+
+The external job samples once per minute with IPv6, verified TLS, status
+200, a database-backed response marker and a cache result of `DYNAMIC`,
+`BYPASS` or `MISS`. Ingested `probe_success` samples distinguish good
+and failed reads. Count missing intervals separately using the expected
+minute count and actual samples. At least 30 days of coverage plus
+authenticated checks are needed to assess the end-to-end target. Test
+failure and recovery delivery later using an isolated failing target.
 **PARTIAL · Canada email transport.** From the Lenovo host, native IPv6
 and certificate validation passed for `smtp.mx.cloudflare.net:465`
 (TLS 1.2) and `api.cloudflare.com:443` (TLS 1.3). Verify those paths from

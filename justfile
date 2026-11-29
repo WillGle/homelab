@@ -14,9 +14,9 @@ status: inventory
 discover site connections:
     @bash infra/ansible/run.sh discover "$1" "$2"
 
-# Plan with an explicit existing state snapshot and private variable file (VN).
-plan site state vars:
-    @bash infra/terraform/plan.sh "$1" "$2" "$3"
+# Plan from a private state path and variable file, optionally saving an exact plan.
+plan site state vars *output:
+    @bash infra/terraform/plan.sh "$@"
 
 # Run one approved baseline or docker play on one managed guest.
 configure site guest play connections:
@@ -41,6 +41,10 @@ backup-status point:
 # Sample the public OpenBranch /blog path from Canada's native IPv6 uplink.
 probe-openbranch connections:
     @bash infra/ansible/run.sh probe-openbranch ca "$1"
+
+# Configure the approved Canada monitoring guest through Lenovo's private console.
+configure-ca-monitoring connections:
+    @bash infra/ansible/run.sh configure-ca-monitoring ca "$1"
 
 # Run offline checks used by pull request CI, including the book and diagrams.
 test:

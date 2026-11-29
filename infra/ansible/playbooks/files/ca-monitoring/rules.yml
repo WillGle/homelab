@@ -1,0 +1,17 @@
+---
+groups:
+  - name: plank-public-availability
+    rules:
+      - alert: OpenBranchPublicReadFailed
+        expr: probe_success{job="openbranch_public"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: Canada could not verify the OpenBranch public read
+      - alert: OpenBranchPublicReadMissing
+        expr: absent_over_time(probe_success{job="openbranch_public"}[4m])
+        labels:
+          severity: warning
+        annotations:
+          summary: Canada has no recent OpenBranch probe result

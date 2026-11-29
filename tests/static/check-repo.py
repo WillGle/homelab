@@ -44,19 +44,22 @@ def check_inventory(path):
     placement = hosts("terraform_vn_lxc_placement")
     require(len(placement) == 1 and placement <= hypervisors & vn,
             "The current Terraform root requires one Vietnam hypervisor.")
-    guests = hosts("vn_guests")
+    vn_guests, ca_guests = hosts("vn_guests"), hosts("ca_guests")
+    require(vn_guests <= vn and ca_guests <= ca, "Guest groups must match their sites.")
+    guests = vn_guests | ca_guests
     require(hosts("docker_hosts") <= hosts("guest_config") <= guests,
             "Guest configuration groups must contain only managed guest targets.")
     require(not hosts("production") & hosts("staging"), "Production and staging must be disjoint.")
     for group in ("production", "staging", "platform_services", "availability_critical"):
         require(hosts(group) <= guests, f"{group} must contain only guests.")
-    vmids = [variables[host].get("vmid") for host in guests]
-    require(all(isinstance(vmid, int) and vmid >= 100 for vmid in vmids)
-            and len(vmids) == len(set(vmids)), "Vietnam guest IDs must be valid and unique.")
-    resources = [variables[host]["terraform_resource"] for host in guests
-                 if "terraform_resource" in variables[host]]
-    require(resources and len(resources) == len(set(resources)),
-            "Each managed Terraform resource needs one canonical guest identity.")
+    for site_guests in (vn_guests, ca_guests):
+        vmids = [variables[host].get("vmid") for host in site_guests]
+        require(all(isinstance(vmid, int) and vmid >= 100 for vmid in vmids)
+                and len(vmids) == len(set(vmids)), "Guest IDs must be valid and unique per site.")
+        resources = [variables[host]["terraform_resource"] for host in site_guests
+                     if "terraform_resource" in variables[host]]
+        require(len(resources) == len(set(resources)),
+                "Each managed Terraform resource needs one canonical guest identity per site.")
     require(all("ansible_host" not in values for values in variables.values()),
             "Private connection endpoints must stay out of canonical inventory.")
     print(f"Inventory validated: {len(hypervisors)} hypervisors, {len(on_demand)} on-demand worker, {len(guests)} guests.")

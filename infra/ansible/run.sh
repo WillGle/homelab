@@ -43,6 +43,10 @@ case "$action" in
         limit="site_$site:&ca_hypervisors:&always_on"
         options=(-u root)
         ;;
+    configure-ca-monitoring)
+        play=configure-ca-monitoring
+        limit="site_$site:&ca_guests:&monitoring-ca-01"
+        ;;
     configure)
         guest=$4
         if [[ ! $guest =~ ^[a-z0-9][a-z0-9-]*$ ]]; then

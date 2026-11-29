@@ -1,0 +1,20 @@
+---
+modules:
+  openbranch_read:
+    prober: http
+    timeout: 10s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      preferred_ip_protocol: ip6
+      ip_protocol_fallback: false
+      follow_redirects: false
+      fail_if_not_ssl: true
+      body_size_limit: 1MB
+      headers:
+        Cache-Control: no-cache
+      fail_if_body_not_matches_regexp:
+        - 'OpenBranch / Blog'
+      fail_if_header_not_matches:
+        - header: Cf-Cache-Status
+          regexp: '^(BYPASS|DYNAMIC|MISS)$'

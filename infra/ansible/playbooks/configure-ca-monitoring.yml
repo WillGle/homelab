@@ -1,0 +1,140 @@
+---
+- name: Configure the independent Canada monitoring guest
+  hosts: ca_guests:&monitoring-ca-01
+  gather_facts: false
+  vars:
+    monitoring_hypervisor: "{{ groups['ca_hypervisors'] | first }}"
+    ansible_host: "{{ hostvars[monitoring_hypervisor].ansible_host }}"
+    ansible_user: root
+    ansible_connection: community.proxmox.proxmox_pct_remote
+    ansible_paramiko_pty: false
+    ansible_paramiko_host_key_checking: true
+    proxmox_vmid: "{{ vmid }}"
+    monitoring_services:
+      - name: prometheus-blackbox-exporter
+        args: --config.file=/etc/prometheus/blackbox.yml --web.listen-address=127.0.0.1:9115
+      - name: prometheus-alertmanager
+        args: >-
+          --config.file=/etc/prometheus/alertmanager.yml --web.listen-address=127.0.0.1:9093
+          --cluster.listen-address= --data.retention=120h
+      - name: prometheus
+        args: >-
+          --config.file=/etc/prometheus/prometheus.yml --web.listen-address=127.0.0.1:9090
+          --storage.tsdb.path=/var/lib/prometheus/metrics2/
+          --storage.tsdb.retention.time=32d --storage.tsdb.retention.size=1GB
+  pre_tasks:
+    - name: Require the canonical Canada host and its private connection endpoint
+      ansible.builtin.assert:
+        that:
+          - groups['ca_hypervisors'] == ['pve-lenovo-m920q']
+          - inventory_hostname == 'monitoring-ca-01'
+          - hostvars[monitoring_hypervisor].ansible_host is defined
+
+    - name: Check guest identity before bootstrapping Python
+      ansible.builtin.raw: |
+        set -eu
+        test "$(hostname -s)" = {{ inventory_hostname | quote }}
+        if ! command -v python3 >/dev/null; then
+            apt-get -o Acquire::ForceIPv6=true update
+            apt-get -o Acquire::ForceIPv6=true install -y --no-install-recommends python3
+            echo BOOTSTRAPPED
+        fi
+      register: monitoring_bootstrap
+      changed_when: "'BOOTSTRAPPED' in monitoring_bootstrap.stdout"
+      when: not ansible_check_mode
+
+  tasks:
+    - name: Remove guest SSH because operations run through the private Proxmox console
+      ansible.builtin.apt:
+        name: openssh-server
+        state: absent
+
+    - name: Install the Debian monitoring packages without starting default listeners
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - prometheus
+          - prometheus-alertmanager
+          - prometheus-blackbox-exporter
+          - promtool
+        install_recommends: false
+        update_cache: true
+        cache_valid_time: 3600
+        policy_rc_d: 101
+
+    - name: Configure production read alerts and monitoring components
+      ansible.builtin.copy:
+        src: "ca-monitoring/{{ item.file }}"
+        dest: "/etc/prometheus/{{ item.destination }}"
+        owner: root
+        group: prometheus
+        mode: "0640"
+        validate: "{{ item.validate }}"
+      loop:
+        - file: rules.yml
+          destination: plank-alerts.yml
+          validate: /usr/bin/promtool check rules %s
+        - file: blackbox.yml
+          destination: blackbox.yml
+          validate: /usr/bin/prometheus-blackbox-exporter --config.file=%s --config.check
+        - file: alertmanager.yml
+          destination: alertmanager.yml
+          validate: /usr/bin/amtool check-config %s
+        - file: prometheus.yml
+          destination: prometheus.yml
+          validate: /usr/bin/promtool check config %s
+      notify: Restart private monitoring components
+
+    - name: Set private listeners and storage bounds
+      ansible.builtin.copy:
+        content: |
+          ARGS="{{ item.args }}"
+        dest: "/etc/default/{{ item.name }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: "{{ monitoring_services }}"
+      notify: Restart private monitoring components
+
+    - name: Activate validated private settings
+      ansible.builtin.meta: flush_handlers
+
+    - name: Keep monitoring components running after guest boot
+      ansible.builtin.systemd_service:
+        name: "{{ item.name }}"
+        enabled: true
+        state: started
+      loop: "{{ monitoring_services }}"
+
+    - name: Verify all three local readiness endpoints
+      ansible.builtin.uri:
+        url: "{{ item }}"
+        use_proxy: false
+        timeout: 5
+      loop:
+        - http://127.0.0.1:9115/metrics
+        - http://127.0.0.1:9093/-/ready
+        - http://127.0.0.1:9090/-/ready
+      register: monitoring_ready
+      retries: 6
+      delay: 3
+      until: monitoring_ready.status == 200
+
+    - name: Verify an ingested production sample over native IPv6
+      ansible.builtin.uri:
+        url: 'http://127.0.0.1:9090/api/v1/query?query=probe_success%7Bjob%3D%22openbranch_public%22%7D'
+        use_proxy: false
+        timeout: 5
+      register: monitoring_sample
+      retries: 18
+      delay: 5
+      until: >-
+        monitoring_sample.json.data.result | length == 1
+        and monitoring_sample.json.data.result[0].value[1] == '1'
+
+  handlers:
+    - name: Restart private monitoring components
+      ansible.builtin.systemd_service:
+        name: "{{ item.name }}"
+        state: restarted
+      loop: "{{ monitoring_services }}"

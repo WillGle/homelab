@@ -6,10 +6,21 @@ Managed guest names and VMIDs are selected by their existing resource labels.
 The resource addresses and the provider lock have the same meanings as in the
 previous directory. See the [migration procedure](../../docs/src/how-to/terraform-migration.md).
 
-Canada is an independent Proxmox deployment scope. It currently has no approved
-Terraform-managed resources or state. Its read-only operations use `site_ca`.
-Create a Canada root and its independent state when it has a resource to adopt
-or provision. Keep VN plan inputs independent of Canada reachability.
+[Canada](stacks/ca/) plans VMID 100 for independent monitoring and its pinned
+Debian template. Bootstrap requires an approved create-only plan, a dedicated
+Lenovo Proxmox API token via `PROXMOX_VE_API_TOKEN`, and TLS trust for the
+Lenovo endpoint. Keep the endpoint in a private `.tfvars` file and the local
+backend and saved plan in a protected directory outside the checkout.
+
+```sh
+just plan ca /private/ca.tfstate /private/ca.tfvars /private/ca-monitoring.tfplan
+```
+
+On a fresh deployment, the state path can be absent. The plan must create
+only the Lenovo template and monitoring guest. After applying the separately
+approved saved plan, use `just configure-ca-monitoring /private/connections.ini`.
+Recheck the guest and the VN monitoring service. A rollback plan can remove
+the two new resources after reviewing any collector data worth retaining.
 
 An independent Cloudflare edge root and state are permitted only after
 the account audit and scoped review. Static validation limits managed
