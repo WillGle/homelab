@@ -8,11 +8,16 @@
 
 ```mermaid
 flowchart LR
-    U["Public user"] -->|"HTTPS"| CF["Cloudflare edge<br/>Free-only policy"]
+    U["Public user"] -->|"Verified HTTPS"| CF["Cloudflare DNS and proxy<br/>OpenBranch and Gleworks zones"]
     subgraph VN["Vietnam"]
         subgraph M["Mini · common host failure domain"]
             subgraph GW["LXC 100 · app gateway"]
-                T["cloudflared"] --> C["Caddy · hostname route"] --> R["Loopback relay 13080"]
+                T["cloudflared · one observed process"] -->|"Seven published hostnames"| C["Caddy · HTTP on :80"]
+                C -->|"openbranch.link"| R["Loopback relay 13080"]
+                C -->|"gleworks.io.vn and keebs"| S["Static files on 100"]
+                C -->|"monitor · public exposure"| G["Grafana on 103"]
+                C -->|"music and drive · 502"| M1["Media host · identity unverified"]
+                C -->|"ha · removed Caddy route"| H["Empty 200"]
             end
             subgraph P["LXC 108 · OpenBranch production"]
                 W["Web · loopback 3000"]
@@ -42,10 +47,9 @@ OpenBranch implements sign-in at `/?signin=1`. The gateway and native IPv6
 public `/blog` checks exercise the PostgreSQL-backed view. Authenticated
 transactions, job replay and outbound providers remain unverified.
 
-Other Caddy routes serve static content directly or target Grafana on 103
-and media/drive at the documented media address. OpenBranch and the static
-site returned HTTPS 200 in the edge review. Cloudflare account routes and
-Worker bindings need separate inspection. Grafana's login and health API
-are publicly reachable and must move to private-only access. The Home
-Assistant route was removed on 2026-11-29. A stopped media guest prevents
-claiming readiness from the route entries. [Edge policy](../decisions/ADR-008-edge-free-only.md) · [Exposure evidence](../reference/network.md)
+The connector still publishes the retired Home Assistant hostname. Caddy
+has no named Home Assistant route and returns an empty 200 for unmatched
+hosts. Both media paths returned 502. Review the live origin identities
+before deciding whether to restore or remove those routes. Grafana login
+and health are publicly reachable. Account-level Worker bindings are
+UNKNOWN. [Hostname inventory](../reference/network.md#edge-and-management-exposure) · [Edge policy](../decisions/ADR-008-edge-free-only.md)

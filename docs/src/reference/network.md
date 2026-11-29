@@ -52,14 +52,53 @@ throughput. Mini and Lenovo remained at 1 Gb/s full-duplex.
 
 ## Edge and management exposure
 
-**VERIFIED · 2026-11-29 edge review.** OpenBranch `/blog` and the static
-site returned HTTP 200 with valid TLS. Caddy and cloudflared were active.
-The Grafana hostname returned HTTP 200 for `/login` and `/api/health`
-without credentials, and `/api/user` returned 401. The guest-local health
-endpoint on VMID 103 returned 200 through private Proxmox access. A Caddy
-route closure is prepared and **BLOCKED_APPROVAL**. Cloudflare account
-plans, products and billing remain **BLOCKED_DEPENDENCY** pending authorized
-read access. [Ingress decision](../decisions/ADR-005-ingress.md) · [Edge policy](../decisions/ADR-008-edge-free-only.md)
+**2026-11-29 14:48–14:50 UTC · VERIFIED public DNS, HTTPS and gateway
+runtime.** Both zones are delegated to Cloudflare. The table shows
+public answers for the sampled names and the live origin configuration.
+Cloudflare edge IPs and responses with a `CF-Ray` header verify edge
+handling for these requests. Proxied DNS answers hide the record type and
+target. A complete zone inventory, configured proxy flags and the
+account-wide connector count require the authenticated API.
+
+| Zone | Authoritative nameservers | Public mail and certificate records | Ownership evidence |
+|---|---|---|---|
+| `gleworks.io.vn` | `yadiel.ns.cloudflare.com`, `zita.ns.cloudflare.com` | Cloudflare Email Routing MX and one apex TXT. No DS or CAA observed | Plank VN gateway serves static and service routes. Cloudflare account and registrar ownership UNKNOWN |
+| `openbranch.link` | `connie.ns.cloudflare.com`, `hayes.ns.cloudflare.com` | No apex MX, TXT, DS or CAA observed | OpenBranch owns the application. Plank VN gateway serves its production route. Cloudflare account and registrar ownership UNKNOWN |
+
+| Hostname | Public DNS and HTTPS | Connector and Caddy on Mini / 100 | Workload or result |
+|---|---|---|---|
+| `openbranch.link` | Cloudflare IPv4/IPv6, `/blog` and `/?signin=1` 200 | Published hostname to loopback Caddy :80, then reverse proxy to SSH relay :13080 | 108 OpenBranch web :3000 on loopback, backed by PostgreSQL and originals |
+| `gleworks.io.vn` | Cloudflare IPv4/IPv6, 200 | Published hostname to loopback Caddy :80 | Static files on 100 |
+| `keebs.gleworks.io.vn` | Cloudflare IPv4/IPv6, 200 | Published hostname to loopback Caddy :80 | Static files on 100 |
+| `monitor.gleworks.io.vn` | Cloudflare IPv4/IPv6, login and health 200, user API 401 | Published hostname to loopback Caddy :80, then private :3000 | 103 Grafana, admin interface publicly reachable |
+| `music.gleworks.io.vn` | Cloudflare IPv4/IPv6, 502 | Published hostname to loopback Caddy :80, then private :4533 | 104 is the documented media guest and was stopped. Live address match UNKNOWN |
+| `drive.gleworks.io.vn` | Cloudflare IPv4/IPv6, 502 | Published hostname to loopback Caddy :80, then private :8080 | Same configured upstream host as music. Workload identity UNKNOWN |
+| `ha.gleworks.io.vn` | Cloudflare IPv4/IPv6, empty 200 | Published hostname survives Caddy route removal. Caddy returns an empty 200 for unmatched hostnames | Stale route, no Home Assistant service verified |
+| `www.gleworks.io.vn` | Cloudflare IPv4/IPv6, empty 404 | Absent from the observed named connector and Caddy routes. Exact edge origin UNKNOWN | No service verified |
+| `wt.gleworks.io.vn` | NXDOMAIN | Caddy retains HTTP 410 | Retired route |
+| `www.openbranch.link` | NXDOMAIN | Absent from the observed named connector and Caddy routes | No service verified |
+
+Valid public TLS was verified for every responding name in the table.
+Gateway 100 was running one token-managed cloudflared process with four
+active edge sessions. Its logged remote configuration (version 10) lists
+seven named routes to the same loopback HTTP listener. These sessions
+share one connector guest and Mini. Other connectors, tunnel IDs,
+private routes and remote configuration beyond this snapshot are UNKNOWN.
+Staging 106 was running with no route in the observed gateway configuration.
+
+**BLOCKED_DEPENDENCY · account inventory.** The discovery token was absent
+from the execution environment and the local credential locations checked.
+The API endpoint was reachable. Authenticated zone/tunnel access, record
+TTL and targets, zone SSL mode, minimum TLS, HTTPS redirects, HSTS,
+DNSSEC settings, WAF and rate limits, Worker/Pages bindings, and actual
+plans, products and billing are UNKNOWN. Public TLS samples apply to the
+client-to-edge hop. The observed tunnel-to-Caddy hop uses HTTP on
+loopback. See the [account audit scope](../decisions/ADR-008-edge-free-only.md).
+
+**BLOCKED_APPROVAL · Grafana closure.** Private health on guest 103 returned
+200 and a Caddy closure is prepared. Public access should close before
+stale-route cleanup or adding a connector. DNS and Tunnel cleanup remain
+separate changes. [Ingress decision](../decisions/ADR-005-ingress.md)
 
 Lenovo's global IPv6 bridge address was present and IPv6 or wildcard
 listeners covered SSH, rpcbind, Proxmox proxy and Web UI. The native
@@ -73,3 +112,10 @@ single network. Effective upstream and host filtering still need a review.
 | All three hosts | TCP 22, 111, 3128, 8006 and UDP 111, 41641 on wildcard or broadly bound addresses. PVE firewall reports `disabled/running`. The nftables unit was active. IPv4 and IPv6 iptables default INPUT and FORWARD policies were ACCEPT, each with a chain rule. Effective end-to-end filtering, router policy and Internet reachability remain UNKNOWN. |
 | Mini host | Also TCP 9100 and 9633, UDP 68. Chrony and management helper/mail listeners included loopback bindings. |
 | Running guest examples | Grafana/Prometheus 3000/9090 on 103 bind IPv4/IPv6 wildcards. OpenBranch web binds loopback on 108. Review exposed services against actual IPv6 filtering. |
+
+**VERIFIED · one external IPv6 vantage point.** Lenovo received TCP
+connection refused from the sampled global guest addresses on 100
+(80, 2019, 13080), 103 (3000, 9090) and 108 (3000). This is a bounded
+test of known ports. IPv4 NAT/forwarding, other IPv6 addresses or listeners
+and effective upstream filtering remain UNKNOWN. The public Grafana
+exposure is through the edge path documented above.

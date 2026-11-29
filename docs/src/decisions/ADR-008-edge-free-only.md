@@ -62,12 +62,19 @@ Recovery timing includes operator response and routing convergence.
    Inspect DNS, Tunnel routes, Worker and Pages bindings, WAF and rate limiting
    rules, and verified sender/recipient settings as applicable. Record only
    sanitized evidence. [Cloudflare billing dashboard](https://developers.cloudflare.com/billing/)
-2. If justified after the audit, use independent state under
-   `infra/terraform/stacks/edge`. Scope tokens to required zones/accounts and
-   feature permissions, without billing or subscription management where
-   avoidable. Keep tokens private. Token permissions alone do not prevent every
-   charge. Check the proposed operation and account settings before planning
-   activation, and review the saved plan before any apply.
+2. Use an independent root and protected state under the ownership boundary
+   `infra/terraform/stacks/edge` once account access confirms the existing
+   production DNS record and its tunnel target. Start with the single proxied
+   `openbranch.link` record so the recovery switch has a reproducible owner.
+   Pin the provider, match the observed name, type, target, proxy flag and
+   TTL, and keep IDs, tokens and state private. Rehearse adoption with
+   separate state after import approval and require a zero-change follow-up
+   plan before assuming ownership. Record the previous target for rollback.
+   Add the Canada Tunnel and its configuration only after account
+   eligibility, an isolated origin and the recovery plan are verified. For
+   connector operating configuration and credentials, use Ansible and the
+   private secret store. Leave unrelated records and account products
+   outside the scope.
 3. Static validation allows only `cloudflare_dns_record`,
    `cloudflare_zero_trust_tunnel_cloudflared` and
    `cloudflare_zero_trust_tunnel_cloudflared_config` in that edge root.
@@ -77,7 +84,29 @@ Recovery timing includes operator response and routing convergence.
    allowlist. The check covers repository declarations. The separate account
    audit covers billing, active products and settings.
 
-**Deployment status.** The repository contains no managed Cloudflare resources.
-The account audit is **BLOCKED_DEPENDENCY** pending authorized read access or
-sanitized operator evidence. Keep new edge capabilities gated while the
-account plan, add-ons and usage exposure are unverified.
+| Operation | Minimum scope or operator action |
+| --- | --- |
+| Current discovery | Existing token with Zone Read, DNS Read and Zone Settings Read for the two zones, and Cloudflare Tunnel Read on the account hosting their tunnels. Use it for the zone, DNS record, settings, tunnel, connection and remotely managed ingress inventory. If a tunnel is locally managed, inspect its operator-provided configuration |
+| WAF and Worker/Pages audit, if still needed | Zone WAF Read for WAF and rate rules. Workers Routes Read for the affected zones, plus account Workers Scripts Read or Pages Read only to resolve script or Pages bindings. Prefer sanitized dashboard evidence when sufficient |
+| Approved DNS switch or stale record removal | Separate short-lived DNS Edit token scoped to the affected zone. The plan must identify the single affected record and record the prior value for rollback |
+| Approved same-Tunnel replica | Operator supplies the existing tunnel's run credential privately. DNS or Tunnel API edit scope is unnecessary to run a replica with unchanged routes |
+| Approved Tunnel configuration or Canada Tunnel creation | Account Cloudflare One Connector: cloudflared Edit or Cloudflare Tunnel Edit as supported by the specific API/provider operation. Scope to the affected account and use only the permission needed |
+| Approved Canada notifications | Account Email Sending: Edit for the SMTP or REST sender. Verify the sender and private operator destinations in the dashboard and confirm Workers Free before enabling delivery |
+
+Use the [permission reference](https://developers.cloudflare.com/fundamentals/api/reference/permissions/)
+and [Tunnel permission matrix](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/remote-tunnel-permissions/)
+before issuing a credential. Review both zone Overview plans, the Workers
+subscription and active routes or Pages Functions. In Manage Account →
+Billing, review Subscriptions, Billable Usage, Invoices and documents,
+payment and spend settings, and add-ons or renewal settings. Zero billable
+usage alone does not verify fixed charges. Sanitized operator evidence
+covers these checks without granting billing access to automation.
+[Billing details](https://developers.cloudflare.com/billing/understand/how-billing-works/) ·
+[Billable usage](https://developers.cloudflare.com/billing/manage/billable-usage/)
+
+**PARTIAL · discovery.** Public DNS, TLS and the observed gateway mapping
+are verified. The discovery credential is unavailable to the execution
+session. Account plans, subscriptions, active products, add-ons, usage,
+and billing remain **UNKNOWN**. The edge root is still **PROPOSED**
+pending authenticated resource ownership and a scoped import review.
+[Network evidence](../reference/network.md#edge-and-management-exposure)

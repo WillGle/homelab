@@ -36,10 +36,10 @@ service path, the manual recovery point or a bounded probe, as labeled.
 
 ```mermaid
 flowchart LR
-    U["Internet user"] --> CF["Cloudflare edge<br/>Free-only policy, account audit pending"]
+    U["Internet user"] --> CF["Cloudflare DNS, proxy and TLS · verified<br/>Free-only policy, account tier UNKNOWN"]
     subgraph VN["Vietnam"]
         subgraph M["Mini · standalone"]
-            GW["Public gateway"]
+            GW["100 · observed Tunnel connector and Caddy"]
             P["OpenBranch production"]
             O["Local metrics"]
             N["Staging and other workloads"]
@@ -52,7 +52,7 @@ flowchart LR
     subgraph CA["Canada"]
         L["Lenovo · standalone PVE<br/>Verified on-demand public probe"]
     end
-    CF --> GW --> P
+    CF --> GW -->|"Reverse SSH relay"| P
     P -->|"2026-11-29 capture"| A["Operator receiver"]
     A -->|"Checksum-verified copy"| B
     L -->|"Public /blog sample"| CF
@@ -90,12 +90,13 @@ flowchart TB
         end
     end
     TV --> GW
-    TV -.->|"Same-origin replica"| RR
+    TV -.->|"Redundant connector after origin validation"| CG["Candidate VN connector and Caddy on Ryzen"]
+    CG -.->|"Same active origin through a private path"| P
     E -.->|"Approved DNS switch after fencing"| TC["Canada Tunnel"]
     TC -.-> D
     S -.->|"Asynchronous backups"| B
     OBS -.->|"Public probe"| E
-    OBS -.->|"SMTP or REST"| MAIL["Email Sending<br/>Verified operator destinations"]
+    OBS -.->|"Direct SMTP or REST"| MAIL["Email Sending · PROPOSED<br/>Verified operator destinations"]
     W["Optional scheduled-only Worker"] -.->|"Supplementary probe"| E
     W -.->|"Bounded notifications"| MAIL
     O --> VN
@@ -107,5 +108,7 @@ flowchart TB
 Canada owns independent observability and recovery. A scheduled watchdog is
 optional and its quota only affects its own signal. Geographic switching
 requires a verified origin, fencing and an operator-approved DNS change.
+VN connector redundancy covers connector failure after origin-path
+validation. The same active origin still shares Mini's failure domain.
 See the [edge policy](../decisions/ADR-008-edge-free-only.md),
 [reliability gates](reliability.md) and [roadmap](../roadmap.md).

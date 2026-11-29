@@ -7,20 +7,34 @@ applications and keep all management routes private.
 
 **Purpose, context and problem.** Remove public ingress single points while preserving a single write-capable origin for production. [Service path](../concepts/services.md)
 
-**Constraints and evidence.** Caddy, one observed connector guest and the reverse SSH origin path share Mini with production. A public request reached that path from Canada. Cloudflare account settings, other connector instances, product tier and origin health routing are UNKNOWN.
+**Constraints and evidence.** Caddy, one observed connector process and the
+reverse SSH origin path share Mini with production. Four active edge
+sessions share that process. Canada reached the OpenBranch path over
+public native IPv6. Other connector instances and account tier are
+UNKNOWN. The [live route inventory](../reference/network.md#edge-and-management-exposure)
+records the stale Home Assistant route, public Grafana and failed
+media endpoints.
 
 | Alternative | Trade-offs and consequences |
 |---|---|
 | Retain Caddy and recreate its configuration | Preserves a verified path and lowers change cost. Route recovery still depends on the connector and SSH origin session |
 | Replace proxy with HAProxy | Can meet a future specific balancing/health requirement. A proxy switch on Mini alone preserves the same physical failure domain |
-| Add Tunnel connectors on separate hosts | Removes a connector-host single point only if surviving connector has a healthy, authenticated origin. Verify edge behavior during failed or fenced origin |
-| Approved switch of one proxied DNS record between independent tunnels | Requires a ready origin, verified fencing, independent edge credentials and operator approval. Route convergence and operator response count toward recovery time |
+| Add Tunnel replicas on separate hosts | Existing remote config sends seven names to each replica's loopback port 80. Prepare an equivalent Caddy origin and working private backend paths on Ryzen before attaching it. Cloudflare can retry connector connection failures. Test origin failures separately |
+| Approved switch of one proxied DNS record between independent tunnels | Both tunnel and zone must be in the same Cloudflare account for the proxied tunnel target. Requires a ready origin, verified fencing, independent credential custody and operator approval. Include route convergence and operator response in recovery time |
 
 **Reconsideration.** Inspect edge configuration and scope. Restore ingress
 with the primary unavailable, verify external health and exactly one writer,
 then measure DNS switch and failback. Use Ansible for reviewed origin and
 Caddy configuration and the independent Terraform edge scope for a reviewed
 DNS change after ownership is established.
+
+Rehearse on a disposable hostname and approved isolated origin. Compare
+responses through each connector path, then stop one test connector and
+check external DNS, TLS, expected content and recovery timing. Exercise a
+failed origin separately. Before attaching a production replica, resolve
+public Grafana, stale routes, Caddy fallback behavior and backend reachability.
+Rollback is to remove the added connector while the original path is
+healthy. The production Tunnel and DNS should remain outside that test.
 
 **BLOCKED_APPROVAL · Grafana route closure.** Confirm private VMID 103
 access, then back up the active Caddy configuration. Replace only the
@@ -34,4 +48,5 @@ exposure if rollback is needed. Remove the unused Cloudflare route and
 DNS record through a separate reviewed change after the account audit.
 [Exposure evidence](../reference/network.md)
 
-**Technical reference.** [Cloudflare Tunnel replicas](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/deployment-guides/replicas/)
+**Technical reference.** [Cloudflare Tunnel replicas](https://developers.cloudflare.com/tunnel/configuration/) ·
+[Tunnel DNS routing](https://developers.cloudflare.com/tunnel/concepts/routing/)

@@ -29,8 +29,9 @@ flowchart LR
     end
     L -->|"Public /blog sample"| CF["Cloudflare and production"]
     A -.-> O["Operator"]
-    P2 -.->|"SMTP or REST"| MAIL["Email Sending · verified operators"]
-    MAIL -.-> O
+    P2 -.->|"Direct SMTP 465 or HTTPS REST"| MAIL["Cloudflare Email Sending · PROPOSED"]
+    L -->|"Native IPv6 and TLS verified<br/>No mail sent"| MAIL
+    MAIL -.->|"Verified destinations only · delivery UNKNOWN"| O
     W["Optional scheduled Worker"] -.->|"Supplementary probe"| CF
 ```
 
@@ -53,7 +54,25 @@ Require an independently reachable alert receiver to be chosen and tested.
 Verify guest IPv6/DNS and external probe first, then send failure and recovery
 alerts using a disposable failing target. Remove only the new guest and its
 collector data to roll back. Leave VMID 103 in service throughout.
-Cloudflare Email Sending is a candidate only for verified operator
-destinations, with direct SMTP or REST preferred. Sending remains gated on
-the account audit and delivery test. Publish dashboards through the private
-management path. [Free-only policy](../decisions/ADR-008-edge-free-only.md)
+**PARTIAL · Canada email transport.** From the Lenovo host, native IPv6
+and certificate validation passed for `smtp.mx.cloudflare.net:465`
+(TLS 1.2) and `api.cloudflare.com:443` (TLS 1.3). Verify those paths from
+the proposed monitoring guest. Actual send capability, entitlement and
+delivery remain UNKNOWN.
+
+Use Alertmanager's native email receiver with SMTP on 465 and implicit TLS
+if the chosen version supports it and the sending domain is already onboarded.
+SMTP onboarding may add bounce MX/SPF and DKIM records and requires a
+separate DNS review. The REST API can reuse an existing Email Routing-only
+domain for verified-destination sends. Prefer REST if SMTP onboarding
+would require extra DNS records or if the chosen receiver cannot use TLS
+on 465. Verify the sender domain in the dashboard and have each privately
+configured operator confirm their destination address. Keep a separate
+account-scoped `Email Sending: Edit` credential in the Canada secret
+store. Restrict the receiver's destinations, configure Alertmanager
+grouping and repeat interval, and test both failure and recovery messages
+before relying on delivery. Publish dashboards through private management.
+[SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/) ·
+[Sender domains](https://developers.cloudflare.com/email-service/configuration/domains/) ·
+[Verified destinations](https://developers.cloudflare.com/email-service/configuration/destination-addresses/) ·
+[Free-only policy](../decisions/ADR-008-edge-free-only.md)
