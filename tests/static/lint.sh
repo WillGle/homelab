@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+terraform fmt -check -recursive infra/terraform
+just --unstable --fmt --check
+bash -n infra/ansible/run.sh
+bash -n infra/ansible/playbooks/files/discover.sh
+bash -n infra/terraform/plan.sh
+yamllint -d '{extends: default, rules: {line-length: {max: 140}, truthy: {check-keys: false}}}' \
+    infra/inventory/hosts.yml infra/inventory/group_vars infra/inventory/connection.example.yml \
+    infra/ansible/playbooks infra/ansible/requirements.yml .github/workflows
+
+cd infra/ansible
+ansible-lint --offline --profile basic playbooks/

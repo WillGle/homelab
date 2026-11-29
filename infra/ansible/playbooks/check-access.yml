@@ -1,0 +1,22 @@
+---
+- name: Verify Proxmox SSH identity, API and storage visibility
+  hosts: proxmox:&always_on
+  gather_facts: false
+  tasks:
+    - name: Require a private endpoint
+      ansible.builtin.assert:
+        that:
+          - hostvars[inventory_hostname].ansible_host is defined
+          - hostvars[inventory_hostname].ansible_host is string
+          - hostvars[inventory_hostname].ansible_host | trim | length > 0
+
+    - name: Check current host, API, network and storage status
+      ansible.builtin.raw: |
+        set -e
+        test "$(hostname -s)" = {{ inventory_hostname | quote }}
+        pveversion
+        pvesh get "/nodes/$(hostname)/status" --output-format json >/dev/null
+        pvesm status >/dev/null
+        ip link show vmbr0 >/dev/null
+        tailscale status --json >/dev/null
+      changed_when: false

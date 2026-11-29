@@ -1,0 +1,12 @@
+[book]
+title = "Plank Platform"
+src = "src"
+
+[build]
+create-missing = false
+
+[preprocessor.mermaid]
+
+[output.html]
+git-repository-url = "https://github.com/WillGle/homelab"
+additional-js = ["mermaid.min.js", "mermaid-init.js"]

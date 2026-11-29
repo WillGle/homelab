@@ -16,5 +16,12 @@ override.tf.json
 /backups/
 
 # Ansible local/transient files
-/ansible/inventory/hosts.yml
 *.retry
+
+# Private operator inputs and generated validation output
+/infra/inventory/connection.local.yml
+/docs/book/
+/docs/mermaid.min.js
+/docs/mermaid-init.js
+/.ansible/
+__pycache__/

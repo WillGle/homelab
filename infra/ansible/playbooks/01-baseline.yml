@@ -1,0 +1,39 @@
+---
+- name: Chuẩn hóa Baseline OS cho toàn bộ LXC Container
+  hosts: guest_config
+  gather_facts: false
+  pre_tasks:
+    - name: Require a private endpoint
+      ansible.builtin.assert:
+        that:
+          - hostvars[inventory_hostname].ansible_host is defined
+          - hostvars[inventory_hostname].ansible_host is string
+          - hostvars[inventory_hostname].ansible_host | trim | length > 0
+
+    - name: Verify the connected guest identity
+      ansible.builtin.raw: test "$(hostname -s)" = {{ inventory_hostname | quote }}
+      changed_when: false
+      check_mode: false
+
+    - name: Gather guest facts
+      ansible.builtin.setup:
+
+  tasks:
+    - name: 1. Đồng bộ múi giờ sang Asia/Ho_Chi_Minh
+      community.general.timezone:
+        name: Asia/Ho_Chi_Minh
+
+    - name: 2. Cập nhật apt cache và cài đặt các tiện ích cơ bản
+      ansible.builtin.apt:
+        name:
+          - curl
+          - wget
+          - git
+          - rsync
+          - htop
+          - vim
+          - ca-certificates
+          - gnupg
+        state: present
+        update_cache: true
+        cache_valid_time: 3600

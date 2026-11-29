@@ -1,14 +1,24 @@
+locals {
+  inventory = yamldecode(file("${path.module}/../../../inventory/hosts.yml"))
+  lxc_node  = one(keys(local.inventory.all.children.terraform_vn_lxc_placement.hosts))
+  lxc_guests = {
+    for hostname, guest in local.inventory.all.children.site_vn.children.vn_guests.hosts :
+    guest.terraform_resource => { hostname = hostname, vmid = guest.vmid }
+    if can(guest.terraform_resource)
+  }
+}
+
 # 1. Lấy danh sách các node
 data "proxmox_virtual_environment_nodes" "available_nodes" {}
 
 # 2. Thăm dò danh sách storage (ổ đĩa) có trên node pve-mini
 data "proxmox_virtual_environment_datastores" "pve_datastores" {
-  node_name = "pve-mini"
+  node_name = local.lxc_node
 }
 
 # 3. Thăm dò danh sách các VM hiện đang có trên node pve-mini
 data "proxmox_virtual_environment_vms" "existing_vms" {
-  node_name = "pve-mini"
+  node_name = local.lxc_node
 }
 
 # Ma trận phân tầng storage chuẩn hóa theo mục đích sử dụng (Storage Tiering)
@@ -25,18 +35,18 @@ locals {
 resource "proxmox_virtual_environment_download_file" "debian_template" {
   content_type = "vztmpl"
   datastore_id = "local"
-  node_name    = "pve-mini"
+  node_name    = local.lxc_node
   url          = "http://download.proxmox.com/images/system/debian-12-standard_12.12-1_amd64.tar.zst"
 }
 
 resource "proxmox_virtual_environment_container" "app_gateway" {
   description  = "Application Gateway & Static Web Hosting - Managed by Terraform"
-  node_name    = "pve-mini"
-  vm_id        = 100
+  node_name    = local.lxc_node
+  vm_id        = local.lxc_guests.app_gateway.vmid
   unprivileged = true
 
   initialization {
-    hostname = "app-gateway-01"
+    hostname = local.lxc_guests.app_gateway.hostname
 
     dns {
       servers = ["1.1.1.1", "192.168.1.1"]
@@ -88,12 +98,12 @@ resource "proxmox_virtual_environment_container" "app_gateway" {
 
 resource "proxmox_virtual_environment_container" "research_hub" {
   description  = "WisdomTree, Local SLM RAG, Document Lab - Managed by Terraform"
-  node_name    = "pve-mini"
-  vm_id        = 101
+  node_name    = local.lxc_node
+  vm_id        = local.lxc_guests.research_hub.vmid
   unprivileged = true
 
   initialization {
-    hostname = "research-hub-01"
+    hostname = local.lxc_guests.research_hub.hostname
 
     dns {
       servers = ["1.1.1.1", "192.168.1.1"]
@@ -155,12 +165,12 @@ resource "proxmox_virtual_environment_container" "research_hub" {
 
 resource "proxmox_virtual_environment_container" "ci_runner" {
   description  = "GitHub Actions Self-Hosted Runner - Managed by Terraform"
-  node_name    = "pve-mini"
-  vm_id        = 102
+  node_name    = local.lxc_node
+  vm_id        = local.lxc_guests.ci_runner.vmid
   unprivileged = true
 
   initialization {
-    hostname = "ci-runner-01"
+    hostname = local.lxc_guests.ci_runner.hostname
 
     ip_config {
       ipv4 {
@@ -206,12 +216,12 @@ resource "proxmox_virtual_environment_container" "ci_runner" {
 
 resource "proxmox_virtual_environment_container" "monitoring" {
   description  = "Lean Observability (Prometheus, Grafana, Alertmanager) - Managed by Terraform"
-  node_name    = "pve-mini"
-  vm_id        = 103
+  node_name    = local.lxc_node
+  vm_id        = local.lxc_guests.monitoring.vmid
   unprivileged = true
 
   initialization {
-    hostname = "monitoring-01"
+    hostname = local.lxc_guests.monitoring.hostname
 
     ip_config {
       ipv4 {
@@ -257,8 +267,8 @@ resource "proxmox_virtual_environment_container" "monitoring" {
 
 resource "proxmox_virtual_environment_container" "media_music" {
   description  = "Navidrome Music Server - Managed by Terraform"
-  node_name    = "pve-mini"
-  vm_id        = 104
+  node_name    = local.lxc_node
+  vm_id        = local.lxc_guests.media_music.vmid
   unprivileged = true
 
   lifecycle {
@@ -266,7 +276,7 @@ resource "proxmox_virtual_environment_container" "media_music" {
   }
 
   initialization {
-    hostname = "media-music-01"
+    hostname = local.lxc_guests.media_music.hostname
 
     ip_config {
       ipv4 {

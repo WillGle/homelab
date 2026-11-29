@@ -1,0 +1,13 @@
+---
+# Copy privately and add only the endpoints used by the selected workflow.
+# Verify SSH host keys through an existing trusted channel.
+all:
+  hosts:
+    pve-mini:
+      ansible_host: mini.example.invalid
+    pve-hp-ryzen:
+      ansible_host: ryzen.example.invalid
+    pve-lenovo-m920q:
+      ansible_host: lenovo.example.invalid
+    app-gateway-01:
+      ansible_host: gateway.example.invalid

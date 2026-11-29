@@ -1,0 +1,47 @@
+---
+name: Platform static checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tests/static/requirements.txt
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: 1.15.3
+          terraform_wrapper: false
+      - name: Install pinned validation tools
+        run: |
+          set -euo pipefail
+          python -m pip install -r tests/static/requirements.txt
+          ansible-galaxy collection install -r infra/ansible/requirements.yml
+          playwright install --with-deps chromium
+          tools="$RUNNER_TEMP/plank-tools"
+          mkdir -p "$tools"
+          curl --fail --silent --show-error --location \
+            https://github.com/rust-lang/mdBook/releases/download/v0.5.2/mdbook-v0.5.2-x86_64-unknown-linux-gnu.tar.gz \
+            | tar xz -C "$tools" mdbook
+          curl --fail --silent --show-error --location \
+            https://github.com/badboy/mdbook-mermaid/releases/download/v0.17.0/mdbook-mermaid-v0.17.0-x86_64-unknown-linux-gnu.tar.gz \
+            | tar xz -C "$tools" mdbook-mermaid
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz \
+            | tar xz -C "$tools" gitleaks
+          echo "$tools" >> "$GITHUB_PATH"
+      - run: just test

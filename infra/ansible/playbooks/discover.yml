@@ -1,0 +1,31 @@
+---
+- name: Collect private read-only Proxmox evidence
+  hosts: proxmox:&always_on
+  gather_facts: false
+  tasks:
+    - name: Require operator-provided endpoints and output directory
+      ansible.builtin.assert:
+        that:
+          - hostvars[inventory_hostname].ansible_host is defined
+          - hostvars[inventory_hostname].ansible_host is string
+          - hostvars[inventory_hostname].ansible_host | trim | length > 0
+          - discovery_dir is defined
+
+    - name: Verify the connected Proxmox identity
+      ansible.builtin.raw: test "$(hostname -s)" = {{ inventory_hostname | quote }}
+      changed_when: false
+
+    - name: Read hardware, networking, guest and storage state
+      ansible.builtin.raw: "{{ lookup('ansible.builtin.file', 'discover.sh') }}"
+      register: discovery
+      changed_when: false
+      no_log: true
+
+    - name: Save private evidence on the controller
+      ansible.builtin.copy:
+        content: "{{ discovery.stdout }}"
+        dest: "{{ discovery_dir }}/{{ inventory_hostname }}.log"
+        mode: "0600"
+      delegate_to: localhost
+      changed_when: false
+      no_log: true
