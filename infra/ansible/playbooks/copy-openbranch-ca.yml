@@ -1,0 +1,183 @@
+---
+- name: Transfer one approved encrypted OpenBranch point to Lenovo
+  hosts: pve-lenovo-m920q:&ca_hypervisors
+  remote_user: root
+  gather_facts: false
+  vars:
+    ansible_ssh_transfer_method: sftp
+    ansible_sftp_extra_args: "-l 2048"
+    recovery_directory: /var/lib/plank-recovery
+    recovery_reserve_bytes: 17179869184
+  tasks:
+    - name: Require the Lenovo endpoint and sealed package path
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'pve-lenovo-m920q'
+          - ansible_host is defined
+          - openbranch_sealed_point is defined
+          - openbranch_sealed_point is match('^/.+/openbranch-prod-[0-9]{8}T[0-9]{15}Z[.]tar[.]age$')
+          - openbranch_sealed_sha256 is defined
+          - openbranch_sealed_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Verify the local encrypted package and transfer budget
+      ansible.builtin.stat:
+        path: "{{ openbranch_sealed_point }}"
+        follow: false
+        checksum_algorithm: sha256
+      delegate_to: localhost
+      register: recovery_local
+
+    - name: Require the expected private ciphertext
+      ansible.builtin.assert:
+        that:
+          - recovery_local.stat.isreg | default(false)
+          - recovery_local.stat.mode == '0600'
+          - recovery_local.stat.checksum == openbranch_sealed_sha256
+          - recovery_local.stat.size > 0
+          - recovery_local.stat.size <= 536870912
+
+    - name: Confirm the package declares the binary age format
+      ansible.builtin.command:
+        argv: [head, -c, "22", --, "{{ openbranch_sealed_point }}"]
+      delegate_to: localhost
+      check_mode: false
+      changed_when: false
+      no_log: true
+      register: recovery_header
+      failed_when: recovery_header.stdout != 'age-encryption.org/v1'
+
+    - name: Confirm actual host identity
+      ansible.builtin.command: hostname -s
+      check_mode: false
+      changed_when: false
+      register: recovery_host
+      failed_when: recovery_host.stdout != 'pve-lenovo-m920q'
+
+    - name: Confirm proposed parent filesystem
+      ansible.builtin.command: findmnt -T /var/lib -n -o TARGET,SOURCE
+      check_mode: false
+      changed_when: false
+      register: recovery_mount
+      failed_when: recovery_mount.stdout.split() != ['/', '/dev/mapper/pve-root']
+
+    - name: Read free space on the protected receiver filesystem
+      ansible.builtin.command: df -B1 --output=avail /var/lib
+      check_mode: false
+      changed_when: false
+      register: recovery_free
+
+    - name: Require a free space reserve during transfer
+      ansible.builtin.assert:
+        that:
+          - (recovery_free.stdout_lines | last | trim | int) >= recovery_reserve_bytes + 2 * recovery_local.stat.size
+
+    - name: Inspect the receiving directory without following links
+      ansible.builtin.stat:
+        path: "{{ recovery_directory }}"
+        follow: false
+      register: recovery_path
+
+    - name: Require a private directory if the receiver already exists
+      ansible.builtin.assert:
+        that:
+          - >-
+            not recovery_path.stat.exists or
+            (recovery_path.stat.isdir and recovery_path.stat.uid == 0 and recovery_path.stat.mode == '0700')
+
+    - name: Create a private Lenovo receiver directory
+      ansible.builtin.file:
+        path: "{{ recovery_directory }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Confirm the receiver is on the approved filesystem
+      ansible.builtin.command:
+        argv: [findmnt, -T, "{{ recovery_directory }}", -n, -o, "TARGET,SOURCE"]
+      check_mode: false
+      changed_when: false
+      register: recovery_destination_mount
+      failed_when: recovery_destination_mount.stdout.split() != ['/', '/dev/mapper/pve-root']
+      when: recovery_path.stat.exists or not ansible_check_mode
+
+    - name: Check for an existing ciphertext at the immutable point path
+      ansible.builtin.stat:
+        path: "{{ recovery_directory }}/{{ openbranch_sealed_point | basename }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: recovery_existing
+
+    - name: Require an exact private match when retrying a completed transfer
+      ansible.builtin.assert:
+        that:
+          - >-
+            not recovery_existing.stat.exists or
+            (recovery_existing.stat.isreg and recovery_existing.stat.uid == 0 and recovery_existing.stat.mode == '0600'
+            and recovery_existing.stat.checksum == openbranch_sealed_sha256)
+
+    - name: Stage and publish one immutable point
+      when: not recovery_existing.stat.exists and not ansible_check_mode
+      block:
+        - name: Create private staging on the verified filesystem
+          ansible.builtin.tempfile:
+            path: "{{ recovery_directory }}"
+            prefix: .openbranch-incoming.
+            state: directory
+          register: recovery_incoming
+
+        - name: Transfer the bounded ciphertext into its staging directory
+          ansible.builtin.copy:
+            src: "{{ openbranch_sealed_point }}"
+            dest: "{{ recovery_incoming.path }}/ciphertext"
+            owner: root
+            group: root
+            mode: "0600"
+
+        - name: Verify the staged ciphertext
+          ansible.builtin.stat:
+            path: "{{ recovery_incoming.path }}/ciphertext"
+            checksum_algorithm: sha256
+          register: recovery_staged
+
+        - name: Require the expected staged digest before publication
+          ansible.builtin.assert:
+            that:
+              - recovery_staged.stat.checksum == openbranch_sealed_sha256
+              - recovery_staged.stat.size == recovery_local.stat.size
+
+        - name: Publish atomically without replacing a concurrent transfer
+          ansible.builtin.command:
+            argv:
+              - ln
+              - -T
+              - --
+              - "{{ recovery_incoming.path }}/ciphertext"
+              - "{{ recovery_directory }}/{{ openbranch_sealed_point | basename }}"
+          register: recovery_publication
+          changed_when: recovery_publication.rc == 0
+          failed_when: false
+      always:
+        - name: Remove only this run's staging directory
+          ansible.builtin.file:
+            path: "{{ recovery_incoming.path }}"
+            state: absent
+          when: recovery_incoming is defined and recovery_incoming.path is defined
+
+    - name: Verify the Lenovo ciphertext after publication
+      ansible.builtin.stat:
+        path: "{{ recovery_directory }}/{{ openbranch_sealed_point | basename }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: recovery_received
+      when: recovery_existing.stat.exists or not ansible_check_mode
+
+    - name: Require a verified private recovery point
+      ansible.builtin.assert:
+        that:
+          - recovery_received.stat.isreg | default(false)
+          - recovery_received.stat.uid == 0
+          - recovery_received.stat.mode == '0600'
+          - recovery_received.stat.size == recovery_local.stat.size
+          - recovery_received.stat.checksum == openbranch_sealed_sha256
+      when: recovery_existing.stat.exists or not ansible_check_mode

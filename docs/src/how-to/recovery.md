@@ -20,13 +20,25 @@ just verify-backup /mounted/private/openbranch/openbranch-prod-POINT
 just backup-status /mounted/private/openbranch/openbranch-prod-POINT
 ```
 
-The capture passes when the filesystem matches, at least 11 GiB is free,
-fewer than 30 points exist, each stream fits 64 MiB and the final checks pass.
-It publishes a complete point under a new name. A changed live file-reference
-set, changed images or unmatched data aborts the capture. Retry when the
-condition clears. The capture includes production credentials and references
-to user data. SSH protects transfer. Restrict disk access and encrypt any
-approved copy outside the receiver's trust boundary.
+The capture requires the expected filesystem, an 11 GiB free-space reserve
+plus its aggregate capture budget, and fewer than 30 points. Set
+`OPENBRANCH_CAPTURE_MAX_MIB` and `OPENBRANCH_CAPTURE_STREAM_SECONDS` on the
+receiver for the measured dataset and link. Defaults are 1024 MiB for one
+complete capture and 900 seconds per stream. Capture rejects changed file
+references, changed running images or mismatched originals. Failed captures
+remove their partial files. Review retention at the 30-point limit and
+keep a known-good point before pruning. The private receiver stores
+production credentials and user data.
+
+For a scheduled receiver, use a newly generated dedicated Ed25519 key.
+After approval, run `install-openbranch-capture-key.yml` on Mini, passing
+`openbranch_capture_public_key` as the absolute path to its public key.
+The play installs a root-owned read dispatcher and an OpenSSH
+`restrict,command=...` entry in the host-local secondary key file.
+Set `OPENBRANCH_CAPTURE_IDENTITY` to
+the receiver's private key path (0600). Verify the expected read streams
+and rejection of arbitrary commands with that key. Require a delivered
+failure notification before scheduling.
 
 For an isolated operator rehearsal, verify the private image archive
 checksums. Run the restore with the archive directory. It resolves the
@@ -42,10 +54,11 @@ bash tests/reliability/restore-openbranch.sh /mounted/private/openbranch/openbra
 The rehearsal uses a disposable PostgreSQL 16 instance and the captured web
 image ID. It restores roles and data, compares recovered file references to
 the verified originals, exercises a rolled-back database write, and checks
-the DB-backed public Blog page over loopback. The two containers share an
-isolated namespace with no external interface or published port. Fixture
-passwords are local. The rehearsal leaves production secrets, gateway and
-workers unused and removes the two disposable containers and scratch data.
+the DB-backed public Blog page over loopback. Separately, it restores the
+exact worker image and checks extraction queue startup. The three containers
+share an isolated namespace with no external interface or published port.
+Fixture passwords are local. The rehearsal leaves production secrets and
+gateway unused and removes disposable containers and scratch data.
 For an actual recovery, recover the environment, ingress token and origin
 credentials from the sealed config archives. Reset role passwords by the
 approved credential procedure before permitting application traffic.
@@ -56,6 +69,63 @@ seconds after resolving images. The restored database matched all 10
 file references and the DB-backed read succeeded. Host provisioning,
 transfer, gateway recovery, credential retrieval and public traffic
 switching are additional steps in site recovery.
+
+**VERIFIED · worker rehearsal.** On the operator's local Docker engine,
+the same point restored the database and web checks again in five seconds
+after image resolution. The exact worker image reached extraction queue
+readiness in a further two seconds. Job replay, gateway recovery and
+Lenovo restore remain pending.
+
+### Encrypted Canada copy
+
+Use an operator-approved `age` recipient file. Store the corresponding
+private identity separately from Lenovo, the production site, and the
+normal backup receiver. Ensure an authorized recovery operator can
+retrieve an offline copy and confirm that it derives the expected public
+recipient. Keep the printed ciphertext SHA-256 in that private recovery
+record. Encrypt on the operator receiver before transferring sensitive
+runtime or ingress archives.
+
+```sh
+bash infra/ansible/playbooks/files/seal-openbranch.sh \
+  /private/openbranch-prod-POINT /private/image-archive /private/age-recipients /private/sealed
+```
+
+The destination must be mode 0700. The command checks the point's age,
+the capture manifest and all three OCI archives against the running
+image identities recorded at capture. It publishes one
+immutable `.tar.age` file and reports the ciphertext digest. For an
+approved copy, use `copy-openbranch-ca.yml` from `infra/ansible`, the
+canonical inventory and the private connection overlay. Pass
+`openbranch_sealed_point` as the absolute path and
+`openbranch_sealed_sha256` as its recorded digest. Target only
+`pve-lenovo-m920q`. Its receiver is `/var/lib/plank-recovery` on
+`/dev/mapper/pve-root`. Transfer expects up to 512 MiB, a 16 GiB free-space
+reserve plus staging space, and throttles SFTP to 2,048 kbit/s. Budget
+about 25 minutes for this point at that cap, plus overhead. Publication
+uses an atomic hard link after verifying the staged digest. Any existing
+point must match the expected digest. Retention and deletions are
+operator-owned.
+
+For an approved isolated recovery guest, copy the ciphertext out of the
+Lenovo host-only directory. Compare its SHA-256 to the independently
+stored one before decryption. In an owner-only scratch directory in that
+guest, use `age --decrypt --identity /private/recovery-identity` to decrypt
+and unpack with `tar --no-same-owner --no-same-permissions`. Verify both
+`SHA256SUMS` and `images.SHA256SUMS`, then pass the extracted directory as
+both arguments to the isolated restore command above. Remove the
+decrypted scratch and offline identity from the disposable guest after
+recording checks and durations. Recover live ingress and rotate
+production credentials only during a separately approved promotion.
+
+**VERIFIED · local encrypted restore rehearsal.** The production point and
+three image archives yielded a 385,384,504-byte ciphertext in six seconds.
+With a disposable identity and the local image cache, decryption through
+verified web and worker readiness took 15 seconds. The restored point
+matched all nine capture artifacts, ten original file references, and
+three captured image identities. An attempted duplicate preserved the
+original ciphertext. Operational key custody, transfer, and Lenovo
+restore remain gated.
 
 ## Incident procedure
 

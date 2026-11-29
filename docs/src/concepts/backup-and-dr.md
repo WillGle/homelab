@@ -32,12 +32,12 @@ flowchart LR
     end
     subgraph CA["Canada · independent site"]
         subgraph L["Lenovo"]
-            C["Encrypted versioned copy<br/>BLOCKED_APPROVAL"]
+            C["Encrypted versioned copy<br/>Packaging verified · transfer BLOCKED_APPROVAL"]
             D["Isolated restore<br/>BLOCKED_APPROVAL"]
             C -.-> D
         end
     end
-    R1 -.->|"Approved off-site transfer"| C
+    A -.->|"Sealed package, bounded approved transfer"| C
     R1 -.-> O["Selected offline copy · proposed"]
     D -.->|"Validate before public cutover"| E["Production ingress"]
 ```

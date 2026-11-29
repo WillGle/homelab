@@ -1,5 +1,12 @@
-# Run through SSH on the canonical Proxmox host. Stdout is a backup stream.
+# Run through a restricted SSH forced command or an operator's manual SSH session.
 set -euo pipefail
+if [[ -v SSH_ORIGINAL_COMMAND ]]; then
+    if [[ ! $SSH_ORIGINAL_COMMAND =~ ^plank-openbranch-v1\ (config|ingress|runtime|database|roles|references|originals|images)$ ]]; then
+        exit 2
+    fi
+    set -- "${BASH_REMATCH[1]}"
+fi
+test "$#" -eq 1
 test "$(hostname -s)" = pve-mini
 
 case "$1" in

@@ -54,12 +54,15 @@ PY
 
 db_image=$(resolve_image db)
 web_image=$(resolve_image web)
+worker_image=$(resolve_image worker)
 
 scratch=$(mktemp -d)
 db=
 web=
+worker=
 cleanup() {
     local status=$?
+    if [[ -n $worker ]]; then docker rm -fv "$worker" >/dev/null || status=1; fi
     if [[ -n $web ]]; then docker rm -fv "$web" >/dev/null || status=1; fi
     if [[ -n $db ]]; then docker rm -fv "$db" >/dev/null || status=1; fi
     rm -rf -- "$scratch" || status=1
@@ -88,6 +91,7 @@ COPY (
     ORDER BY v.object_key
 ) TO STDOUT;
 ALTER ROLE wisdomtree_web PASSWORD 'isolated-web';
+ALTER ROLE wisdomtree_worker PASSWORD 'isolated-worker';
 BEGIN;
 CREATE TEMP TABLE plank_restore_check (value integer);
 INSERT INTO plank_restore_check VALUES (1);
@@ -114,3 +118,20 @@ timeout 45 bash -c '
 ' bash "$web"
 printf 'Isolated restore verified in %s seconds. PostgreSQL refs=%s, write transaction and /blog passed.\n' \
     "$(( $(date +%s) - started ))" "$(wc -l <"$scratch/restored-references.tsv")"
+
+# Rebuild the worker separately against the restored queue through loopback.
+# No production credentials or mail configuration enter the namespace.
+worker_started=$(date +%s)
+worker=$(docker run -d --pull=never --network "container:$db" --restart=no --memory 768m --cpus 1 \
+    --read-only --tmpfs /tmp:rw,size=128m --pids-limit 64 --cap-drop ALL \
+    --security-opt no-new-privileges:true -v "$scratch/originals:/data/originals:ro" \
+    -e DATABASE_URL=postgresql://wisdomtree_worker:isolated-worker@127.0.0.1:5432/openbranch_prod \
+    -e APP_URL=http://127.0.0.1:3000 -e FILE_STORAGE_DIR=/data/originals "$worker_image")
+timeout 45 bash -c '
+    until docker logs "$1" 2>&1 | grep -F "Extraction worker ready" >/dev/null; do
+        test "$(docker inspect --format "{{.State.Running}}" "$1")" = true || exit 1
+        sleep 1
+    done
+' bash "$worker"
+printf 'Isolated worker connected to the restored extraction queue in %s seconds.\n' \
+    "$(( $(date +%s) - worker_started ))"

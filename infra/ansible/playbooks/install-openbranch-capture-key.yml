@@ -1,0 +1,113 @@
+---
+- name: Install one approved restricted OpenBranch capture credential
+  hosts: pve-mini:&vn_hypervisors
+  remote_user: root
+  gather_facts: false
+  vars:
+    forced_capture_prefix: 'restrict,command="/bin/bash /usr/local/libexec/plank-openbranch-source"'
+    capture_keys_file: /root/.ssh/authorized_keys2
+  tasks:
+    - name: Require the Mini endpoint and a private overlay argument naming a public key
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'pve-mini'
+          - ansible_host is defined
+          - openbranch_capture_public_key is defined
+          - openbranch_capture_public_key is match('^/.+[.]pub$')
+
+    - name: Validate the Ed25519 public key format
+      ansible.builtin.command:
+        argv: [ssh-keygen, -l, -f, "{{ openbranch_capture_public_key }}"]
+      delegate_to: localhost
+      check_mode: false
+      changed_when: false
+      register: capture_key_fingerprint
+      failed_when: not capture_key_fingerprint.stdout.endswith('(ED25519)')
+
+    - name: Read the public key without its original comment
+      ansible.builtin.set_fact:
+        capture_key: "{{ lookup('ansible.builtin.file', openbranch_capture_public_key).split()[:2] | join(' ') }}"
+
+    - name: Require a single Ed25519 public key
+      ansible.builtin.assert:
+        that:
+          - capture_key is match('^ssh-ed25519 [A-Za-z0-9+/]+={0,2}$')
+          - lookup('ansible.builtin.file', openbranch_capture_public_key).splitlines() | length == 1
+
+    - name: Confirm actual host identity
+      ansible.builtin.command: hostname -s
+      check_mode: false
+      changed_when: false
+      register: capture_host
+      failed_when: capture_host.stdout != 'pve-mini'
+
+    - name: Inspect the host-local secondary key file without following links
+      ansible.builtin.stat:
+        path: "{{ capture_keys_file }}"
+        follow: false
+      register: capture_authorized_keys
+
+    - name: Require a private secondary file when it already exists
+      ansible.builtin.assert:
+        that:
+          - >-
+            not capture_authorized_keys.stat.exists or
+            (capture_authorized_keys.stat.isreg and capture_authorized_keys.stat.uid == 0
+            and capture_authorized_keys.stat.mode == '0600')
+
+    - name: Read the Proxmox-managed keys for duplicate checking
+      ansible.builtin.slurp:
+        src: /root/.ssh/authorized_keys
+      register: capture_current_keys
+      no_log: true
+
+    - name: Refuse a key present in the Proxmox-managed file
+      ansible.builtin.assert:
+        that: capture_key.split()[1] not in (capture_current_keys.content | b64decode)
+        quiet: true
+
+    - name: Read the host-local keys for duplicate checking
+      ansible.builtin.slurp:
+        src: "{{ capture_keys_file }}"
+      register: capture_secondary_keys
+      when: capture_authorized_keys.stat.exists
+      no_log: true
+
+    - name: Refuse a capture key usable under an unexpected local entry
+      ansible.builtin.assert:
+        that:
+          - >-
+            (capture_secondary_keys.content | b64decode).splitlines()
+            | select('search', capture_key.split()[1] | regex_escape)
+            | reject('equalto', forced_capture_prefix + ' ' + capture_key + ' plank-openbranch-capture')
+            | list | length == 0
+        quiet: true
+      when: capture_authorized_keys.stat.exists
+
+    - name: Ensure the local executable directory exists
+      ansible.builtin.file:
+        path: /usr/local/libexec
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the root-owned fixed capture dispatcher
+      ansible.builtin.copy:
+        src: openbranch-source.sh
+        dest: /usr/local/libexec/plank-openbranch-source
+        owner: root
+        group: root
+        mode: "0700"
+        validate: /bin/bash -n %s
+
+    - name: Authorize only the forced capture command in the host-local file
+      ansible.builtin.lineinfile:
+        path: "{{ capture_keys_file }}"
+        regexp: '^restrict,command="/bin/bash /usr/local/libexec/plank-openbranch-source" ssh-ed25519 [^ ]+ plank-openbranch-capture$'
+        line: "{{ forced_capture_prefix }} {{ capture_key }} plank-openbranch-capture"
+        create: true
+        owner: root
+        group: root
+        mode: "0600"
+        backup: true

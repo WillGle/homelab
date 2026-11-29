@@ -60,11 +60,47 @@ def verify(bundle, check_age):
         print(f"Database point age: {age:.2f} hours (limit 24 hours)")
 
 
+def verify_images(bundle, image_dir):
+    archives = {
+        f"openbranch-prod-{service}-1": f"openbranch-{service}-image.tar.gz"
+        for service in ("db", "web", "worker")
+    }
+    checksums = {}
+    for line in (image_dir / "images.SHA256SUMS").read_text().splitlines():
+        digest, name = line.split("  ", 1)
+        if name not in archives.values() or name in checksums or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("Invalid or duplicate image archive checksum")
+        with (image_dir / name).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise ValueError(f"Image archive checksum mismatch for {name}")
+        checksums[name] = digest
+    if set(checksums) != set(archives.values()):
+        raise ValueError("Incomplete image archive checksum list")
+
+    matched = set()
+    for line in (bundle / "images.tsv").read_text().splitlines():
+        service, image, _ = line.split(maxsplit=2)
+        if service not in archives or service in matched or not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+            raise ValueError("Invalid or duplicate captured image identity")
+        with tarfile.open(image_dir / archives[service], "r:gz") as archive:
+            digest = image.removeprefix("sha256:")
+            with archive.extractfile(f"blobs/sha256/{digest}") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                    raise ValueError(f"Captured image manifest mismatch for {service}")
+        matched.add(service)
+    if matched != set(archives):
+        raise ValueError("Incomplete captured image identities")
+    print(f"Image archive checksums and captured manifest identities verified: {len(matched)}")
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("point", type=Path)
 parser.add_argument("--check-age", action="store_true")
+parser.add_argument("--images", type=Path)
 args = parser.parse_args()
 try:
     verify(args.point, args.check_age)
-except (OSError, ValueError, tarfile.TarError) as error:
+    if args.images:
+        verify_images(args.point, args.images)
+except (KeyError, OSError, ValueError, tarfile.TarError) as error:
     raise SystemExit(str(error)) from None
