@@ -11,6 +11,10 @@ override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
-/provisioning/ansible/inventory/hosts.yml
 .env
-/docs
+
+/backups/
+
+# Ansible local/transient files
+/ansible/inventory/hosts.yml
+*.retry
