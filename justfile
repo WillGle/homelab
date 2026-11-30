@@ -1,4 +1,4 @@
-set positional-arguments := true
+set positional-arguments
 
 default:
     @just --list
@@ -45,6 +45,30 @@ probe-openbranch connections:
 # Configure the approved Canada monitoring guest through Lenovo's private console.
 configure-ca-monitoring connections:
     @bash infra/ansible/run.sh configure-ca-monitoring ca "$1"
+
+# Validate an explicitly registered candidate and protected identity evidence.
+validate-profile profile identities:
+    @python3 infra/bootstrap/provision.py "$1" "$2"
+
+# Validate an answer and render the private installer bundle on disk.
+bootstrap-iso profile identities credentials source_iso output:
+    @python3 infra/bootstrap/provision.py "$1" "$2" --credentials "$3" --iso "$4" --output "$5"
+
+# Check a fresh node using the independently verified SSH host key.
+validate-node profile identities host_key ssh_identity:
+    @python3 infra/bootstrap/provision.py "$1" "$2" --check-node --host-key "$3" --ssh-identity "$4"
+
+# Reconcile only the candidate's host-local SSH baseline.
+bootstrap-node profile identities host_key ssh_identity:
+    @python3 infra/bootstrap/provision.py "$1" "$2" --configure-node --host-key "$3" --ssh-identity "$4"
+
+# Verify a protected recovery kit against its required components and hashes.
+validate-kit directory:
+    @python3 infra/bootstrap/validate-kit.py "$1"
+
+# Reject managed changes in a full copied-state Terraform plan JSON.
+check-reconciliation plan *imports:
+    @python3 tests/reliability/check-reconciliation.py "$@"
 
 # Run offline checks used by pull request CI, including the book and diagrams.
 test:

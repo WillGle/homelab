@@ -11,6 +11,7 @@
 | [005](ADR-005-ingress.md) | Caddy, HAProxy, Tunnel redundancy and global routing | Caddy retention PROPOSED · redundancy/routing BLOCKED |
 | [006](ADR-006-protection.md) | PBS placement, backup, monitoring and Canada standby | Off-host backup and independent probe PROPOSED · PBS and standby BLOCKED |
 | [008](ADR-008-edge-free-only.md) | Cloudflare cost and edge capability limits | ACCEPTED operating policy · account audit BLOCKED_DEPENDENCY |
+| [009](ADR-009-hardware-replacement.md) | Physical identity, native installation, enrollment and independent bootstrap | PARTIAL |
 
 ACCEPTED describes an explicit operating policy. PROPOSED marks a candidate. BLOCKED means a choice depends on missing evidence. Implementation and measured outcomes are tracked by the relevant inventory or architecture owner.
 

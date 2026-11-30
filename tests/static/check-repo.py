@@ -25,7 +25,8 @@ def check_inventory(path):
     variables = inventory["_meta"]["hostvars"]
 
     def hosts(group):
-        if group == "ungrouped" and group not in inventory:
+        optional = {"ungrouped", "plank_provisioning", "vn_candidates", "ca_candidates"}
+        if group in optional and group not in inventory:
             return set()
         direct = set(inventory[group].get("hosts", []))
         return direct.union(*(hosts(child) for child in inventory[group].get("children", [])))
@@ -41,8 +42,30 @@ def check_inventory(path):
             "Accelerated compute must have a Vietnam on-demand identity.")
     require(not on_demand & (always_on | hosts("availability_critical")),
             "On-demand capacity cannot be an always-on or availability-critical dependency.")
+    candidates = hosts("plank_provisioning")
+    require(not candidates & (hypervisors | on_demand) and candidates <= vn | ca,
+            "Provisioning candidates must be unplaced and separate from active hardware.")
+    assigned = set()
+    for host in hypervisors | on_demand | candidates:
+        values = variables[host]
+        site = "vn" if host in vn else "ca"
+        role = values.get("hardware_role")
+        lifecycle = values.get("hardware_lifecycle")
+        require(values.get("hardware_failure_domain") == site, "Hardware failure domain must match the site.")
+        require(role in ({"production", "local-recovery", "accelerated"} if site == "vn"
+                         else {"observability-dr"}), "Hardware capability must match the site.")
+        if host in candidates:
+            require(role != "accelerated" and lifecycle == "candidate"
+                    and values.get("hardware_placement") == [], "Candidates must be unplaced.")
+        else:
+            require(role not in assigned and lifecycle == ("documented" if host in on_demand else "deployed")
+                    and bool(values.get("hardware_placement")), "Active capabilities must be distinct and placed.")
+            require((role == "accelerated") == (host in on_demand), "Accelerated compute must stay on demand.")
+            assigned.add(role)
+        require(not {"hardware_id", "disk_id", "nic_mac", "plank_hardware_uuid"} & values.keys(),
+                "Private hardware IDs must stay in the protected provisioning overlay.")
     placement = hosts("terraform_vn_lxc_placement")
-    require(len(placement) == 1 and placement <= hypervisors & vn,
+    require(len(placement) == 1 and placement <= hypervisors & vn and not placement & candidates,
             "The current Terraform root requires one Vietnam hypervisor.")
     vn_guests, ca_guests = hosts("vn_guests"), hosts("ca_guests")
     require(vn_guests <= vn and ca_guests <= ca, "Guest groups must match their sites.")

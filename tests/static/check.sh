@@ -4,6 +4,7 @@ umask 077
 
 just lint
 python3 tests/static/check-edge-policy.py
+python3 tests/static/test-bootstrap.py
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 

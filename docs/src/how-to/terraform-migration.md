@@ -160,3 +160,34 @@ actions. Roll back a state-only import by restoring the protected input
 state with all state writers paused and no subsequent state writes.
 
 [Provider schema](https://github.com/bpg/terraform-provider-proxmox/blob/v0.70.1/proxmoxtf/resource/container/container.go#L798) · [Provider read](https://github.com/bpg/terraform-provider-proxmox/blob/v0.70.1/proxmoxtf/resource/container/container.go#L2098)
+
+## Hardware replacement reconciliation
+
+Capture native guest identity and actual node/storage after the approved
+migration or restoration. Update the intended placement on a root copy
+and point the provider to a surviving, verified same-site endpoint.
+Preserve the address and expected VMID. Keep VN, CA and Cloudflare edge
+state and credentials separate. The edge root remains gated by the account
+audit.
+
+For each resource, choose refresh if the native object is still visible
+under the current binding. Use declarative import for an unmanaged
+object or native restore followed by adoption. For an existing binding
+with changed identity, use a separately reviewed state procedure on a
+copy. For a missing, unrecoverable object, authorize a separate recreation
+plan after checking its data and dependencies. Retain the original state
+and lineage checksum. Pause state writers before any approved state change.
+Do not refresh stale state against a reconstructed API until each
+binding has been reviewed.
+
+Create a full saved plan on that copy and render it with
+`terraform show -json`. Keep both files private. Run
+`just check-reconciliation /private/plan.json`, adding
+`--import 'ADDRESS=NODE/VMID'` once per expected declarative import.
+This check rejects any managed action and unexpected imports or moves.
+The two existing VN changes documented above therefore block a full clean
+plan. No plan can show that an omitted guest is safe, so independently
+compare addresses, IDs, node/storage visibility and provider versions
+against the protected state and native inventory. Review a state-only
+plan explicitly and require a clean post-reconciliation plan and
+operational acceptance before retiring the old machine.

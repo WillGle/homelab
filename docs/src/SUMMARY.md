@@ -49,6 +49,7 @@
 - [ADR-006 · Data protection](decisions/ADR-006-protection.md)
 - [ADR-007 · Site-scoped state](decisions/ADR-007-site-state.md)
 - [ADR-008 · Cloudflare Free-only edge](decisions/ADR-008-edge-free-only.md)
+- [ADR-009 · Replaceable Proxmox hardware](decisions/ADR-009-hardware-replacement.md)
 
 # Roadmap
 

@@ -88,6 +88,16 @@ backend, including forwarded reads and HTTP-to-HTTPS redirect. A full
 gateway rebuild, SSH reconnection, Tunnel recovery and Lenovo restore
 remain pending.
 
+**VERIFIED · 2026-11-30 local cold-cache rehearsal.** The 2026-11-29
+16:12:49 UTC point passed nine artifact checks and matched all ten active
+original references. An initially empty rootless Podman store, accessed
+through its local Docker-compatible API, loaded the three checksum-verified
+archives and verified their captured image identities in 56 seconds.
+The isolated PostgreSQL write and DB-backed web read passed in 14 seconds.
+The worker reached queue readiness in a further four seconds. This run
+used the operator's local protected artifacts. Key retrieval and a Canada
+transfer, decryption and restore still need acceptance.
+
 ### Encrypted Canada copy
 
 Use an operator-approved `age` recipient file. Store the corresponding
@@ -181,3 +191,66 @@ flowchart TB
     U -->|"After geographic recovery"| B["Freeze and transfer new writes"]
     B --> M
 ```
+
+## Independent bootstrap kit
+
+**IMPLEMENTED · component and checksum validation. PROPOSED · complete
+site reconstruction.** Keep a kit copy outside Vietnam and outside the
+normal operator workstation. Use owner-only storage and verify a manifest
+digest acquired independently. Build the source archive from the reviewed
+Git commit with lockfiles, answer requirements, scripts and runbooks.
+Prepare runnable tooling for the recovery workstation architecture.
+
+```mermaid
+flowchart LR
+    Operator["Independent workstation and console"] --> Kit["Offline source, media, profiles and tooling"]
+    Custody["Separate key and credential custody"] --> Decrypt["Verify and decrypt recovery artifacts"]
+    Kit --> New["Provision and reconcile local management"]
+    Kit --> Decrypt
+    New --> Recover["Restore isolated application and gateway"]
+    Decrypt --> Recover
+    Recover --> Accept["Validate data, image IDs, worker and ingress"]
+    Accept --> Activate["Separate approval for activation"]
+    External["Registrar, Cloudflare, Tailscale and package services"] -.-> Activate
+```
+
+In a mode-0700 kit directory, create a mode-0600 `manifest.json` keyed
+by the component names below. Use `{"file":"filename","sha256":"digest"}`
+entries where `digest` is the independently checked lowercase SHA-256.
+All artifact files use mode 0600. Use a binary age envelope for protected
+components and hold the private age identities elsewhere. A state scope
+with no previous deployment can use `{"status":"not-created"}` for
+`terraform_ca_state` or `terraform_edge_state` after checking its history.
+
+| Component | Content |
+|---|---|
+| `source` | Offline Git bundle or clean source snapshot at the approved commit, including inventory, templates and lockfiles |
+| `proxmox_iso`, `assistant` | Pinned stock ISO, and assistant package plus offline runtime dependencies and xorriso |
+| `hardware_profiles` | Encrypted approved hardware, private connection profiles and site reservations |
+| `ansible_collections`, `terraform_providers_and_locks` | Offline pinned collections, provider filesystem mirror, exact locks and versioned CLI prerequisites |
+| `terraform_vn_state`, `terraform_ca_state`, `terraform_edge_state` | Separately encrypted state and inputs, with state lineage, serial, revision and checksum |
+| `recovery_procedures` | Offline recovery order, acceptance criteria, repository URL and snapshot revision |
+| `openbranch_recovery` | Encrypted PostgreSQL, originals, image archives and manifests from one usable checked point |
+| `gateway_and_edge_recovery` | Encrypted site gateway configuration and authenticated, reviewed edge export when available |
+| `independent_credential_instructions` | Offline retrieval instructions and independent verification contacts, without credential material |
+
+Run `just validate-kit /private/kit`. This checks coverage, protected file
+modes, the ISO pin, recorded hashes and age headers. Independently validate
+decryption, contents, source revision, and freshness during rehearsal.
+Keep the package and provider caches complete so provisioning can start
+with no package repository, registry, GitHub or Mini connection.
+
+| Dependency failure | Recovery entry point |
+|---|---|
+| Mini or Vietnam lost | Retrieve the off-site kit and key from separate custody. Establish local console and management, then restore from the independent ciphertext and verify fencing. |
+| GitHub or runner lost | Verify the offline source revision and package mirrors. Use the independent workstation for Ansible and copied-state Terraform. |
+| Tailscale device identities lost | Use the independent local console and restricted management LAN, recover tailnet admin access externally, and create new least-privilege identities under approval. Hosted coordination, relays and device authorization require connectivity. |
+| Cloudflare credentials lost | Retrieve account recovery and MFA through independent custody. Revalidate Free-only features, DNS, TLS, Tunnel and registrar access before promotion. Edge changes require authenticated Internet access. |
+| Automation workstation lost | Boot a separate workstation, verify the independently held manifest and source hashes, restore tools, recover only the scoped credentials for the current operation and establish pinned SSH from console. |
+
+For a disposable reconstruction, require the cold-cache and Canada restore
+gates first. Start from an empty site and image store. Track elapsed ISO
+installation, first boot and management configuration, artifact transfer
+and restore, then acceptance as distinct timestamps. Rehearse with the
+normal runner and credentials unavailable. Require proof of an isolated
+writer and a verified restore before any activation review.

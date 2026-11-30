@@ -97,7 +97,8 @@ loopback. See the [account audit scope](../decisions/ADR-008-edge-free-only.md).
 
 **BLOCKED_APPROVAL · Grafana closure.** Private health on guest 103 returned
 200 and a Caddy closure is prepared. Public access should close before
-stale-route cleanup or adding a connector. DNS and Tunnel cleanup remain
+stale-route cleanup or adding a connector. On 2026-11-30 the public Grafana login and
+OpenBranch Blog still returned HTTP 200. DNS and Tunnel cleanup remain
 separate changes. [Ingress decision](../decisions/ADR-005-ingress.md)
 
 Lenovo's global IPv6 bridge address was present and IPv6 or wildcard

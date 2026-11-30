@@ -54,7 +54,8 @@ checksum-pinned Debian 13 template and unprivileged `monitoring-ca-01`
 plan contains two creates. Read-only Lenovo checks found the ID available,
 13 GiB of available RAM and approximately 141 GiB of thin storage free.
 Guest IPv6 router advertisements, DNS and package access require live
-verification after creation.
+verification after creation. Read-only inspection on 2026-11-30 confirmed
+VMID 100 was still absent on Lenovo.
 
 **VERIFIED · local Debian package rehearsal.** Prometheus ingested good
 and bad samples from an IPv6 TLS fixture and discovered the local

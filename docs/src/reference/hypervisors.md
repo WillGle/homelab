@@ -11,3 +11,10 @@
 All three responded again at 12:50 UTC via Ansible. PVE versions, kernel, quorum, HA status and empty Proxmox backup and replication job lists were corroborated. Utilization in the table is from the earlier capture. The instantaneous node API CPU samples rounded to zero and swap use was zero. The highest day-RRD sampled CPU values were 28.48% on Mini, 22.71% on Ryzen and 1.80% on Lenovo. Use longer workload-specific measurements to size a production survivor. HA manager reported watchdog standby on each host and no HA services. Each local API also reported an empty resource pool list in the original capture. That scope covers Proxmox scheduling. See [backup and DR](../concepts/backup-and-dr.md) for application backups.
 
 Package cache showed Debian trixie and Tailscale stable on all three, with PVE no-subscription package indexes available on Ryzen and Lenovo. Source files explicitly disable enterprise PVE and enterprise Ceph on all three. No enabled PVE repository was found on Mini. Package-update readiness is tracked in [gaps](gap-analysis.md). The specialized hypervisor is UNKNOWN.
+
+**VERIFIED · 2026-11-30 read-only SSH.** Mini and Lenovo remain standalone.
+Ryzen remains the sole member of `glework` and is quorate with one vote
+and no QDevice. The three manager versions above were unchanged. Lenovo
+had no monitoring guest 100 or recovery receiver directory. Ryzen's
+`nic0` still reported 100 Mb/s full-duplex and only `local` and `local-lvm`
+were active. See [provisioning gates](../how-to/provisioning.md#enroll-or-replace-a-node).

@@ -25,3 +25,8 @@ Firmware reports a 32 GB memory ceiling and two slots on each always-on host. Va
 | Specialized node | NIC, PCIe topology, disk controllers and device health UNKNOWN | GPU power, thermals, host OS, boot/storage topology and expansion UNKNOWN | UNKNOWN |
 
 Metered wall power and UPS availability are UNKNOWN across all sites. NUT and apcupsd monitoring were inactive on the always-on hosts. Chassis 35 W labels identify the model class. If the specialized node becomes available, collect the same host facts plus `nvidia-smi` and confirm the board SKU, power and execution lifecycle. See [unknowns register](gap-analysis.md).
+
+Git records the intended role, site, lifecycle and placement eligibility
+for each node. Private provisioning records carry identifiers for the
+specific machine. Use the [provisioning contract](../how-to/provisioning.md#provision-one-bare-metal-candidate)
+to register a replacement with the same role before assigning placement.

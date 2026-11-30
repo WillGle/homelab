@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-# Run a bounded restore in two disposable containers sharing a loopback-only network.
+# Run a bounded restore in disposable containers sharing a loopback-only network.
 set -euo pipefail
 shopt -s inherit_errexit
 umask 077
+
+if [[ $# -lt 2 || $# -gt 3 || ( $# -eq 3 && $3 != --cold-cache ) ]]; then
+    echo 'Usage: restore-openbranch.sh POINT IMAGE_DIRECTORY [--cold-cache]' >&2
+    exit 2
+fi
+cold_cache=${3:-}
 
 point=$(realpath -e -- "$1")
 archive_dir=$(realpath -e -- "$2")
@@ -14,11 +20,24 @@ if [[ $engine != unix://* ]] || [[ -n ${DOCKER_CONTEXT:-} ]]; then
     echo 'The restore needs a local Unix-socket Docker context with no context override.' >&2
     exit 2
 fi
+if [[ $cold_cache ]]; then
+    initial_images=$(docker image ls --all --quiet)
+    initial_containers=$(docker container ls --all --quiet)
+    if [[ -n $initial_images || -n $initial_containers ]]; then
+        echo 'Cold-cache verification requires a dedicated, initially empty local Docker engine.' >&2
+        exit 2
+    fi
+    (
+        cd "$archive_dir"
+        sha256sum --strict --check images.SHA256SUMS
+    )
+    echo 'Cold-cache preflight passed: empty local engine and checked image archives.'
+fi
 resolve_image() {
     local service=$1 image archive config
     image=$(awk -v name="openbranch-prod-$service-1" '$1==name {print $2}' "$point/images.tsv")
     [[ $image =~ ^sha256:[0-9a-f]{64}$ ]]
-    if docker image inspect "$image" >/dev/null 2>&1; then
+    if [[ ! $cold_cache ]] && docker image inspect "$image" >/dev/null 2>&1; then
         printf '%s\n' "$image"
         return
     fi
@@ -41,7 +60,7 @@ print(json.loads(manifest)["config"]["digest"])
 PY
     )
     [[ $config =~ ^sha256:[0-9a-f]{64}$ ]]
-    if ! docker image inspect "$config" >/dev/null 2>&1; then
+    if [[ $cold_cache ]] || ! docker image inspect "$config" >/dev/null 2>&1; then
         timeout 180 docker load --input "$archive" >&2
     fi
     if docker image inspect "$image" >/dev/null 2>&1; then
@@ -52,9 +71,14 @@ PY
     fi
 }
 
+image_started=$(date +%s)
 db_image=$(resolve_image db)
 web_image=$(resolve_image web)
 worker_image=$(resolve_image worker)
+if [[ $cold_cache ]]; then
+    image_seconds=$(( $(date +%s) - image_started ))
+    printf 'Loaded and verified all three exact image archives in %s seconds.\n' "$image_seconds"
+fi
 
 scratch=$(mktemp -d)
 db=

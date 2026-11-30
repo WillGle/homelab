@@ -1,0 +1,77 @@
+---
+- name: Validate or reconcile an isolated Proxmox candidate
+  hosts: plank_provisioning
+  gather_facts: false
+  serial: 1
+  vars:
+    plank_reconcile: false
+  tasks:
+    - name: Require one unplaced candidate
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - hardware_lifecycle == 'candidate'
+          - hardware_placement == []
+          - inventory_hostname not in groups.get('proxmox', [])
+    - name: Verify bootstrap, hardware, time, and empty standalone node
+      ansible.builtin.shell: |
+        set -eu
+        test "$(hostname -s)" = "$PLANK_NODE"
+        test "$(tr '[:upper:]' '[:lower:]' </sys/class/dmi/id/product_uuid)" = "$PLANK_UUID"
+        test "$(cat /var/lib/plank-bootstrap/ready)" = plank-bootstrap-v1
+        test "$(timedatectl show --property=NTPSynchronized --value)" = yes
+        test ! -e /etc/pve/corosync.conf
+        test ! -e /etc/corosync/authkey
+        vms=$(qm list)
+        containers=$(pct list)
+        test -z "$(printf '%s\n' "$vms" | sed '1d')"
+        test -z "$(printf '%s\n' "$containers" | sed '1d')"
+        nodes=$(pvesh get /nodes --output-format json)
+        node_list=$(printf '%s\n' "$nodes" | python3 -c '
+        import json, sys
+        print(" ".join(entry["node"] for entry in json.load(sys.stdin)))')
+        test "$node_list" = "$PLANK_NODE"
+        version=$(pveversion)
+        case "$version" in
+            pve-manager/9.2.*) ;;
+            *) exit 1 ;;
+        esac
+        printf '%s\n' "$version"
+      environment:
+        PLANK_NODE: "{{ inventory_hostname }}"
+        PLANK_UUID: "{{ plank_hardware_uuid }}"
+      register: plank_candidate
+      changed_when: false
+    - name: Report the candidate Proxmox version
+      ansible.builtin.debug:
+        var: plank_candidate.stdout
+    - name: Reconcile host-local SSH on the checked candidate
+      when: plank_reconcile | bool
+      block:
+        - name: Manage the candidate SSH authentication drop-in
+          ansible.builtin.copy:
+            dest: /etc/ssh/sshd_config.d/00-plank-auth.conf
+            owner: root
+            group: root
+            mode: '0644'
+            content: |
+              PubkeyAuthentication yes
+              PasswordAuthentication no
+              KbdInteractiveAuthentication no
+              PermitRootLogin prohibit-password
+            validate: /usr/sbin/sshd -t -f %s
+          notify: Reload candidate SSH
+        - name: Verify effective SSH authentication
+          ansible.builtin.shell: |
+            set -eu
+            settings=$(/usr/sbin/sshd -T)
+            printf '%s\n' "$settings" | grep -Fx 'pubkeyauthentication yes'
+            printf '%s\n' "$settings" | grep -Fx 'passwordauthentication no'
+            printf '%s\n' "$settings" | grep -Fx 'kbdinteractiveauthentication no'
+            printf '%s\n' "$settings" | grep -Ex 'permitrootlogin (prohibit-password|without-password)'
+          changed_when: false
+  handlers:
+    - name: Reload candidate SSH
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded

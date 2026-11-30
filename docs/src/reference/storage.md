@@ -54,3 +54,7 @@ archive members have no active mount. Keep the paths inactive until an
 on-site operator compares filesystem IDs with the private fstab history,
 checks cables and power, and confirms stable enumeration, SMART and expected
 contents. Review the mount plan before enabling any scheduled jobs.
+
+**VERIFIED · 2026-11-30 read-only refresh.** Mini still reported both
+`backup-hdd` and `cold-archive` inactive because their paths were not
+mounted. No device reset or mount change was performed.

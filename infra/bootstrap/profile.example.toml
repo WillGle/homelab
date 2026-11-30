@@ -1,0 +1,21 @@
+# Synthetic example. Copy to a protected provisioning directory outside Git.
+[target]
+site = "vn"
+node = "pve-candidate"
+hardware_id = "4d36e96e-e325-11ce-bfc1-08002be10318"
+disk_key = "ID_WWN"
+disk_id = "0x5000000000000001"
+disk_bus = "ata"
+nic_mac = "02:00:00:00:00:01"
+
+[network]
+fqdn = "pve-candidate.example.invalid"
+cidr = "192.0.2.10/24"
+gateway = "192.0.2.1"
+dns = "192.0.2.53"
+
+[locale]
+country = "vn"
+keyboard = "en-us"
+timezone = "Asia/Ho_Chi_Minh"
+mailto = "ops@example.invalid"
