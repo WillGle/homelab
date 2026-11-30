@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install -r tests/static/requirements.txt
-          ansible-galaxy collection install -r infra/ansible/requirements.yml
+          ansible-galaxy collection install --no-cache -r infra/ansible/requirements.yml
           playwright install --with-deps chromium
           tools="$RUNNER_TEMP/plank-tools"
           mkdir -p "$tools"
