@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-a2bdccd5.js"></script>
+        <script src="toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,22 +178,25 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="infrastructure-roadmap"><a class="header" href="#infrastructure-roadmap">Infrastructure roadmap</a></h1>
-<p>See the <a href="kepler-rollout.html">Kepler rollout plan</a> for the current sequence, checks and rollback steps.</p>
-<p><strong>Purpose and scope.</strong> Owns proposed implementation order and acceptance gates. Baseline 2026-11-29. Start with Mini and Ryzen in Vietnam. Set up Lenovo later for independent monitoring and off-site backups. See <a href="reference/gap-analysis.html">unknowns and gaps</a> for evidence collection and <a href="decisions/index.html">ADR catalog</a> for unsettled technology.</p>
+<p><strong>Purpose and scope.</strong> Owns proposed implementation order and acceptance
+gates. Baseline 2026-11-29. Start with Mini and Ryzen in Vietnam. Set up
+Lenovo later for independent monitoring and off-site backups. See
+<a href="reference/gap-analysis.html">unknowns and gaps</a> for evidence collection and
+the <a href="decisions/index.html">ADR catalog</a> for unsettled technology.</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Order</th><th>Work</th><th>Acceptance evidence</th></tr>
 </thead>
 <tbody>
-<tr><td>0 · Prerequisite</td><td>Establish a reproducible baseline for Mini and Ryzen. Record host specifications, physical disk identities, storage placement and health. Review the versioned host network configuration before starting the remaining roadmap work</td><td>Run the network check on Mini and Ryzen and review any reported differences. Match boot and workload volumes to stable disk identifiers and record unresolved findings, including the on-demand host when reachable. <a href="how-to/provisioning.html#reconcile-a-proxmox-node-network">Network reconciliation</a> · <a href="reference/hardware.html">Hardware</a> · <a href="reference/storage.html">Storage</a></td></tr>
-<tr><td>1</td><td>Check automatic captures and retention. The restricted SSH key and email tests passed. Rehearse gateway recovery. Keep guest adoption gated until it passes a no-change rehearsal</td><td>Daily checked point with independent retention, measured app+gateway recovery and approved state cutover. The first production capture, Ryzen copy, and a local cold-cache image restore are verified. <a href="decisions/ADR-006-protection.html">Protection</a> · <a href="how-to/terraform-migration.html">State migration</a></td></tr>
-<tr><td>2</td><td>Complete GitHub-hosted CI/CD and establish Ryzen as the staging environment. Verify application and infrastructure changes there before promoting them to Mini.</td><td>Staging acceptance and rollback evidence for the exact artifact or revision before production promotion. <a href="how-to/deployment.html">Deployment</a></td></tr>
+<tr><td>0 · Prerequisite</td><td>Establish a reproducible baseline for Mini and Ryzen. Record host specifications, physical disk identities, storage placement and health. Review the versioned host network configuration before starting the remaining roadmap work</td><td>Run the network check on Mini and Ryzen and review reported differences. Match boot and workload volumes to stable disk identifiers and record unresolved findings, including the on-demand host when reachable. <a href="how-to/provisioning.html#reconcile-a-proxmox-node-network">Network reconciliation</a> · <a href="reference/hardware.html">Hardware</a> · <a href="reference/storage.html">Storage</a></td></tr>
+<tr><td>1</td><td>Check automatic captures and retention. The restricted SSH key and notification tests passed. Rehearse gateway recovery. Keep guest adoption gated until it passes a no-change rehearsal</td><td>Daily checked point with independent retention, measured performance and gateway recovery and approved state cutover. The first production capture, Ryzen copy, and a local cold-cache image restore are verified. <a href="decisions/ADR-006-protection.html">Protection</a> · <a href="how-to/terraform-migration.html">State migration</a></td></tr>
+<tr><td>2</td><td>Complete GitHub-hosted CI/CD and establish Ryzen as the staging environment. Verify workload and infrastructure changes there before promoting them to Mini</td><td>Staging acceptance and rollback evidence for the exact artifact or revision before production promotion. <a href="how-to/provisioning.html">Provisioning</a></td></tr>
 <tr><td>3</td><td>Prepare local recovery capacity and physical/network evidence. Address G05 and G07–G09 before selecting storage or voting</td><td>Verified stable LAN and link constraints, measured capacity including restart overhead, current storage topology and isolated local recovery. Combined node/witness/partition failure cases planned. <a href="decisions/ADR-002-compute.html">Compute</a> · <a href="decisions/ADR-003-storage.html">Storage</a> · <a href="decisions/ADR-004-network.html">Networking</a></td></tr>
 <tr><td>4</td><td>Reassess local HA on Mini and Ryzen</td><td>Verify N+1 capacity, fencing, quorum and recovery. Collect end-to-end availability data before making an SLO claim. <a href="concepts/reliability.html">Reliability</a></td></tr>
 <tr><td>Later · Canada</td><td>Set up independent monitoring and off-site backups on Lenovo</td><td>Test outage and recovery alerts. Verify backup transfer, retention and a restore from a stored copy. <a href="concepts/observability.html">Observability</a> · <a href="decisions/ADR-006-protection.html">Protection</a></td></tr>
 <tr><td>Parallel</td><td>Inventory specialized compute when available (G11)</td><td>Verified lifecycle, power and workload performance without a quorum dependency. <a href="decisions/ADR-002-compute.html">Compute</a></td></tr>
-<tr><td>Parallel</td><td>Public Grafana now returns 404. Complete authenticated Cloudflare inventory and operator billing review. Resolve the retired Home Assistant and failed media routes before testing a replica</td><td>Private Grafana access, verified public closure and unchanged OpenBranch/static reachability. Authenticated inventory, sanitized billing evidence and a zero-change edge adoption rehearsal. <a href="decisions/ADR-005-ingress.html">Ingress</a> · <a href="decisions/ADR-008-edge-free-only.html">Free-only policy</a></td></tr>
+<tr><td>Parallel</td><td>Complete Cloudflare account and billing inventory. Close public monitoring access and retire stale routes before testing a replica</td><td>Private monitoring access, verified public closure and unchanged published routes. Authenticated inventory, sanitized billing evidence and a zero-change edge adoption rehearsal. <a href="decisions/ADR-005-ingress.html">Ingress</a> · <a href="decisions/ADR-008-edge-free-only.html">Free-only policy</a></td></tr>
 <tr><td>After operational gates</td><td>Native hardware provisioning, replacement and independent kit</td><td>Verify isolated installation and idempotence, then rehearse enrollment, replacement and reconstruction before production use. <a href="how-to/provisioning.html#provision-one-bare-metal-candidate">Provisioning</a> · <a href="how-to/recovery.html#independent-bootstrap-kit">Kit</a></td></tr>
 </tbody>
 </table>
@@ -211,11 +214,11 @@ for where each roadmap task runs and what capacity it needs.</p>
 </thead>
 <tbody>
 <tr><td>Host network</td><td>SSH, Tailscale and Proxmox are up on both hosts. The Ansible dry-run passed and reported interface file formatting differences</td><td>Review those differences and keep the private network inputs with the recovery records</td></tr>
-<tr><td>Storage</td><td>Mini sees two 500 GB USB disks and one 160 GB USB disk, all unmounted. All 40 files from the 500 GB disks were copied and checked with SHA-256. Ryzen detected the unmounted 1 TB disk on 23 December</td><td>Set up RAID 1 on the two 500 GB disks for OpenCloud file data. Confirm disk identities and backup access before formatting. Verify the 1 TB disk identity and health before assigning it</td></tr>
-<tr><td>Local backup</td><td>Ryzen captures OpenBranch daily with a systemd timer. The first successful capture passed an isolated restore</td><td>Test the gateway restore and independent retention</td></tr>
-<tr><td>Ryzen monitoring and CVEs</td><td>Prometheus and Alertmanager are active. Zot uses Trivy. The operator received Alertmanager and dead-man emails, including the Zot stale-scan alert</td><td>Verify startup after reboot. Fix Ryzen’s public probes, which currently require IPv6 and fail because Ryzen has no working IPv6 route to the target</td></tr>
-<tr><td>Staging</td><td>Ryzen VM 110 runs OpenCloud, Zot, Forgejo and Kanidm. Forgejo and the separate OpenCloud SSO instance passed browser sign-in. OpenBranch staging CT 106 runs on Ryzen at 2 vCPU, 4 GiB RAM and 20 GiB SSD. Its database is healthy and <code>/blog</code> returned HTTP 200</td><td>Set the CI/CD endpoint and verify deployment and rollback. Keep the original Mini CT stopped during the rollback window</td></tr>
-<tr><td>CI/CD</td><td>The Forgejo mirror test passed on a separate branch. OpenBranch main has only Foundation CI. Its latest run failed during integration tests</td><td>Fix integration tests, automate sync to the intended branch, choose a private deploy path and enforce administrator approval for production. Verify rollback on Ryzen and review a Terraform plan to stop CT 102 without deleting its disk</td></tr>
+<tr><td>Storage</td><td>Mini sees two 500 GB USB disks and one 160 GB USB disk, all unmounted. Existing files from the 500 GB disks were copied and checked with SHA-256. Ryzen detected the unmounted 1 TB disk on 23 December</td><td>Set up RAID 1 on the two 500 GB disks for file data. Confirm disk identities and backup access before formatting. Verify the 1 TB disk identity and health before assigning it</td></tr>
+<tr><td>Local backup</td><td>Ryzen captures production data daily with a systemd timer. The first successful capture passed an isolated restore</td><td>Test the gateway restore, encrypted off-site copy and independent retention</td></tr>
+<tr><td>Ryzen monitoring and alerts</td><td>Prometheus and Alertmanager are active. The operator received alert and dead-man emails</td><td>Verify startup after reboot. Fix Ryzen’s public probes, which currently use IPv6 and fail because Ryzen has no working IPv6 route to the target</td></tr>
+<tr><td>Staging</td><td>Ryzen runs a staging guest and platform staging VM. Browser sign-in, shared storage and basic guest checks passed</td><td>Set up the CI/CD endpoint and verify deployment and rollback. Keep the original Mini CT stopped during the rollback window</td></tr>
+<tr><td>CI/CD</td><td>A branch sync smoke test passed. Main branch integration checks still need maintenance</td><td>Fix integration tests, automate branch-scoped sync, choose a private deploy path and enforce administrator approval for production. Verify rollback on Ryzen and review a Terraform plan to stop CT 102 without deleting its disk</td></tr>
 </tbody>
 </table>
 </div>
@@ -227,7 +230,7 @@ version compatibility, fencing and quorum when planning local HA.</p>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="kepler-rollout.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="decisions/ADR-009-hardware-replacement.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -238,7 +241,7 @@ version compatibility, fencing and quorum when planning local HA.</p>
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="kepler-rollout.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="decisions/ADR-009-hardware-replacement.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

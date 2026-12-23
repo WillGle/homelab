@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,11 +178,12 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="backup-and-disaster-recovery"><a class="header" href="#backup-and-disaster-recovery">Backup and disaster recovery</a></h1>
-<p>The <a href="../kepler-rollout.html#recovery-point-verified-on-23-december-2026">December recovery point</a> supersedes the November snapshots below.</p>
 <p><strong>Purpose and scope.</strong> Owns point contents, retention, copy boundaries and DR.
-The latest verified production dump started on 2026-12-22 at 21:37:34 UTC. Canada
-copy and recovery are <strong>BLOCKED_APPROVAL</strong>. See <a href="../how-to/recovery.html#openbranch-backup-and-isolated-restore">backup and restore procedure</a>,
-<a href="../reference/storage.html">storage inventory</a> and <a href="../decisions/ADR-006-protection.html">protection ADR</a>.</p>
+The latest verified production dump started on 2026-12-22 at 21:37:34 UTC.
+Canada copy and recovery are <strong>BLOCKED_APPROVAL</strong>. See the
+<a href="../how-to/recovery.html#backup-and-isolated-restore">backup and restore procedure</a>,
+<a href="../reference/storage.html">storage inventory</a> and
+<a href="../decisions/ADR-006-protection.html">protection ADR</a>.</p>
 <h2 id="backup-and-disaster-recovery-flow"><a class="header" href="#backup-and-disaster-recovery-flow">Backup and disaster recovery flow</a></h2>
 <p><strong>Current and proposed · copy, retention and restore boundaries.</strong> Solid
 arrows show observed capture or historical copies. Dotted arrows mark pending
@@ -190,7 +191,7 @@ retention changes, off-site copy and promotion.</p>
 <pre class="mermaid">flowchart LR
     subgraph VN["Vietnam"]
         subgraph M["Mini · production source"]
-            P["OpenBranch PostgreSQL and originals"]
+            P["Production PostgreSQL and data"]
             I["Ingress and workload configuration"]
         end
         subgraph R["Ryzen · local failure boundary"]
@@ -224,31 +225,41 @@ retention changes, off-site copy and promotion.</p>
 <tr><th>Recovery point on Ryzen</th><th>Evidence</th><th>Recovery confidence</th></tr>
 </thead>
 <tbody>
-<tr><td>Staging archive, 2026-11-28 19:16:31 UTC, ~917 MiB</td><td>SHA-256 matched. DOCUMENTED isolated staging restore into 107 and web/data checks</td><td>Rehearsal duration and retained run logs UNKNOWN</td></tr>
-<tr><td>Production pre-launch archive, 2026-11-28 19:28:12 UTC, ~2.13 MiB</td><td>SHA-256 matched. Archive lists PostgreSQL dump, originals archive and manifest. DOCUMENTED test DB restore and comparison of nine originals</td><td>~9h38m old at discovery, before live production writes. No current measured RPO or end-to-end production RTO</td></tr>
-<tr><td>Production point, 2026-11-29 14:07:58 UTC dump start, ~2.7 MiB</td><td>Nine artifact digests, 10 active PostgreSQL file references and all 10 originals verified. Ryzen copy passed nine checksum checks. All three standalone OCI archives match the running manifest IDs</td><td>Local isolated restore passed in 4 seconds after prerequisites resolved. The point was 17m36s old at rehearsal start. Site RTO and RPO remain unmeasured</td></tr>
+<tr><td>Staging archive, 2026-11-28 19:16:31 UTC, ~917 MiB</td><td>SHA-256 matched. DOCUMENTED isolated staging restore into 107 and workload/data checks</td><td>Rehearsal duration and retained run logs UNKNOWN</td></tr>
+<tr><td>Production pre-launch archive, 2026-11-28 19:28:12 UTC, ~2.13 MiB</td><td>SHA-256 matched. Archive lists PostgreSQL dump, data archive and manifest. DOCUMENTED test database restore and comparison of nine files</td><td>~9h38m old at discovery, before live production writes. No current measured RPO or end-to-end production RTO</td></tr>
+<tr><td>Production point, 2026-11-29 14:07:58 UTC dump start, ~2.7 MiB</td><td>Nine artifact digests, 10 active PostgreSQL file references and all 10 files verified. Ryzen copy passed nine checksum checks. All three standalone OCI archives match the running manifest IDs</td><td>Local isolated restore passed in 4 seconds after prerequisites resolved. The point was 17m36s old at rehearsal start. Site RTO and RPO remain unmeasured</td></tr>
 </tbody>
 </table>
 </div>
 <p>No Proxmox backup jobs were configured on the three hosts. Mini’s two
 unmounted datastores are already configured with <code>is_mountpoint 1</code>. The
-OpenBranch capture independently validates its expected filesystem, free
+workload capture independently validates its expected filesystem, free
 space and a maximum of 30 saved points. Retention deletion is a separate
 operator action. Protect a known-good point before pruning. Ryzen uses a
 systemd timer and a restricted key to capture at 02:15 Vietnam time.
-The first successful run on 23 December passed an isolated restore. Gateway archive restore and Canada version history remain untested.</p>
+The first successful run on 23 December passed an isolated restore.
+Gateway archive restore and Canada version history remain untested.</p>
 <p><strong>Operator decision · 2026-12-11.</strong> Periodic off-site backups will be
-received on the Lenovo node in Canada, which is designated the
-monitoring and disaster-recovery node. The node was rebuilt from
-scratch (packages and networking); the receiver setup trialled on
-2026-12-11 was then removed again at the operator’s request — no
-receiver, prune timer or seeded copy remains on the node, and no sync
-timer was installed on the workstation. The Canada copy remains
-<strong>BLOCKED_APPROVAL</strong> as labeled above until the operator re-approves it;
-encryption, key custody, retention, and transfer scheduling would still
-have to be implemented and verified first.</p>
-<p>Capture a write-consistent point containing PostgreSQL and the corresponding originals, plus a manifest, release identity, IaC/config references and an independent credential recovery path. Include required host bind-mounted data explicitly. Verify integrity and restore it in isolation. Separate backup creation, read/restore and deletion permissions. Define at least one independent version history resistant to host failure and mistaken deletion. Approve data scope, encryption, key recovery, retention and deletion obligations before copying customer data to Canada.</p>
-<p>The OpenBranch stable release decision TD-08 defines off-host backup, RPO ≤24h, RTO ≤8h and 30-day rolling retention for that workload. The source is the separate OpenBranch repository’s <code>docs/releases/STABLE-001-decisions.md</code>, inspected 2026-11-29. These are workload requirements. More stringent high-availability budgets require separate approval and rehearsal.</p>
+received on the Lenovo node in Canada, which is designated the monitoring
+and disaster-recovery node. The node was rebuilt from scratch (packages and
+networking); the receiver setup trialled on 2026-12-11 was then removed
+again at the operator’s request — no receiver, prune timer or seeded copy
+remains on the node, and no sync timer was installed on the workstation.
+The Canada copy remains <strong>BLOCKED_APPROVAL</strong> as labeled above until the
+operator re-approves it; encryption, key custody, retention and transfer
+scheduling would still have to be implemented and verified first.</p>
+<p>Capture a write-consistent point containing PostgreSQL and the corresponding
+data files, plus a manifest, release identity, IaC/config references and an
+independent credential recovery path. Include required host bind-mounted
+data explicitly. Verify integrity and restore it in isolation. Separate
+backup creation, read/restore and deletion permissions. Define at least one
+independent version history resistant to host failure and mistaken
+deletion. Approve data scope, encryption, key recovery, retention and
+deletion obligations before copying data to Canada.</p>
+<p>The production workload backup requirement defines off-host backup,
+RPO ≤24h, RTO ≤8h and 30-day rolling retention. These are workload
+requirements. More stringent high-availability budgets require separate
+approval and rehearsal.</p>
 
                     </main>
 

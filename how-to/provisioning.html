@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -403,7 +403,7 @@ predecessor, desired role, protection point and explicit approver.</p>
 </tbody>
 </table>
 </div>
-<p>Canada never joins a Vietnam cluster. Keep the accelerated worker out of
+<p>Canada never joins a Vietnam cluster. Keep the on-demand GPU node out of
 vote and required capacity calculations. A change to QDevice or cluster
 membership needs separate approval. Membership material and node identity
 come from native enrollment. If joining fails, stop and collect read-only
@@ -426,13 +426,13 @@ online or offline migration. For LXC, inspect mount points, bind mounts,
 device mappings, UID/GID and downtime needs. If migration is unsuitable,
 verify a fresh backup and use offline restoration with the canonical VMID
 where safe. Record guest, storage, mount, NIC and ingress identity before
-and after. Approve moves individually. Test the application’s reads,
-controlled writes, worker and public ingress before state reconciliation
+and after. Approve moves individually. Test the workload’s reads,
+controlled writes, background jobs and public ingress before state reconciliation
 and retirement.</p>
 <p>For <strong>failed recovery</strong>, record fence evidence, latest usable point,
 capacity and independent credential retrieval. Restore exact image
 identities, PostgreSQL, originals, gateway and runtime configuration in
-isolation. Validate reads, a controlled write and worker activity. Activate
+isolation. Validate reads, a controlled write and background-job activity. Activate
 one writer and switch ingress only with explicit approval after fencing
 and recovery checks. Treat cluster membership and data consistency as
 independent checks.</p>

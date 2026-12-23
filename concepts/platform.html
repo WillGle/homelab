@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,7 +178,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="platform-architecture"><a class="header" href="#platform-architecture">Platform architecture</a></h1>
-<p><strong>Purpose and scope.</strong> Owns site roles, system context and the current/target distinction. The <a href="../reference/discovery-evidence.html">discovery evidence</a> includes the 2026-12-23 node refresh and earlier service-path observations. Target capabilities remain <strong>PROPOSED</strong>. See <a href="reliability.html">reliability</a> and the <a href="../decisions/index.html">ADR catalog</a>.</p>
+<p><strong>Purpose and scope.</strong> Owns site roles, system context and the current/target distinction. The <a href="../reference/discovery-evidence.html">discovery evidence</a> includes the 2026-12-23 node refresh and earlier infrastructure observations. Target capabilities remain <strong>PROPOSED</strong>. See <a href="reliability.html">reliability</a> and the <a href="../decisions/index.html">ADR catalog</a>.</p>
 <h2 id="physical-infrastructure-topology"><a class="header" href="#physical-infrastructure-topology">Physical infrastructure topology</a></h2>
 <p><strong>Current · physical sites and uplinks.</strong> Solid links were observed. Dotted links mark an unverified attachment.</p>
 <pre class="mermaid">flowchart LR
@@ -204,23 +204,23 @@
 <p>The operator administers the Canadian hardware, PVE host, host network configuration and guests. ISP and upstream administration are UNKNOWN. Vietnam’s always-on hosts share a LAN and site. Separate switch and power feeds are unverified.</p>
 <h2 id="current-platform-architecture"><a class="header" href="#current-platform-architecture">Current platform architecture</a></h2>
 <p><strong>Current · verified service and recovery boundaries.</strong> Arrows show an active
-service path, the scheduled recovery point or a bounded probe, as labeled.</p>
+path, a scheduled recovery point or a bounded probe, as labeled.</p>
 <pre class="mermaid">flowchart LR
     U["Internet user"] --&gt; CF["Cloudflare DNS, proxy and TLS · verified&lt;br/&gt;Free-only policy, account tier UNKNOWN"]
     subgraph VN["Vietnam"]
         subgraph M["Mini · standalone"]
             GW["100 · observed Tunnel connector and Caddy"]
-            P["OpenBranch production"]
-            O["Local metrics"]
+            P["108 · production workload"]
+            O["103 · local metrics"]
             N["CT 106 rollback copy · stopped"]
-            D["CT 111 · Draw"]
-            A102["CT 102 runner guest · running"]
+            D["111 · auxiliary service"]
+            A102["102 · CI runner guest"]
         end
         subgraph R["Ryzen · single-node cluster"]
             B["Verified production data point"]
-            S106["CT 106 · staging"]
+            S106["106 · staging workload"]
             V110["VM 110 · platform staging"]
-            X["Stopped restore guest"]
+            X["107 · stopped restore guest"]
         end
     end
     subgraph CA["Canada"]
@@ -230,7 +230,7 @@ service path, the scheduled recovery point or a bounded probe, as labeled.</p>
     CF --&gt; GW --&gt;|"Reverse SSH relay"| P
     P --&gt;|"2026-12-22 capture"| A["Operator receiver"]
     A --&gt;|"Checksum-verified copy"| B
-    L --&gt;|"Public /blog sample"| CF
+    L --&gt;|"Public probe sample"| CF
 </pre>
 
 <h2 id="target-platform-architecture"><a class="header" href="#target-platform-architecture">Target platform architecture</a></h2>
@@ -245,7 +245,7 @@ HA boundary. Rounded boxes indicate virtual workloads or services.</p>
     subgraph VN["Vietnam · primary site"]
         subgraph HA["Local HA · BLOCKED_DEPENDENCY"]
             subgraph M["pve-mini · always on"]
-                GW(["Caddy / ingress"]) --&gt; P(["Production guests"])
+                GW(["Caddy / ingress"]) --&gt; P(["Production workloads"])
                 P --&gt; S[("Guest storage")]
             end
             subgraph R["pve-hp-ryzen · always on"]
@@ -273,7 +273,7 @@ HA boundary. Rounded boxes indicate virtual workloads or services.</p>
     S -.-&gt;|"Asynchronous backups"| B
     OBS -.-&gt;|"Public probe"| E
     OBS -.-&gt;|"Direct SMTP or REST"| MAIL["Email Sending · PROPOSED&lt;br/&gt;Verified operator destinations"]
-    W["Optional scheduled-only Worker"] -.-&gt;|"Supplementary probe"| E
+    W["Optional scheduled edge check"] -.-&gt;|"Supplementary probe"| E
     W -.-&gt;|"Bounded notifications"| MAIL
     O --&gt; VN
     O --&gt; CA

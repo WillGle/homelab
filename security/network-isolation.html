@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -196,8 +196,8 @@ moving a workload.</p>
 <tr><td>Staging</td><td>Mini production, Proxmox management, backup and monitoring networks</td><td>Block</td></tr>
 <tr><td>Approved admin device</td><td>Proxmox and Grafana</td><td>Existing private Tailscale paths</td></tr>
 <tr><td>Grafana</td><td>Ryzen Prometheus and Alertmanager</td><td>TCP 9090 and 9093 via the existing private path</td></tr>
-<tr><td>Mini ingress</td><td>OpenBranch production origin</td><td>Existing web path only. Confirm the reverse SSH relay before changing rules</td></tr>
-<tr><td>OpenBranch web and worker</td><td>PostgreSQL in the same environment</td><td>TCP 5432 with separate database roles</td></tr>
+<tr><td>Mini ingress</td><td>Production origin</td><td>Existing web path only. Confirm the reverse SSH relay before changing rules</td></tr>
+<tr><td>Production web and background jobs</td><td>PostgreSQL in the same environment</td><td>TCP 5432 with separate database roles</td></tr>
 <tr><td>GitHub-hosted Actions</td><td>Deployment endpoint</td><td>Separate staging credentials. Require administrator approval and credentials for production</td></tr>
 </tbody>
 </table>
@@ -236,7 +236,7 @@ are still reachable. Start it again and confirm test guest recovery.</p>
 </li>
 <li>
 <p>Record CT 106’s original NIC settings and move it only after these
-checks pass. Verify OpenBranch, CI/CD, mail and monitoring. Restore
+checks pass. Verify production workloads, CI/CD, mail and monitoring. Restore
 those original settings via the Proxmox console if a check fails.
 Production changes require administrator approval.</p>
 </li>
@@ -253,7 +253,7 @@ bridge, OPNsense rules and staging cutover are pending.</p>
 the private JSON inventory by default. It tries MagicDNS, tailnet IPs,
 known LAN addresses and LAN neighbors already present in the local
 neighbor table. It checks the existing SSH key, node name and uplink MAC
-before reporting an address. It also checks the public OpenBranch blog.</p>
+before reporting an address. It also checks a public workload route.</p>
 <p>Review the printed inventory proposal before applying it. Keep the SSH
 host key alias and associated Ansible SSH option when moving to MagicDNS.
 Use the reported last-seen LAN address as a fallback. The desired static

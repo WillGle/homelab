@@ -250,7 +250,7 @@
         <mxCell id="19" value="&lt;div style=&quot;font-size:17px;color:#00796b;font-weight:700;line-height:1.5&quot;&gt;Mini • Production&lt;/div&gt;" style="rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#ffffff;strokeColor=none;whiteSpace=wrap;html=1;" parent="17" vertex="1">
           <mxGeometry as="geometry" x="3.0" y="60.0" width="210" height="27" />
         </mxCell>
-        <mxCell id="20" value="&lt;div style=&quot;font-size:14px;color:#465d75;font-weight:700;line-height:1.5&quot;&gt;OpenBranch&lt;/div&gt;" style="rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#ffffff;strokeColor=none;whiteSpace=wrap;html=1;" parent="17" vertex="1">
+        <mxCell id="20" value="&lt;div style=&quot;font-size:14px;color:#465d75;font-weight:700;line-height:1.5&quot;&gt;Production&lt;/div&gt;" style="rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#ffffff;strokeColor=none;whiteSpace=wrap;html=1;" parent="17" vertex="1">
           <mxGeometry as="geometry" x="3.0" y="88.0" width="210" height="26" />
         </mxCell>
         <mxCell id="21" value="" style="edgeStyle=none;rounded=0;strokeWidth=2;strokeColor=#00796b;endArrow=block;endFill=1;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" parent="1" edge="1" source="5" target="9">
@@ -310,7 +310,7 @@
         <mxCell id="39" value="&lt;div style=&quot;font-size:17px;color:#225fc0;font-weight:700;line-height:1.5&quot;&gt;Station • GPU&lt;/div&gt;" style="rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#ffffff;strokeColor=none;whiteSpace=wrap;html=1;" parent="37" vertex="1">
           <mxGeometry as="geometry" x="3.0" y="60.0" width="244" height="27" />
         </mxCell>
-        <mxCell id="40" value="&lt;div style=&quot;font-size:14px;color:#465d75;font-weight:700;line-height:1.5&quot;&gt;On-demand worker&lt;/div&gt;" style="rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#ffffff;strokeColor=none;whiteSpace=wrap;html=1;" parent="37" vertex="1">
+        <mxCell id="40" value="&lt;div style=&quot;font-size:14px;color:#465d75;font-weight:700;line-height:1.5&quot;&gt;On-demand node&lt;/div&gt;" style="rounded=1;arcSize=6;absoluteArcSize=1;fillColor=#ffffff;strokeColor=none;whiteSpace=wrap;html=1;" parent="37" vertex="1">
           <mxGeometry as="geometry" x="3.0" y="88.0" width="244" height="26" />
         </mxCell>
         <mxCell id="41" value="" style="edgeStyle=none;rounded=0;strokeWidth=2;strokeColor=#225fc0;endArrow=block;endFill=1;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" parent="1" edge="1" source="29" target="33">

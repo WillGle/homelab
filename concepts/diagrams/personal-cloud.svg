@@ -25,12 +25,12 @@
 <text x="840.0" y="297.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">PVE</text>
 <text x="888" y="271.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Mini   /   i5-6500T</text>
 <text x="888" y="298.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Gateway • Caddy</text>
-<text x="888" y="321.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">OpenBranch • Media</text>
+<text x="888" y="321.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Production • auxiliary</text>
 <rect x="1315" y="238" width="345" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
 <rect x="1328" y="256" width="70" height="70" rx="6" fill="#00877a" stroke="none"/>
 <text x="1363.0" y="297.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">APP</text>
 <text x="1411" y="271.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Public services</text>
-<text x="1411" y="298.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">OpenBranch production</text>
+<text x="1411" y="298.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Production workload</text>
 <text x="1411" y="321.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Runs on Mini</text>
 <rect x="24" y="456" width="250" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
 <rect x="37" y="474" width="70" height="70" rx="6" fill="#202e3e" stroke="none"/>

@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -179,17 +179,17 @@
                     <main>
                         <h1 id="adr-005--proxy-and-public-origin-redundancy"><a class="header" href="#adr-005--proxy-and-public-origin-redundancy">ADR-005 · Proxy and public origin redundancy</a></h1>
 <p><strong>Decision · Caddy retention PROPOSED. Tunnel redundancy and controlled
-geographic switching BLOCKED.</strong> Retain the verified OpenBranch route. Use
+geographic switching BLOCKED.</strong> Retain the verified production route. Use
 the <a href="ADR-008-edge-free-only.html">Cloudflare Free-only edge</a> for published
 applications and keep all management routes private.</p>
-<p><strong>Purpose, context and problem.</strong> Remove public ingress single points while preserving a single write-capable origin for production. <a href="../concepts/services.html">Service path</a></p>
+<p><strong>Purpose, context and problem.</strong> Remove public ingress single points while preserving a single write-capable origin for production. <a href="../reference/network.html#edge-and-management-exposure">Route inventory</a></p>
 <p><strong>Constraints and evidence.</strong> Caddy, one observed connector process and the
 reverse SSH origin path share Mini with production. Four active edge
-sessions share that process. Canada reached the OpenBranch path over
+sessions share that process. Canada reached the production path over
 public native IPv6. Other connector instances and account tier are
 UNKNOWN. The <a href="../reference/network.html#edge-and-management-exposure">live route inventory</a>
-records the stale Home Assistant route, public Grafana and failed
-media endpoints.</p>
+records stale auxiliary routes, the closed public monitoring route and
+failed auxiliary endpoints.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -221,7 +221,7 @@ access, then back up the active Caddy configuration. Replace only the
 candidate before reloading Caddy. A read-only adaptation already showed
 that the proposed host route is the only change. Verify public Grafana
 login and health are unavailable, private Grafana still responds, and
-OpenBranch and static HTTPS routes still pass. Preserve the previous Caddy
+Production and static HTTPS routes still pass. Preserve the previous Caddy
 configuration for a service-impact rollback and recheck the public Grafana
 exposure if rollback is needed. Remove the unused Cloudflare route and
 DNS record through a separate reviewed change after the account audit.

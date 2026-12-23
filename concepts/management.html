@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -208,14 +208,14 @@
     UI -.-&gt;|"Record emergency changes in IaC"| G
 </pre>
 
-<p>Proxmox VE is the virtualization foundation. Proxmox Web UI is the primary management and inspection interface. Terraform owns declarative provisioning and resource lifecycle. Ansible owns host and application configuration, deployment and operational automation. Git is authoritative for desired state. Use scoped private credentials for automation and distinct staging, production and backup permissions. Record emergency changes with evidence and reconcile through reviewed IaC. Evaluate additional management tooling only against a documented operational need.</p>
+<p>Proxmox VE is the virtualization foundation. Proxmox Web UI is the primary management and inspection interface. Terraform owns declarative provisioning and resource lifecycle. Ansible owns host and workload configuration, deployment and operational automation. Git is authoritative for desired state. Use scoped private credentials for automation and distinct staging, production and backup permissions. Record emergency changes with evidence and reconcile through reviewed IaC. Evaluate additional management tooling only against a documented operational need.</p>
 <h2 id="repository-execution-boundaries"><a class="header" href="#repository-execution-boundaries">Repository execution boundaries</a></h2>
 <pre class="mermaid">flowchart LR
     Git["Git checkout"] --&gt; Just["just · explicit workflows"]
     Git --&gt; CI["GitHub Actions · offline checks"]
     Infra["infra · inventory and lifecycle"] --&gt; T["Terraform VN root"]
     Infra --&gt; A["Ansible · per-site discovery and guest configuration"]
-    Apps["apps · workload requirements"] -.-&gt;|"Reviewed deploy specifications"| A
+    Workloads["workload definitions"] -.-&gt;|"Reviewed deployment specifications"| A
     Just --&gt; T
     Just --&gt; A
     Just --&gt; Docs["docs · mdBook"]
@@ -228,7 +228,7 @@
 </pre>
 
 <p>Solid arrows show implemented repository interfaces. Dashed arrows mark
-future application and edge coverage.</p>
+future workload and edge coverage.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -237,12 +237,12 @@ future application and edge coverage.</p>
 <tbody>
 <tr><td>Stable names, sites, role groups and guest identity</td><td><a href="https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml">Canonical inventory</a></td><td>Ansible consumes groups directly. Terraform derives its current VN placement host plus managed guest names and VMIDs. Physical cluster membership is observed separately</td></tr>
 <tr><td>Declared guest lifecycle, vCPU, RAM, disk and NIC configuration, template</td><td>VN Terraform root and serial 50 operator-owned local state</td><td>106 and 108 remain operator-owned. Isolated imports triggered replacements and failed validation</td></tr>
-<tr><td>Guest OS packages, timezone and Docker service</td><td>Ansible baseline and Docker playbooks for their respective groups</td><td>Terraform defines virtual hardware, initial networking and boot intent</td></tr>
+<tr><td>Guest OS packages, timezone and container runtime</td><td>Ansible baseline and Docker playbooks for their respective groups</td><td>Terraform defines virtual hardware, initial networking and boot intent</td></tr>
 <tr><td>Proxmox configuration, networking, firewall, HA, replication</td><td>Proxmox and operator; observed configuration</td><td>Native runtime automation is conditional on reviewed configuration ownership and validation</td></tr>
-<tr><td>Tailscale, Caddy and monitoring</td><td>Existing platform services and operator configuration</td><td>Ansible owns reviewed configuration. Keep PVE and monitoring administration private</td></tr>
+<tr><td>Tailscale, Caddy and monitoring</td><td>Existing infrastructure services and operator configuration</td><td>Ansible owns reviewed configuration. Keep PVE and monitoring administration private</td></tr>
 <tr><td>Cloudflare DNS and tunnels</td><td>Operator-owned edge. Free-only operating policy accepted</td><td>Audit account billing separately. Use scoped credentials, independent state and a reviewed plan when adopting edge IaC. <a href="../decisions/ADR-008-edge-free-only.html">Free-only policy</a></td></tr>
-<tr><td>OpenBranch and other workload releases</td><td>Application and operator release workflows</td><td>App source and builds stay external. Kepler owns approved runtime placement and infrastructure integration</td></tr>
-<tr><td>Data retention, application backups and restore</td><td>Ansible capture and verification commands. Operator owns execution and retention</td><td>Scheduled capture and geographic transfer require approval. Guest archives and application backups are separate inputs</td></tr>
+<tr><td>Workload releases</td><td>Workload source repositories and operator release workflows</td><td>Workload source and builds stay external. Kepler owns approved runtime placement and infrastructure integration</td></tr>
+<tr><td>Data retention, workload backups and restore</td><td>Ansible capture and verification commands. Operator owns execution and retention</td><td>Scheduled capture and geographic transfer require approval. Guest archives and workload backups are separate inputs</td></tr>
 <tr><td>Credentials, SSH endpoints and raw observations</td><td>Private operator stores</td><td>Keep secrets, state, DHCP observations and sensitive captures outside canonical inventory and document only sanitized evidence</td></tr>
 </tbody>
 </table>

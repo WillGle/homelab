@@ -27,7 +27,7 @@
 <rect x="1140.0" y="185" width="210" height="27" rx="6" fill="#ffffff" stroke="none"/>
 <text x="1245.0" y="204.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#00796b" text-anchor="middle">Mini • Production</text>
 <rect x="1140.0" y="213" width="210" height="26" rx="6" fill="#ffffff" stroke="none"/>
-<text x="1245.0" y="230.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">OpenBranch</text>
+<text x="1245.0" y="230.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Production</text>
 <polyline points="258,185 407,185" fill="none" stroke="#00796b" stroke-width="2" stroke-dasharray="none"/><polygon fill="#00796b" points="407,185 397,190 397,180"/>
 <rect x="270.0" y="172" width="125" height="26" rx="6" fill="#ffffff" stroke="none"/>
 <text x="332.5" y="189.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#00796b" text-anchor="middle">HTTPS • TCP 443</text>
@@ -57,7 +57,7 @@
 <rect x="1103.0" y="370" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
 <text x="1225.0" y="389.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#225fc0" text-anchor="middle">Station • GPU</text>
 <rect x="1103.0" y="398" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
-<text x="1225.0" y="415.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">On-demand worker</text>
+<text x="1225.0" y="415.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">On-demand node</text>
 <polyline points="300,370 575,370" fill="none" stroke="#225fc0" stroke-width="2" stroke-dasharray="none"/><polygon fill="#225fc0" points="575,370 565,375 565,365"/>
 <rect x="327.0" y="357" width="221" height="26" rx="6" fill="#ffffff" stroke="none"/>
 <text x="437.5" y="374.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#225fc0" text-anchor="middle">Tailscale • SSH 22</text>

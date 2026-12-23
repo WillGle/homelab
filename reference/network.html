@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -223,30 +223,29 @@ routing rules for reachability.</p>
 <tr><td>Mini and Ryzen hosts</td><td>25, 85, 323 UDP</td><td>Local mail, internal Proxmox API and Chrony control. Loopback</td></tr>
 <tr><td>Mini host</td><td>68 UDP</td><td>IPv4 DHCP client</td></tr>
 <tr><td>Mini CT 100</td><td>80</td><td>Caddy ingress and static sites. Cloudflare Tunnel sends traffic here</td></tr>
-<tr><td>Mini CT 100</td><td>13080, 2019, 20241</td><td>OpenBranch reverse SSH relay, Caddy admin API and Cloudflared metrics. Loopback</td></tr>
+<tr><td>Mini CT 100</td><td>13080, 2019, 20241</td><td>Production reverse SSH relay, Caddy admin API and Cloudflared metrics. Loopback</td></tr>
 <tr><td>Mini CT 103</td><td>3000, 9090</td><td>Grafana on the guest network behind the Mini proxy. Prometheus on guest loopback</td></tr>
-<tr><td>Mini CT 104</td><td>4533, 8080</td><td>Navidrome and music uploader. Published on all guest interfaces</td></tr>
-<tr><td>Mini CT 108</td><td>3000, 5432</td><td>OpenBranch web on guest loopback. PostgreSQL on the Docker network. The worker has no published port</td></tr>
+<tr><td>Mini CT 104</td><td>4533, 8080</td><td>Auxiliary service and data uploader. Published on all guest interfaces</td></tr>
+<tr><td>Mini CT 108</td><td>3000, 5432</td><td>Production web on guest loopback. PostgreSQL on the Docker network. The background job has no published port</td></tr>
 <tr><td>Mini CT 100, 102, 103, 104 and 108</td><td>22, 25</td><td>Guest SSH and loopback mail. CT 102 has no other TCP listener</td></tr>
 <tr><td>Ryzen host</td><td>9115, 1465</td><td>Blackbox Exporter and SMTP relay. Loopback</td></tr>
 <tr><td>Ryzen host</td><td>9090, 9093</td><td>Prometheus and Alertmanager on Tailscale. Both passed readiness checks after the startup fix</td></tr>
 <tr><td>Mini host</td><td>8443</td><td>Grafana via Tailscale Serve. The HTTP endpoint is reachable within the tailnet</td></tr>
 <tr><td>Mini host</td><td>19090, 19093</td><td>Forward CT 103 requests to Ryzen Prometheus and Alertmanager over Tailscale. The listeners accept CT 103’s LAN source address</td></tr>
 <tr><td>Ryzen VM 110</td><td>22</td><td>Staging VM SSH. Use it to forward the service ports below</td></tr>
-<tr><td>Ryzen VM 110</td><td>9431 → 9431</td><td>OpenCloud HTTPS. VM loopback to container</td></tr>
-<tr><td>Ryzen VM 110</td><td>5050 → 5000</td><td>Zot registry HTTP. VM loopback to container</td></tr>
-<tr><td>Ryzen VM 110</td><td>3300 → 3000</td><td>Forgejo web and Git over HTTP. VM loopback to container</td></tr>
-<tr><td>Ryzen VM 110</td><td>8443 → 8443</td><td>Kanidm HTTPS and OIDC on VM loopback</td></tr>
-<tr><td>Ryzen VM 110</td><td>9441 → 9441</td><td>Separate OpenCloud SSO test on VM loopback</td></tr>
+<tr><td>Ryzen VM 110</td><td>9431 → 9431</td><td>File-storage HTTPS. VM loopback to container</td></tr>
+<tr><td>Ryzen VM 110</td><td>5050 → 5000</td><td>Registry HTTP. VM loopback to container</td></tr>
+<tr><td>Ryzen VM 110</td><td>3300 → 3000</td><td>Source-control web and Git over HTTP. VM loopback to container</td></tr>
+<tr><td>Ryzen VM 110</td><td>8443 → 8443</td><td>Identity HTTPS and OIDC on VM loopback</td></tr>
+<tr><td>Ryzen VM 110</td><td>9441 → 9441</td><td>Separate file-service SSO test on VM loopback</td></tr>
 </tbody>
 </table>
 </div>
-<p>Ryzen CT 106 runs OpenBranch staging on guest loopback port 3000. SSH
+<p>Ryzen CT 106 runs the staging workload on guest loopback port 3000. SSH
 is on port 22. The original CT 106 on Mini and CT 107 on Ryzen are stopped.
 GitHub-hosted CI has no
 listener on either node. VM 110’s service ports are available on the
-operator machine through its SSH tunnel. See <a href="https://github.com/WillGle/homelab/blob/main/apps/platform-services/README.md">staging access</a>
-and the <a href="workloads.html#service-map">service map</a>.</p>
+operator machine through its SSH tunnel. See the <a href="workloads.html#service-map">service map</a>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -304,7 +303,6 @@ account-wide connector count require the authenticated API.</p>
 </thead>
 <tbody>
 <tr><td><code>gleworks.io.vn</code></td><td><code>yadiel.ns.cloudflare.com</code>, <code>zita.ns.cloudflare.com</code></td><td>Cloudflare Email Routing MX and one apex TXT. No DS or CAA observed</td><td>Kepler VN gateway serves static and service routes. Cloudflare account and registrar ownership UNKNOWN</td></tr>
-<tr><td><code>openbranch.link</code></td><td><code>connie.ns.cloudflare.com</code>, <code>hayes.ns.cloudflare.com</code></td><td>No apex MX, TXT, DS or CAA observed</td><td>OpenBranch owns the application. Kepler VN gateway serves its production route. Cloudflare account and registrar ownership UNKNOWN</td></tr>
 </tbody>
 </table>
 </div>
@@ -314,16 +312,14 @@ account-wide connector count require the authenticated API.</p>
 <tr><th>Hostname</th><th>Public DNS and HTTPS</th><th>Connector and Caddy on Mini / 100</th><th>Workload or result</th></tr>
 </thead>
 <tbody>
-<tr><td><code>openbranch.link</code></td><td>Cloudflare IPv4/IPv6, <code>/blog</code> and <code>/?signin=1</code> 200</td><td>Published hostname to loopback Caddy :80, then reverse proxy to SSH relay :13080</td><td>108 OpenBranch web :3000 on loopback, backed by PostgreSQL and originals</td></tr>
 <tr><td><code>gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, 200</td><td>Published hostname to loopback Caddy :80</td><td>Static files on 100</td></tr>
 <tr><td><code>keebs.gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, 200</td><td>Published hostname to loopback Caddy :80</td><td>Static files on 100</td></tr>
 <tr><td><code>monitor.gleworks.io.vn</code></td><td>Cloudflare forwards to Caddy, which returns 404</td><td>Grafana uses private Tailscale Serve on Mini</td><td>Public route closed</td></tr>
-<tr><td><code>music.gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, 502</td><td>Published hostname to loopback Caddy :80, then private :4533</td><td>104 is the documented media guest and was stopped. Live address match UNKNOWN</td></tr>
-<tr><td><code>drive.gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, 502</td><td>Published hostname to loopback Caddy :80, then private :8080</td><td>Same configured upstream host as music. Workload identity UNKNOWN</td></tr>
-<tr><td><code>ha.gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, empty 200</td><td>Published hostname survives Caddy route removal. Caddy returns an empty 200 for unmatched hostnames</td><td>Stale route, no Home Assistant service verified</td></tr>
+<tr><td><code>music.gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, 502</td><td>Published hostname to loopback Caddy :80, then private :4533</td><td>104 is the documented auxiliary guest and was stopped. Live address match UNKNOWN</td></tr>
+<tr><td><code>drive.gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, 502</td><td>Published hostname to loopback Caddy :80, then private :8080</td><td>Same configured upstream host as the auxiliary route. Workload identity UNKNOWN</td></tr>
+<tr><td><code>ha.gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, empty 200</td><td>Published hostname survives Caddy route removal. Caddy returns an empty 200 for unmatched hostnames</td><td>Stale route, no auxiliary service verified</td></tr>
 <tr><td><code>www.gleworks.io.vn</code></td><td>Cloudflare IPv4/IPv6, empty 404</td><td>Absent from the observed named connector and Caddy routes. Exact edge origin UNKNOWN</td><td>No service verified</td></tr>
 <tr><td><code>wt.gleworks.io.vn</code></td><td>NXDOMAIN</td><td>Caddy retains HTTP 410</td><td>Retired route</td></tr>
-<tr><td><code>www.openbranch.link</code></td><td>NXDOMAIN</td><td>Absent from the observed named connector and Caddy routes</td><td>No service verified</td></tr>
 </tbody>
 </table>
 </div>
@@ -345,7 +341,7 @@ loopback. See the <a href="../decisions/ADR-008-edge-free-only.html">account aud
 <p><strong>BLOCKED_APPROVAL · Grafana closure.</strong> Private health on guest 103 returned
 200 and a Caddy closure is prepared. Public access should close before
 stale-route cleanup or adding a connector. On 2026-11-30 the public Grafana login and
-OpenBranch Blog still returned HTTP 200. DNS and Tunnel cleanup remain
+a public workload page still returned HTTP 200. DNS and Tunnel cleanup remain
 separate changes. <a href="../decisions/ADR-005-ingress.html">Ingress decision</a></p>
 <p>Lenovo’s global IPv6 bridge address was present and IPv6 or wildcard
 listeners covered SSH, rpcbind, Proxmox proxy and Web UI. The native
@@ -361,7 +357,7 @@ single network. Effective upstream and host filtering still need a review.</p>
 <tbody>
 <tr><td>All three hosts</td><td>TCP 22, 111, 3128, 8006 and UDP 111, 41641 on wildcard or broadly bound addresses. PVE firewall reports <code>disabled/running</code>. The nftables unit was active. IPv4 and IPv6 iptables default INPUT and FORWARD policies were ACCEPT, each with a chain rule. Effective end-to-end filtering, router policy and Internet reachability remain UNKNOWN.</td></tr>
 <tr><td>Mini host</td><td>Also TCP 9100 and 9633, UDP 68. Chrony and management helper/mail listeners included loopback bindings.</td></tr>
-<tr><td>Running guest examples</td><td>Grafana/Prometheus 3000/9090 on 103 bind IPv4/IPv6 wildcards. OpenBranch web binds loopback on 108. Review exposed services against actual IPv6 filtering.</td></tr>
+<tr><td>Running guest examples</td><td>Grafana/Prometheus 3000/9090 on 103 bind IPv4/IPv6 wildcards. Production web binds loopback on 108. Review exposed services against actual IPv6 filtering.</td></tr>
 </tbody>
 </table>
 </div>

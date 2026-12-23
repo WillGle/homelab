@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -179,19 +179,19 @@
                     <main>
                         <h1 id="disk-assignments"><a class="header" href="#disk-assignments">Disk assignments</a></h1>
 <p>Baseline from 2026-12-11. Guest allocations and disk presence checked on 2026-12-23. Edit <code>infra/inventory/catalog.yml</code> and run <code>just inventory-build</code>.</p>
-<p>The last column lists services with guest volumes on each disk. A host boot disk failure can also stop every guest on that host.</p>
+<p>A host boot disk failure can stop every guest on that host, including guests whose data is on another pool.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Disk ID</th><th>Host last seen</th><th>Model</th><th>Raw GiB</th><th>Pool or status</th><th>Direct guest services</th></tr>
+<tr><th>Disk ID</th><th>Host last seen</th><th>Model</th><th>Raw GiB</th><th>Pool or status</th><th>Guest volumes</th></tr>
 </thead>
 <tbody>
-<tr><td>corsair</td><td>pve-mini</td><td>Corsair Force LS</td><td>223.57</td><td>mini-sata</td><td>excalidraw, ingress, openbranch, runner, grafana, prometheus, navidrome, music-upload</td></tr>
+<tr><td>corsair</td><td>pve-mini</td><td>Corsair Force LS</td><td>223.57</td><td>mini-sata</td><td>CT 100, 102, 103, 104, 106, 108, 111</td></tr>
 <tr><td>samsung128</td><td>pve-mini</td><td>Samsung MZVPW128</td><td>119.24</td><td>local-lvm</td><td>—</td></tr>
 <tr><td>wd160</td><td>pve-mini</td><td>WD1600BEVS</td><td>149.1</td><td>archive-160 unmounted</td><td>—</td></tr>
 <tr><td>wd500</td><td>pve-mini</td><td>WD5000LPCX</td><td>465.76</td><td>archive-500a unmounted</td><td>—</td></tr>
 <tr><td>hitachi</td><td>pve-mini</td><td>HTS545050A7E380</td><td>465.76</td><td>archive-500b unmounted</td><td>—</td></tr>
-<tr><td>evo</td><td>pve-hp-ryzen</td><td>Samsung 860 EVO</td><td>465.76</td><td>local-lvm</td><td>openbranch-stage, opencloud-stage, opencloud-sso, forgejo, zot, kanidm</td></tr>
+<tr><td>evo</td><td>pve-hp-ryzen</td><td>Samsung 860 EVO</td><td>465.76</td><td>local-lvm</td><td>CT 106, CT 107, VM 110</td></tr>
 <tr><td>seagate</td><td>pve-hp-ryzen</td><td>ST1000LM024</td><td>931.5</td><td>backup-1tb present and unmounted</td><td>—</td></tr>
 <tr><td>samsung256</td><td>pve-lenovo-m920q</td><td>Samsung MZ7LH256</td><td>238.47</td><td>local-lvm</td><td>—</td></tr>
 </tbody>

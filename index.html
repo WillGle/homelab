@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-a2bdccd5.js"></script>
+        <script src="toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,19 +178,21 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="kepler--private-cloud"><a class="header" href="#kepler--private-cloud">Kepler — Private Cloud</a></h1>
-<p>For the latest OpenBranch backup and the <a href="kepler-rollout.html">phased rollout</a>, see the December recovery record.</p>
-<p>Kepler uses Proxmox hosts in Vietnam and Canada.
-Vietnam runs production. The Canadian host had no guests at the last check.</p>
+<p>Kepler is a small private cloud built on Proxmox VE hosts in Vietnam and
+Canada. Vietnam runs the always-on production and shared infrastructure.
+Canada is an independently administered site intended for monitoring and
+off-site recovery. The Canadian host has no guests at the last check.</p>
 <h2 id="planned-workspace"><a class="header" href="#planned-workspace">Planned workspace</a></h2>
-<p>The servers will run development tools and store your files. A laptop, tablet or
-desktop will act as a thin client. Connect over SSH or a remote desktop to
+<p>The hosts provide compute, storage and private network access for
+development workspaces and long-running workloads. A laptop, tablet or
+desktop acts as a thin client. Connect over SSH or a remote desktop to
 resume work from another device. Keep host administration separate from
 workspace access.</p>
 <p>See the <a href="concepts/diagrams/personal-cloud.svg">proposed design</a>,
 <a href="concepts/diagrams/personal-cloud-network-physical.svg">physical network</a>
 and <a href="concepts/diagrams/personal-cloud-network-flows.svg">planned traffic flows</a>.</p>
 <h2 id="operations"><a class="header" href="#operations">Operations</a></h2>
-<p>Use the <a href="inventory/services.html">service catalog</a> to find a workload.
+<p>Use the <a href="inventory/compute.html">guest inventory</a> to find a workload.
 Existing paths, service IDs and environment variables still use <code>plank</code>.
 Keep those names when running commands.</p>
 <p>Use the Proxmox web UI to inspect and operate the hosts. Terraform creates
@@ -204,50 +206,49 @@ See <a href="concepts/platform.html">platform diagrams</a> and
 <tr><th>Node</th><th>Hardware</th><th>Current use</th><th>Planned role</th></tr>
 </thead>
 <tbody>
-<tr><td><code>pve-mini</code> · Vietnam</td><td>Core i5-6500T, 4 cores, 16 GB DDR4, NVMe boot and SATA SSD guest storage</td><td>Production and gateway, monitoring, media, Draw in CT 111 and the running CT 102. The original CT 106 is stopped and kept for rollback</td><td>Production</td></tr>
-<tr><td><code>pve-hp-ryzen</code> · Vietnam</td><td>Ryzen 5 PRO 2400GE, 4 cores / 8 threads, 24 GB DDR4, Samsung 860 EVO 500 GB</td><td>CT 106 runs OpenBranch staging. VM 110 runs OpenCloud, Zot, Forgejo and Kanidm. CT 107 is stopped</td><td>Staging and isolated recovery</td></tr>
+<tr><td><code>pve-mini</code> · Vietnam</td><td>Core i5-6500T, 4 cores, 16 GB DDR4, NVMe boot and SATA SSD guest storage</td><td>Shared ingress, CI runner, monitoring, auxiliary workloads and production. A rollback guest is retained stopped</td><td>Production and shared ingress</td></tr>
+<tr><td><code>pve-hp-ryzen</code> · Vietnam</td><td>Ryzen 5 PRO 2400GE, 4 cores / 8 threads, 24 GB DDR4, Samsung 860 EVO 500 GB</td><td>Staging workload, platform staging VM and a stopped isolated restore guest</td><td>Staging and isolated recovery</td></tr>
 <tr><td><code>pve-lenovo-m920q</code> · Canada</td><td>Core i5-8500T, 6 cores, 16 GB DDR4, 256 GB SATA SSD</td><td>Proxmox host with no guests</td><td>Independent monitoring and off-site backups, planned for later</td></tr>
 <tr><td><code>compute-vn-5600x</code> · Vietnam</td><td>Ryzen 5 5600X, 16 GB RAM and Instinct MI50 32 GB, operator-documented</td><td>Live status and disk inventory unverified</td><td>On-demand GPU workloads</td></tr>
 </tbody>
 </table>
 </div>
 <p>All three Proxmox hosts responded over SSH. Mini has two 500 GB USB disks
-and one 160 GB USB disk attached. Ryzen detected the 1 TB USB disk on 23 December. It remains unmounted. The two 500 GB disks
-are assigned to OpenCloud file storage in RAID 1. The array is still
-pending.
-See <a href="reference/hardware.html">hardware</a>, <a href="reference/storage.html">storage</a>
+and one 160 GB USB disk attached. Ryzen detected the 1 TB USB disk on
+23 December. It remains unmounted. The two 500 GB disks on Mini are
+assigned to a planned RAID 1 file-storage array. The array is still
+pending. See <a href="reference/hardware.html">hardware</a>, <a href="reference/storage.html">storage</a>
 and <a href="reference/hypervisors.html">hypervisors</a>.</p>
-<p>CI runs on GitHub-hosted runners. The plan is to test application and
+<p>CI runs on GitHub-hosted runners. The plan is to test workload and
 infrastructure changes on Ryzen before deploying them to Mini.
-See the <a href="reference/workloads.html#resource-allocation-plan">resource allocation plan</a>,
-<a href="how-to/deployment.html">deployment procedure</a> and <a href="roadmap.html">roadmap</a>.</p>
+See the <a href="reference/workloads.html#resource-allocation-plan">resource allocation plan</a>
+and <a href="roadmap.html">roadmap</a>.</p>
 <p>See <a href="reference/network.html#mini-and-ryzen-service-ports">Mini and Ryzen service ports</a>
-for the running services, their ports and how to reach them.</p>
+for observed infrastructure listeners and how to reach them.</p>
 <h2 id="what-is-ready-and-what-is-pending"><a class="header" href="#what-is-ready-and-what-is-pending">What is ready and what is pending</a></h2>
-<p>The application tests below date from 11 December. Guest placement and disk presence were checked again on 23 December.</p>
+<p>Guest placement and disk presence were checked again on 23 December.</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Area</th><th>Done</th><th>Pending</th></tr>
 </thead>
 <tbody>
-<tr><td>Network</td><td>Ansible defines the Mini and Ryzen network setup. Both passed the dry-run</td><td>Apply file formatting changes during a maintenance window if needed</td></tr>
-<tr><td>Staging</td><td>VM 110 runs with 2 vCPU, 4 GiB RAM and a 40 GiB SSD disk. OpenCloud and Forgejo passed basic file and Git tests. Zot passed an OCI push and pull test</td><td>OpenBranch staging now runs on Ryzen. Set up the private CI/CD deployment path and plan production placement for the other services</td></tr>
-<tr><td>Sign-in</td><td>Browser sign-in through Kanidm passed for Forgejo and the separate OpenCloud SSO instance. Zot uses its own registry credential</td><td>Choose a production identity hostname and test backup and recovery for Kanidm</td></tr>
-<tr><td>CI</td><td>A single Forgejo test branch was synced to GitHub. Its hosted smoke workflow passed. The main branch stayed at the same commit</td><td>Automate branch-scoped sync, set up private deploy access, and enforce administrator approval before production deployment</td></tr>
-<tr><td>CVE alerts</td><td>Zot uses Trivy. Prometheus receives scan results. The operator received the stale-scan alert by email</td><td>Verify delivery for a live Critical CVE and confirm Watchman comes back after reboot</td></tr>
-<tr><td>Storage and backup</td><td>All 40 files from the two 500 GB disks were copied and checked with SHA-256. The source disks remain unmounted</td><td>Create RAID 1 after confirming disk identities and backup access. The daily Ryzen capture passed an isolated restore. Test gateway recovery and retention</td></tr>
+<tr><td>Network</td><td>Ansible defines the Mini and Ryzen network setup. Both nodes passed the dry-run</td><td>Apply reported file-format differences during a maintenance window if needed</td></tr>
+<tr><td>Staging</td><td>Ryzen runs a staging guest and a platform staging VM. Shared storage and guest tests passed on Ryzen</td><td>Keep staging and production separate, verify the CI/CD path and plan production placement for additional workloads</td></tr>
+<tr><td>Monitoring</td><td>Prometheus and Alertmanager run on Ryzen; Mini runs shared monitoring services. Alert email delivery has been observed</td><td>Close public monitoring exposure, fix public probe routing and verify independent monitoring on Lenovo</td></tr>
+<tr><td>CI</td><td>Hosted CI workflows run offline checks. A separate branch sync and smoke workflow passed</td><td>Finish private deployment access and require administrator approval before production changes</td></tr>
+<tr><td>Storage and backup</td><td>Existing USB files have verified copies. Ryzen captures production data daily and has passed an isolated local restore</td><td>Verify disk identities and backup access before creating RAID 1. Test gateway recovery, off-site retention and an encrypted copy in Canada</td></tr>
+<tr><td>Edge</td><td>Public DNS, TLS and ingress paths are documented. Private management paths exist over Tailscale</td><td>Complete Cloudflare account inventory, verify private-only management access and resolve stale routes</td></tr>
 </tbody>
 </table>
 </div>
-<p>The <a href="https://github.com/WillGle/homelab/blob/main/apps/platform-services/README.md">platform services guide</a>
-records access, test results and the staging setup. The <a href="roadmap.html#mini-and-ryzen-setup-checklist">roadmap</a>
-tracks the remaining work. Lenovo is scheduled for later.</p>
+<p>The <a href="roadmap.html#mini-and-ryzen-setup-checklist">roadmap</a> tracks the
+remaining work. Lenovo is scheduled for later.</p>
 <ul>
 <li><a href="getting-started/setup.html">First local checks</a></li>
 <li><a href="how-to/discovery.html">Discover a site</a></li>
 <li><a href="how-to/terraform-migration.html">Reconcile Terraform state and configuration</a></li>
-<li><a href="how-to/deployment.html">Release or recover an application</a></li>
+<li><a href="how-to/recovery.html">Recover production</a></li>
 <li><a href="decisions/index.html">Architecture decisions</a></li>
 </ul>
 

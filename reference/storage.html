@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -240,7 +240,7 @@ directory scan of the two unmounted 500 GB partitions found:</p>
 <p>Both partitions store tracks under the same album directory. No regular
 file has the same relative path on both disks. All 40 files were later
 copied to the operator’s private storage. Every copy matched the original
-SHA-256, including after download from the local OpenCloud test. The
+SHA-256, including after download from the local file-service test. The
 original partitions were still unmounted in the 19:19 check. The RAID 1
 array is pending.</p>
 <div class="table-wrapper">
@@ -253,7 +253,7 @@ array is pending.</p>
 <tr><td>Mini <code>local-lvm</code></td><td>NVMe LVM-thin</td><td style="text-align: right">53.87</td><td style="text-align: right">0</td><td style="text-align: right">0</td><td style="text-align: right">53.87</td></tr>
 <tr><td>Mini <code>mini-sata</code></td><td>SATA LVM-thin</td><td style="text-align: right">218.97</td><td style="text-align: right">218</td><td style="text-align: right">19.69</td><td style="text-align: right">199.29</td></tr>
 <tr><td>Mini <code>backup-hdd</code>, <code>cold-archive</code></td><td>Mount-gated directories, both inactive</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td></tr>
-<tr><td>Ryzen <code>local</code></td><td>Directory on SATA ext4 root, also backs local application archive space</td><td style="text-align: right">93.93</td><td style="text-align: right">—</td><td style="text-align: right">7.95</td><td style="text-align: right">81.17</td></tr>
+<tr><td>Ryzen <code>local</code></td><td>Directory on SATA ext4 root, also backs host archive space</td><td style="text-align: right">93.93</td><td style="text-align: right">—</td><td style="text-align: right">7.95</td><td style="text-align: right">81.17</td></tr>
 <tr><td>Ryzen <code>local-lvm</code></td><td>SATA LVM-thin</td><td style="text-align: right">339.14</td><td style="text-align: right">20</td><td style="text-align: right">3.12</td><td style="text-align: right">336.02</td></tr>
 <tr><td>Lenovo <code>local</code></td><td>Directory on SATA ext4 root</td><td style="text-align: right">67.73</td><td style="text-align: right">—</td><td style="text-align: right">6.78</td><td style="text-align: right">57.47</td></tr>
 <tr><td>Lenovo <code>local-lvm</code></td><td>SATA LVM-thin</td><td style="text-align: right">141.23</td><td style="text-align: right">0</td><td style="text-align: right">0</td><td style="text-align: right">141.23</td></tr>
@@ -267,13 +267,13 @@ array is pending.</p>
 <tr><th>Guest volume</th><th>Physical failure domain</th></tr>
 </thead>
 <tbody>
-<tr><td>Mini CTs 100, 102, 103, 104 and 108 running. CT 106 stopped. Root sizes are 16, 20, 20, 10, 128 and 20 GiB respectively. CT 104 has a 4 GiB <code>/music</code> volume with backup enabled</td><td>Mini <code>mini-sata</code>. All these volumes depend on that single SATA SSD.</td></tr>
+<tr><td>Mini CTs 100, 102, 103, 104 and 108 running. CT 106 stopped. Root sizes are 16, 20, 20, 10, 128 and 20 GiB respectively. CT 104 has a 4 GiB data volume with backup enabled</td><td>Mini <code>mini-sata</code>. All these volumes depend on that single SATA SSD.</td></tr>
 <tr><td>Ryzen CT 107 stopped, 20 GiB root</td><td>Ryzen <code>local-lvm</code>, on the same physical SATA SSD as its host root and local archives.</td></tr>
 <tr><td>Lenovo had no guests</td><td>Its SATA SSD backs the host and the empty <code>local-lvm</code>.</td></tr>
 </tbody>
 </table>
 </div>
-<p>The former Research Hub host bind path was outside the managed guest volumes. Its backing datastore was inactive at retirement and its contents remain unverified. See the <a href="configuration-drift.html">retirement record</a>.</p>
+<p>The former legacy host bind path was outside the managed guest volumes. Its backing datastore was inactive at retirement and its contents remain unverified. See the <a href="configuration-drift.html">retirement record</a>.</p>
 <p>Current LVM-thin guest disks lack the ZFS backend required by native local Proxmox storage replication. No dedicated backup storage is active on Mini. Directory availability on Ryzen and Lenovo is shared host space, not a reserved retention budget. Keep thin data and metadata headroom separate from filesystem free space.</p>
 <p><strong>VERIFIED · 14:04 UTC refresh.</strong> Mini had 31 GiB available on its system
 filesystem and 199.5 GiB available in mini-sata. Both inactive storage paths

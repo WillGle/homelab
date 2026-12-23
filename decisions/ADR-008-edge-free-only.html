@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -211,7 +211,7 @@ support and other billable products are outside this decision. Cloudflare
 documents usage-based charges on products with included usage such as R2,
 Argo and Load Balancing. <a href="https://developers.cloudflare.com/billing/understand/usage-based-billing/">Usage-based billing</a></p>
 <h2 id="workload-and-recovery-boundaries"><a class="header" href="#workload-and-recovery-boundaries">Workload and recovery boundaries</a></h2>
-<p>OpenBranch uses DNS and Tunnel to reach Caddy in Vietnam. Keep Workers out
+<p>Production workloads use DNS and Tunnel to reach Caddy in Vietnam. Keep Workers out
 of the production request path and keep critical state and infrastructure
 control in Kepler. Canada is the primary independent observer and recovery
 site. Any optional watchdog is scheduled-only, with Worker public routes,
@@ -240,8 +240,9 @@ rules, and verified sender/recipient settings as applicable. Record only
 sanitized evidence. <a href="https://developers.cloudflare.com/billing/">Cloudflare billing dashboard</a></li>
 <li>Use an independent root and protected state under the ownership boundary
 <code>infra/terraform/stacks/edge</code> once account access confirms the existing
-production DNS record and its tunnel target. Start with the single proxied
-<code>openbranch.link</code> record so the recovery switch has a reproducible owner.
+production DNS record and its tunnel target. Start with the single primary
+published proxied hostname record so the recovery switch has a reproducible
+owner.
 Pin the provider, match the observed name, type, target, proxy flag and
 TTL, and keep IDs, tokens and state private. Rehearse adoption with
 separate state after import approval and require a zero-change follow-up

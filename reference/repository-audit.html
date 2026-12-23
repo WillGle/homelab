@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -221,7 +221,7 @@ docs/                                apps/ (four application deployment boundari
 <tr><td>Ansible guest addresses mixed with inventory and baseline targeted all</td><td>Canonical IDs, private endpoint overlay, site/guest limits and play-specific groups. Baseline/Docker tasks retain their original behavior</td></tr>
 <tr><td>Service settings and application release ownership unclear</td><td>Application boundaries and existing release controls documented. Runtime adoption of unmanaged specs is deferred</td></tr>
 <tr><td>Documentation index, architecture pages and one-time audit overlapped</td><td>mdBook navigation, one platform overview, concept diagrams, separate evidence and runbooks. Original docs remain in Git history</td></tr>
-<tr><td>No checked-in CI or offline tests at <code>fb4b6c2</code></td><td>Read-only PR validation, separate live site checks and reliability procedures. The OpenBranch repository’s CI remains under its own ownership</td></tr>
+<tr><td>No checked-in CI or offline tests at <code>fb4b6c2</code></td><td>Read-only PR validation, separate live site checks and reliability procedures. Each external workload repository retains its own CI ownership</td></tr>
 <tr><td>Runtime depends on manually configured PVE, LAN/tailnet, ingress and origin services</td><td>Ownership matrix distinguishes managed fields, observed control and proposed automation</td></tr>
 </tbody>
 </table>
@@ -234,7 +234,7 @@ were excluded from the isolated source checkout. Review the
 <ul>
 <li><code>just test</code> passed with Python 3.12, the locked Terraform provider and
 Chromium. Four Ansible playbooks passed syntax and lint checks. The inventory
-check found three hypervisors, one on-demand worker and nine guests.
+check found three hypervisors, one on-demand node and nine guests.
 Gitleaks reported zero findings in the Git-visible checkout. The mdBook built
 and all 15 Mermaid diagrams rendered.</li>
 <li>Both discovery and live check commands exercised the intended hosts at each

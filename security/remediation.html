@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
+            window.path_to_searchindex_js = "../searchindex-1d8512a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-a2bdccd5.js"></script>
+        <script src="../toc-b3290455.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -193,7 +193,7 @@ through logs, local files or external services.</p>
 <tr><th>Item</th><th>Change</th><th>Check</th></tr>
 </thead>
 <tbody>
-<tr><td>Public Grafana</td><td>CT 100 returns 404 for the former public Grafana hostname. The <a href="https://github.com/WillGle/homelab/blob/main/infra/ingress/grafana-private.caddy">Caddy block</a> records the desired route</td><td>The public health URL returned 404. OpenBranch and Gleworks returned 200</td></tr>
+<tr><td>Public Grafana</td><td>CT 100 returns 404 for the former public Grafana hostname. The <a href="https://github.com/WillGle/homelab/blob/main/infra/ingress/grafana-private.caddy">Caddy block</a> records the desired route</td><td>The public health URL returned 404. Production and static HTTPS routes returned 200</td></tr>
 <tr><td>Private alert triage</td><td>Tailscale Serve reaches Grafana. Mini forwards Grafana requests to Ryzen over Tailscale. Grafana has the two data sources and the triage dashboard. Ryzen Alertmanager uses the private Grafana links</td><td>Both Ryzen endpoints were ready from the Grafana container. Alertmanager loaded the new config</td></tr>
 <tr><td>Mini Prometheus</td><td>CT 103 publishes 9090 on loopback. Grafana can still reach Prometheus on the Compose network</td><td>LAN access was refused. Local and Docker network readiness checks passed</td></tr>
 <tr><td>Root SSH</td><td>Mini and Ryzen require a key for root SSH. The <a href="https://github.com/WillGle/homelab/blob/main/infra/ansible/playbooks/harden-root-ssh.yml">Ansible playbook</a> records the policy</td><td>SSH config passed validation. A new key-based SSH session succeeded on each host</td></tr>
@@ -210,14 +210,9 @@ through logs, local files or external services.</p>
 <tbody>
 <tr><td>Mini and Ryzen Proxmox root</td><td>Replaced both passwords and verified each new password through the local Proxmox API. Root SSH uses keys</td></tr>
 <tr><td>Guest root accounts</td><td>Replaced the passwords on Mini CTs 100, 102, 103 and 104. Root password authentication remains locked on Mini CT 108 and Ryzen CT 106</td></tr>
-<tr><td>OpenBranch PostgreSQL</td><td>Replaced the owner, web and worker passwords on staging and production. Tested old and new passwords over the Compose network. Both sites served <code>/blog</code> after the restart</td></tr>
-<tr><td>OpenBranch administrator</td><td>Reset the single administrator account in each environment through the supported account command. Both new passwords reached the required password-change screen. Previous admin sessions were revoked</td></tr>
-<tr><td>File Browser</td><td>Replaced the admin password. Verified the new login and confirmed the default password was rejected</td></tr>
-<tr><td>Navidrome</td><td>Replaced the password for the single administrator. The new credential authenticated to the Subsonic API</td></tr>
-<tr><td>Zot</td><td>Replaced the registry password. The API accepted the new password and rejected the old one. The scheduled scanner ran with the new password</td></tr>
-<tr><td>Forgejo</td><td>Replaced both staging local passwords. Both new passwords reached the required password-change screen. Kanidm sign-in uses separate credentials</td></tr>
-<tr><td>OpenCloud</td><td>Reset the embedded admin password on both Ryzen instances. Both web entry points responded after restart. Reset the workstation test instance separately. Its WebDAV endpoint rejected the old password and processed the new password past authentication</td></tr>
-<tr><td>Kanidm</td><td>Recovered the <code>idm_admin</code> and <code>stage-sso</code> accounts and authenticated to Kanidm with both new passwords</td></tr>
+<tr><td>Production and staging databases</td><td>Replaced the owner, web and background-job passwords on staging and production. Tested old and new passwords over the Compose network. Both environments served their public route after the restart</td></tr>
+<tr><td>Production and staging workload administrator</td><td>Reset the single administrator account in each environment through the supported account command. Both new passwords reached the required password-change screen. Previous admin sessions were revoked</td></tr>
+<tr><td>Auxiliary service accounts</td><td>Rotated the administrator, API and database passwords for the file-browser, media, registry, source-control, file-storage and identity services. Verified each new login or API credential and confirmed old administrator credentials failed. Exact values and per-service detail remain in the private rotation record</td></tr>
 </tbody>
 </table>
 </div>
@@ -226,20 +221,21 @@ through logs, local files or external services.</p>
 private password file in the same directory. Never put either file in Git.</p>
 <h2 id="work-still-open"><a class="header" href="#work-still-open">Work still open</a></h2>
 <ol>
-<li>Replace the Cloudflare Tunnel token and Gmail app passwords at their
+<li>Replace the Cloudflare Tunnel token and mail app passwords at their
 providers. Install each replacement, verify tunnel health or mail
 delivery, and revoke the previous credential.
-Coordinate password resets for the six production and seven staging
-OpenBranch user accounts through the account recovery flow.</li>
+Coordinate password resets for the production and staging workload
+user accounts through the account recovery flow.</li>
 <li>Limit SSH and Proxmox access to approved admin devices in Tailscale.
 Verify access from an approved device before tightening the policy.</li>
 <li>Test a Grafana upgrade from a private copy of its data. Set up MFA
 with account recovery and verify access before promotion.</li>
-<li>Address OpenBranch session expiry, admin MFA and the authorization
+<li>Address workload session expiry, admin MFA and the authorization
 items in the remediation guide. Verify fixes on Ryzen staging before
 production deployment.</li>
 <li>Review DNS, security headers, unused routes and network separation.
-Alert delivery and an isolated OpenBranch restore passed on December 23. Test Grafana recovery separately.</li>
+Alert delivery and an isolated production restore passed on December 23.
+Test Grafana recovery separately.</li>
 </ol>
 
                     </main>
