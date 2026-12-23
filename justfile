@@ -43,8 +43,36 @@ probe-openbranch connections:
     @bash infra/ansible/run.sh probe-openbranch ca "$1"
 
 # Configure the approved Canada monitoring guest through Lenovo's private console.
-configure-ca-monitoring connections:
-    @bash infra/ansible/run.sh configure-ca-monitoring ca "$1"
+configure-ca-monitoring connections vars="":
+    @bash infra/ansible/run.sh configure-ca-monitoring ca "$1" "$2"
+
+# Install node/PVE exporters and optional dead-man heartbeat on hypervisors.
+configure-nodes site connections vars="":
+    @bash infra/ansible/run.sh node-monitoring "$1" "$2" "$3"
+
+# Configure the Ryzen host-level watchman Prometheus/Alertmanager.
+configure-watchman connections vars="":
+    @bash infra/ansible/run.sh watchman vn "$1" "$2"
+
+# Scan Zot on Ryzen and send Critical findings to the existing Alertmanager.
+configure-zot-cve connections:
+    @bash infra/ansible/run.sh zot-cve vn "$1"
+
+# Rebuild Lenovo networking from codified template and install missing packages.
+configure-lenovo-network connections vars:
+    @bash infra/ansible/run.sh configure-lenovo-network ca "$1" "$2"
+
+# Check the desired network configuration and current runtime for one Proxmox node.
+check-network site node connections:
+    @bash infra/ansible/run.sh check-network "$1" "$3" "$2"
+
+# Apply the network configuration to one Proxmox node with timed rollback.
+configure-network site node connections:
+    @bash infra/ansible/run.sh configure-network "$1" "$3" "$2"
+
+# Create the Canada monitoring guest on Lenovo if absent.
+create-ca-monitoring connections:
+    @bash infra/ansible/run.sh create-ca-monitoring ca "$1"
 
 # Validate an explicitly registered candidate and protected identity evidence.
 validate-profile profile identities:
@@ -84,3 +112,25 @@ fmt:
 docs:
     mdbook-mermaid install docs
     mdbook build docs
+
+# Verify node identity and show address changes without writing inventory.
+network-reconcile connections="plank-private/node-connections.json":
+    @python3 infra/inventory/network-reconcile.py "$1"
+
+# Check catalog references and generated pages.
+inventory-check:
+    @python3 infra/inventory/apps.py
+    @python3 infra/inventory/catalog.py check
+
+# Refresh the inventory pages from reviewed data.
+inventory-build:
+    @python3 infra/inventory/apps.py --build
+    @python3 infra/inventory/catalog.py build
+
+# Collect private site logs using the existing read-only playbook.
+inventory-discover site connections:
+    @bash infra/ansible/run.sh discover "$1" "$2"
+
+# Compare a private discovery directory with the reviewed guest list.
+inventory-drift logs:
+    @python3 infra/inventory/catalog.py drift "$1"

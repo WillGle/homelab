@@ -6,6 +6,8 @@ just --unstable --fmt --check
 bash -n infra/ansible/run.sh
 bash -n infra/ansible/playbooks/files/discover.sh
 bash -n infra/ansible/playbooks/files/backup-openbranch.sh
+bash -n infra/rollout/backup/run.sh
+bash -n platform/backup/restic.sh
 bash -n infra/ansible/playbooks/files/openbranch-source.sh
 bash -n infra/terraform/plan.sh
 bash -n tests/reliability/restore-openbranch.sh

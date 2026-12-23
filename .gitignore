@@ -14,6 +14,7 @@ override.tf.json
 .env
 
 /backups/
+/plank-private/
 
 # Ansible local/transient files
 *.retry
@@ -25,3 +26,6 @@ override.tf.json
 /docs/mermaid-init.js
 /.ansible/
 __pycache__/
+
+/platform/*/tls/
+/platform/logging/events/
