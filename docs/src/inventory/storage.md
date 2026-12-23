@@ -6,7 +6,7 @@ The last column lists services with guest volumes on each disk. A host boot disk
 
 | Disk ID | Host last seen | Model | Raw GiB | Pool or status | Direct guest services |
 | --- | --- | --- | --- | --- | --- |
-| corsair | pve-mini | Corsair Force LS | 223.57 | mini-sata | excalidraw, draw-files, ingress, openbranch, runner, grafana, prometheus, navidrome, music-upload |
+| corsair | pve-mini | Corsair Force LS | 223.57 | mini-sata | excalidraw, ingress, openbranch, runner, grafana, prometheus, navidrome, music-upload |
 | samsung128 | pve-mini | Samsung MZVPW128 | 119.24 | local-lvm | — |
 | wd160 | pve-mini | WD1600BEVS | 149.1 | archive-160 unmounted | — |
 | wd500 | pve-mini | WD5000LPCX | 465.76 | archive-500a unmounted | — |

@@ -147,7 +147,13 @@ writer is active. The independent Draw file service changed at 11:14:16.
 The 30-minute guard check after 11:44:16 included the failed 11:32:29
 sample and did not pass. The public Draw editor, OpenBranch blog and
 gateway page returned 200, anonymous file access returned 403 at the file
-service, and the failed sample remains preserved.
+service, and the failed sample remains preserved. On 23 December the user
+changed the Draw requirement: the editor only needs drawing and exporting
+`.excalidraw` files to the user's device, with no server-side storage and
+no long-lived session. The legacy file service and its Cloudflare Access
+application are scheduled for removal after the P0 gate. Keep the legacy
+`/srv/draw` volume and `/var/backups/kepler-draw` archives for old recovery
+points.
 
 ## P1. Deploy OpenBao privately
 
@@ -182,16 +188,18 @@ remain in place until each consumer has passed its own restart test.
 - Enroll an administrator with a passkey and test emergency access.
   Create separate OIDC clients and groups for each service. Restore a
   Kanidm backup in isolation before adding users.
-- Test Forgejo and OpenCloud with dummy accounts. For Draw, connect
-  Cloudflare Access to Kanidm. Protect only the file routes. Verify the
-  Access issuer, audience, expiry and allowed email at the file service.
-- Test anonymous drawing, blocked anonymous uploads, rejection of another
-  signed-in user and an owner upload and download. Keep the 1 GiB volume.
-  Leave file access closed if Cloudflare permissions are missing.
+- Test Forgejo and OpenCloud with dummy accounts. Draw stores no
+  server-side files: verify the public editor exports to the user's device
+  and `/files/*` returns 404 with no Cloudflare Access application.
+- Test anonymous drawing and export to a local device. Verify `/files/*`
+  returns 404 at the edge and origin, the relay exposes only the editor
+  port, and no Draw Cloudflare Access application or long-lived session
+  exists. Keep the legacy 1 GiB volume and old archives for recovery.
 
-**Pass when** all four access cases pass and a sign-in outage leaves the
-public editor and OpenBranch reachable. **Rollback** restores the previous
-client configuration and closes the file endpoint.
+**Pass when** the Draw no-storage checks and the remaining identity checks
+pass and a sign-in outage leaves the public editor and OpenBranch reachable.
+**Rollback** restores the previous identity client configuration and keeps
+Draw file storage disabled.
 
 ## P3. Automate Docker Compose releases
 
@@ -268,9 +276,12 @@ isolated restore locally with network checks. All nine references matched.
 The database and blog passed in seven seconds after image loading. The
 worker was ready one second later. A full rehearsal on CT 107 is pending.
 
-1. Start with a disposable staging service, then Draw, media and the
-   remaining staging tools. Verify data, authentication and rollback after
-   each move. Keep each old volume until its replacement is verified.
+1. Start with a disposable staging service, then media and the
+   remaining staging tools. Draw needs no server-side data move because
+   drawings stay on the user's device; keep the legacy volume and archives
+   until no old recovery point is needed. Verify data, authentication and
+   rollback after each move. Keep each old volume until its replacement is
+   verified.
 2. Rehearse OpenBranch on an isolated Ryzen target. Disable outbound mail,
    external jobs and production callbacks. Restore the exact images and
    compare database references, originals, blog content and worker readiness.

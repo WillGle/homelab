@@ -6,8 +6,7 @@ Services on the same guest share its limits. Ports describe listeners. Check fir
 
 | Service | Host and guest | vCPU / RAM / root (GiB) | Pool / disk | Access | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| excalidraw | pve-mini / draw (111) | 1 / 1 / 8 | mini-sata / corsair | Loopback 8080 via gateway 13111. Public editor at draw.gleworks.io.vn | ingress |
-| draw-files | pve-mini / draw (111) | 1 / 1 / 8 | mini-sata / corsair | Loopback 8081 via gateway 13112. Cloudflare Access enabled. Owner test pending | ingress |
+| excalidraw | pve-mini / draw (111) | 1 / 1 / 8 | mini-sata / corsair | Loopback 8080 via gateway 13111. Public editor at draw.gleworks.io.vn. Drawings stay on the user's device | ingress |
 | ingress | pve-mini / gateway (100) | 2 / 2 / 16 | mini-sata / corsair | Cloudflare Tunnel to Caddy on 80 for static sites and proxy routes. SSH relay on loopback 13080 | — |
 | openbranch | pve-mini / production (108) | 3 / 6 / 128 | mini-sata / corsair | openbranch.link via relay to loopback 3000. PostgreSQL on Docker 5432 | ingress |
 | openbranch-stage | pve-hp-ryzen / stage (106) | 2 / 4 / 20 | local-lvm / evo | Loopback 3000 | — |
