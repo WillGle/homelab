@@ -100,7 +100,17 @@ verify_isolation() {
     test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container")" = "$expected"
     test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$container")" = 0
     test "$(docker inspect --format '{{.HostConfig.Privileged}}' "$container")" = false
-    docker exec "$container" sh -ec 'set -- /sys/class/net/*; test "$#" = 1 && test "$1" = /sys/class/net/lo'
+    docker exec "$container" sh -ec '
+        found_lo=0
+        for path in /sys/class/net/*; do
+            test -d "$path" || continue
+            test "${path##*/}" = lo || exit 1
+            found_lo=1
+        done
+        test "$found_lo" = 1
+        test "$(grep -Ec "^[[:space:]]*[[:alnum:]_.-]+:" /proc/net/dev)" = 1
+        grep -Eq "^[[:space:]]*lo:" /proc/net/dev
+    '
 }
 
 db=$(docker run -d --pull=never --network none --restart=no --memory 512m --cpus 1 \
