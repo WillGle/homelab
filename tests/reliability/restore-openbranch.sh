@@ -13,7 +13,7 @@ cold_cache=${3:-}
 point=$(realpath -e -- "$1")
 archive_dir=$(realpath -e -- "$2")
 repo=$(realpath -- "$(dirname -- "${BASH_SOURCE[0]}")/../..")
-python3 "$repo/infra/ansible/playbooks/files/verify-openbranch.py" "$point"
+python3 "$repo/infra/ansible/playbooks/files/verify-openbranch.py" "$point" --images "$archive_dir"
 
 engine=${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}')}
 if [[ $engine != unix://* ]] || [[ -n ${DOCKER_CONTEXT:-} ]]; then
@@ -94,15 +94,26 @@ cleanup() {
 }
 trap cleanup EXIT
 started=$(date +%s)
-mkdir -m 0755 "$scratch/originals"
-tar --no-same-owner --no-same-permissions -xf "$point/originals.tar" -C "$scratch/originals"
-find "$scratch/originals" -type f -exec chmod a+r -- {} +
+# Check the actual namespace before importing any customer records.
+verify_isolation() {
+    local container=$1 expected=$2
+    test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container")" = "$expected"
+    test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$container")" = 0
+    test "$(docker inspect --format '{{.HostConfig.Privileged}}' "$container")" = false
+    docker exec "$container" sh -ec 'set -- /sys/class/net/*; test "$#" = 1 && test "$1" = /sys/class/net/lo'
+}
 
 db=$(docker run -d --pull=never --network none --restart=no --memory 512m --cpus 1 \
     --tmpfs /var/lib/postgresql/data:rw,size=256m \
     -e POSTGRES_USER=plank_restore -e POSTGRES_PASSWORD=isolated-restore \
     -e POSTGRES_DB=postgres "$db_image")
 timeout 45 sh -c 'until docker exec "$1" pg_isready -q -h 127.0.0.1 -U plank_restore; do sleep 1; done' sh "$db"
+verify_isolation "$db" none
+docker exec "$db" sh -ec 'grep -q " /var/lib/postgresql/data tmpfs " /proc/mounts'
+mkdir -m 0755 "$scratch/originals"
+tar --no-same-owner --no-same-permissions -xf "$point/originals.tar" -C "$scratch/originals"
+find "$scratch/originals" -type f -exec chmod a+r -- {} +
+
 psql=(docker exec -i "$db" psql -XqAt -v ON_ERROR_STOP=1 -U plank_restore)
 timeout 30 "${psql[@]}" -d postgres <"$point/roles.sql"
 timeout 90 docker exec -i "$db" pg_restore --exit-on-error --create -U plank_restore \
@@ -130,6 +141,7 @@ web=$(docker run -d --pull=never --network "container:$db" --restart=no --memory
     -v "$scratch/originals:/data/originals:ro" \
     -e DATABASE_URL=postgresql://wisdomtree_web:isolated-web@127.0.0.1:5432/openbranch_prod \
     -e APP_URL=http://127.0.0.1:3000 -e FILE_STORAGE_DIR=/data/originals "$web_image")
+verify_isolation "$web" "container:$db"
 timeout 45 bash -c '
     until docker exec "$1" node -e '\''
         fetch("http://127.0.0.1:3000/blog", {signal: AbortSignal.timeout(4000)})
@@ -144,13 +156,14 @@ printf 'Isolated restore verified in %s seconds. PostgreSQL refs=%s, write trans
     "$(( $(date +%s) - started ))" "$(wc -l <"$scratch/restored-references.tsv")"
 
 # Rebuild the worker separately against the restored queue through loopback.
-# No production credentials or mail configuration enter the namespace.
+# Only the disposable database URL is passed to the worker.
 worker_started=$(date +%s)
 worker=$(docker run -d --pull=never --network "container:$db" --restart=no --memory 768m --cpus 1 \
     --read-only --tmpfs /tmp:rw,size=128m --pids-limit 64 --cap-drop ALL \
     --security-opt no-new-privileges:true -v "$scratch/originals:/data/originals:ro" \
     -e DATABASE_URL=postgresql://wisdomtree_worker:isolated-worker@127.0.0.1:5432/openbranch_prod \
     -e APP_URL=http://127.0.0.1:3000 -e FILE_STORAGE_DIR=/data/originals "$worker_image")
+verify_isolation "$worker" "container:$db"
 timeout 45 bash -c '
     until docker logs "$1" 2>&1 | grep -F "Extraction worker ready" >/dev/null; do
         test "$(docker inspect --format "{{.State.Running}}" "$1")" = true || exit 1

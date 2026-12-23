@@ -1,0 +1,64 @@
+---
+name: Kepler staging checks
+"on":
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'tests/static/**'
+      - 'platform/**'
+      - 'infra/rollout/**'
+      - 'infra/inventory/**'
+      - 'infra/ansible/playbooks/release-compose.yml'
+      - 'infra/ansible/playbooks/02-docker.yml'
+      - 'infra/ansible/playbooks/prepare-openbao.yml'
+      - 'infra/ansible/playbooks/files/monitoring/rules/*.yml'
+      - 'tests/integration/rollout/**'
+      - '.github/workflows/staging.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: '3.12'
+      - name: Install validation tools
+        run: |
+          python -m pip install -r tests/static/requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y restic acl prometheus
+      - name: Check the release inputs
+        run: |
+          promtool test rules tests/integration/rollout/alert-rules.yml
+          just inventory-check
+          python3 tests/static/test-rollout.py
+          python3 tests/static/test-draw.py
+          python3 tests/static/test-draw-restore.py
+          for config in platform/*/compose.yml; do
+            docker compose -f "$config" config -q
+          done
+      - name: Test rollback, backup and log filtering with disposable data
+        run: |
+          bash tests/integration/rollout/target-smoke.sh
+          bash tests/integration/rollout/release-smoke.sh
+          bash tests/integration/rollout/glance-smoke.sh
+          bash tests/integration/rollout/restic-smoke.sh
+          bash tests/integration/rollout/logging-smoke.sh
+          bash tests/integration/rollout/rotation-smoke.sh
+          bash tests/integration/rollout/openbao-smoke.sh
+          bash tests/integration/rollout/identity-smoke.sh
+      - name: Record the tested revision
+        run: |
+          echo "Verified revision $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum apps/*/app.yml platform/*/compose.yml \
+            >> "$GITHUB_STEP_SUMMARY"

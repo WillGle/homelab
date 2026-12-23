@@ -1,0 +1,93 @@
+---
+- name: Release a private Compose candidate with a loopback health check
+  hosts: kepler_candidates
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  tasks:
+    - name: Require a dedicated staging or test target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname in ['kepler-local-test', 'kepler-stage']
+          - release_name is match('^[a-z][a-z0-9-]{0,25}$')
+          - release_slot in ['blue', 'green']
+          - release_image is match('^[a-z0-9./:_-]+@sha256:[0-9a-f]{64}$')
+          - >-
+            (inventory_hostname == 'kepler-local-test' and
+             ansible_connection == 'local' and
+             release_root is match('^/tmp/kepler-release-[a-zA-Z0-9]+$')) or
+            (inventory_hostname == 'kepler-stage' and
+             ansible_connection | default('ssh') == 'ssh' and
+             release_root == '/opt/kepler/staging' and
+             kepler_node | default('') == 'pve-hp-ryzen' and
+             kepler_vmid | default(0) == 110)
+          - release_port | int >= 1 and release_port | int < 65536
+          - release_health is match('^/[a-zA-Z0-9/_.-]*$')
+          - release_memory_mib | int >= 64 and release_memory_mib | int <= 1024
+          - release_cores | float > 0 and release_cores | float <= 1
+
+    - name: Confirm the staging guest and local Docker endpoint
+      ansible.builtin.shell: |
+        set -euo pipefail
+        test "$(hostname -s)" = platform-stage
+        test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+        active=$(docker context ls --format '{{ "{{if .Current}}{{.Name}}{{end}}" }}')
+        test "$(printf '%s\n' "$active" | sed '/^$/d')" = default
+        test "$(docker context inspect default --format '{{ "{{.Endpoints.docker.Host}}" }}')" = unix:///var/run/docker.sock
+      args:
+        executable: /bin/bash
+      when: inventory_hostname == 'kepler-stage'
+      changed_when: false
+      check_mode: false
+
+    - name: Check the Docker filesystem
+      ansible.builtin.command: docker info --format '{{ "{{.DockerRootDir}}" }}'
+      changed_when: false
+      register: docker_root
+
+    - name: Check disk headroom
+      ansible.builtin.command:
+        argv: [df, -Pk, "{{ docker_root.stdout }}"]
+      changed_when: false
+      register: disk
+      failed_when: disk.rc != 0 or disk.stdout_lines[-1].split()[3] | int < 2097152
+
+    - name: Create the candidate directory
+      ansible.builtin.file:
+        path: "{{ release_root }}/{{ release_name }}/{{ release_slot }}"
+        state: directory
+        mode: "0700"
+
+    - name: Render the isolated candidate
+      ansible.builtin.copy:
+        dest: "{{ release_root }}/{{ release_name }}/{{ release_slot }}/compose.yml"
+        mode: "0600"
+        content: |
+          services:
+            app:
+              image: {{ release_image }}
+              ports:
+                - "127.0.0.1:{{ 18951 if release_slot == 'blue' else 18952 }}:{{ release_port | int }}"
+              mem_limit: {{ release_memory_mib | int }}m
+              cpus: {{ release_cores | float }}
+              restart: unless-stopped
+        validate: docker compose -f %s config -q
+
+    - name: Start or update the candidate
+      ansible.builtin.command:
+        argv: [docker, compose, -p, "kepler-{{ release_name }}-{{ release_slot }}", -f, compose.yml, up, -d]
+        chdir: "{{ release_root }}/{{ release_name }}/{{ release_slot }}"
+      register: compose
+      changed_when: compose.stderr is search('Created|Started|Recreated')
+
+    - name: Verify the candidate before a route switch
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ 18951 if release_slot == 'blue' else 18952 }}{{ release_health }}"
+        use_proxy: false
+        status_code: 200
+        timeout: 3
+      register: candidate
+      until: candidate.status == 200
+      retries: 4
+      delay: 1

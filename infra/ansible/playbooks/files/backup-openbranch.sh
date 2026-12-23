@@ -23,6 +23,10 @@ if [[ ! $budget_mib =~ ^[1-9][0-9]{0,4}$ || ! $stream_seconds =~ ^[1-9][0-9]{0,4
 fi
 ssh_options=(-F /dev/null -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=yes
              -o HostKeyAlias=pve-mini -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p "$port")
+if [[ -n ${OPENBRANCH_KNOWN_HOSTS:-} ]]; then
+    [[ $OPENBRANCH_KNOWN_HOSTS == /* && -f $OPENBRANCH_KNOWN_HOSTS ]] || exit 2
+    ssh_options+=(-o "UserKnownHostsFile=$OPENBRANCH_KNOWN_HOSTS" -o GlobalKnownHostsFile=/dev/null)
+fi
 if [[ -n $capture_identity ]]; then
     if [[ $capture_identity != /* || ! -f $capture_identity || ! -O $capture_identity ||
           $(stat -c %a "$capture_identity") != 600 ]]; then

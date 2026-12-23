@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily OpenBranch backup at 02:15 Vietnam time
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 Asia/Ho_Chi_Minh
+OnActiveSec=1min
+Persistent=true
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
