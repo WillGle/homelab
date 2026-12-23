@@ -134,6 +134,20 @@ Canada probe began measuring DNS, TCP, TLS and first-byte times at
 09:39:29. It cannot identify the cause of the earlier timeout.
 Keep all failed samples and the gap. Require 24 continuous hours from the
 first successful sample after the last failure or gap before another shared change.
+At 11:32:29 ICT the Canada probe timed out (curl exit 28) without an HTTP
+status. Mini returned 200 with a healthy database and worker. A confirmation
+check returned 200 from Canada at 11:32:39 and from Ryzen at 11:32:40.
+The next regular sample passed at 11:32:59, so the continuous window
+restarted at that sample and the earliest next decision is 24 December
+at 11:32:59 ICT. The collector was set to expire before that decision.
+The operator prepared a controlled handoff through a private wrapper that
+waits for the existing collector process to exit, acquires the journal
+lock and starts the next collector on the same append-only log. Only one
+writer is active. The independent Draw file service changed at 11:14:16.
+The 30-minute guard check after 11:44:16 included the failed 11:32:29
+sample and did not pass. The public Draw editor, OpenBranch blog and
+gateway page returned 200, anonymous file access returned 403 at the file
+service, and the failed sample remains preserved.
 
 ## P1. Deploy OpenBao privately
 
@@ -205,7 +219,17 @@ requests after green stopped. The test checked two distinct image IDs and
 verified the selected route after restarting the proxy on each slot.
 A connection reset during startup cleared on retry. This test checks route
 persistence. It does not prove uninterrupted service during a proxy restart.
-The staging drill on Ryzen is still pending.
+
+The staging drill on Ryzen VM 110 passed on 23 December 2026 from 11:35:28
+to 11:36:09 ICT using `release-compose.yml` in `/opt/kepler/staging` on
+ports 18950 to 18952. The first blue run changed 3 tasks and the second
+changed 0. The failed green candidate returned 404 and left blue reachable.
+The green candidate passed, the route switched from blue to green and
+persisted across a gateway restart. Rollback switched back to blue and
+stopped only green; blue stayed reachable and persisted across another
+gateway restart. The drill used two distinct pinned Caddy image digests
+and cleaned up its disposable containers, release directory and network
+while leaving the existing platform services untouched.
 
 ## P4. Automate routing, monitoring and backup
 
