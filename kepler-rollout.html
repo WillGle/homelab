@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ef164b53.js";
+            window.path_to_searchindex_js = "searchindex-b4f1aa30.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a2bdccd5.js"></script>
@@ -333,7 +333,13 @@ writer is active. The independent Draw file service changed at 11:14:16.
 The 30-minute guard check after 11:44:16 included the failed 11:32:29
 sample and did not pass. The public Draw editor, OpenBranch blog and
 gateway page returned 200, anonymous file access returned 403 at the file
-service, and the failed sample remains preserved.</p>
+service, and the failed sample remains preserved. On 23 December the user
+changed the Draw requirement: the editor only needs drawing and exporting
+<code>.excalidraw</code> files to the user’s device, with no server-side storage and
+no long-lived session. The legacy file service and its Cloudflare Access
+application are scheduled for removal after the P0 gate. Keep the legacy
+<code>/srv/draw</code> volume and <code>/var/backups/kepler-draw</code> archives for old recovery
+points.</p>
 <h2 id="p1-deploy-openbao-privately"><a class="header" href="#p1-deploy-openbao-privately">P1. Deploy OpenBao privately</a></h2>
 <p><strong>Current decision.</strong> Prepare the isolated server. Leave it sealed and
 uninitialized until separate custodians have provided their public keys.
@@ -365,16 +371,18 @@ publishing any sign-in route. Keep administration private.</li>
 <li>Enroll an administrator with a passkey and test emergency access.
 Create separate OIDC clients and groups for each service. Restore a
 Kanidm backup in isolation before adding users.</li>
-<li>Test Forgejo and OpenCloud with dummy accounts. For Draw, connect
-Cloudflare Access to Kanidm. Protect only the file routes. Verify the
-Access issuer, audience, expiry and allowed email at the file service.</li>
-<li>Test anonymous drawing, blocked anonymous uploads, rejection of another
-signed-in user and an owner upload and download. Keep the 1 GiB volume.
-Leave file access closed if Cloudflare permissions are missing.</li>
+<li>Test Forgejo and OpenCloud with dummy accounts. Draw stores no
+server-side files: verify the public editor exports to the user’s device
+and <code>/files/*</code> returns 404 with no Cloudflare Access application.</li>
+<li>Test anonymous drawing and export to a local device. Verify <code>/files/*</code>
+returns 404 at the edge and origin, the relay exposes only the editor
+port, and no Draw Cloudflare Access application or long-lived session
+exists. Keep the legacy 1 GiB volume and old archives for recovery.</li>
 </ul>
-<p><strong>Pass when</strong> all four access cases pass and a sign-in outage leaves the
-public editor and OpenBranch reachable. <strong>Rollback</strong> restores the previous
-client configuration and closes the file endpoint.</p>
+<p><strong>Pass when</strong> the Draw no-storage checks and the remaining identity checks
+pass and a sign-in outage leaves the public editor and OpenBranch reachable.
+<strong>Rollback</strong> restores the previous identity client configuration and keeps
+Draw file storage disabled.</p>
 <h2 id="p3-automate-docker-compose-releases"><a class="header" href="#p3-automate-docker-compose-releases">P3. Automate Docker Compose releases</a></h2>
 <ul>
 <li>Use Ansible to install Docker, prepare volumes, render private runtime
@@ -441,9 +449,12 @@ isolated restore locally with network checks. All nine references matched.
 The database and blog passed in seven seconds after image loading. The
 worker was ready one second later. A full rehearsal on CT 107 is pending.</p>
 <ol>
-<li>Start with a disposable staging service, then Draw, media and the
-remaining staging tools. Verify data, authentication and rollback after
-each move. Keep each old volume until its replacement is verified.</li>
+<li>Start with a disposable staging service, then media and the
+remaining staging tools. Draw needs no server-side data move because
+drawings stay on the user’s device; keep the legacy volume and archives
+until no old recovery point is needed. Verify data, authentication and
+rollback after each move. Keep each old volume until its replacement is
+verified.</li>
 <li>Rehearse OpenBranch on an isolated Ryzen target. Disable outbound mail,
 external jobs and production callbacks. Restore the exact images and
 compare database references, originals, blog content and worker readiness.</li>

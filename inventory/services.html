@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-ef164b53.js";
+            window.path_to_searchindex_js = "../searchindex-b4f1aa30.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a2bdccd5.js"></script>
@@ -186,8 +186,7 @@
 <tr><th>Service</th><th>Host and guest</th><th>vCPU / RAM / root (GiB)</th><th>Pool / disk</th><th>Access</th><th>Depends on</th></tr>
 </thead>
 <tbody>
-<tr><td>excalidraw</td><td>pve-mini / draw (111)</td><td>1 / 1 / 8</td><td>mini-sata / corsair</td><td>Loopback 8080 via gateway 13111. Public editor at draw.gleworks.io.vn</td><td>ingress</td></tr>
-<tr><td>draw-files</td><td>pve-mini / draw (111)</td><td>1 / 1 / 8</td><td>mini-sata / corsair</td><td>Loopback 8081 via gateway 13112. Cloudflare Access enabled. Owner test pending</td><td>ingress</td></tr>
+<tr><td>excalidraw</td><td>pve-mini / draw (111)</td><td>1 / 1 / 8</td><td>mini-sata / corsair</td><td>Loopback 8080 via gateway 13111. Public editor at draw.gleworks.io.vn. Drawings stay on the user’s device</td><td>ingress</td></tr>
 <tr><td>ingress</td><td>pve-mini / gateway (100)</td><td>2 / 2 / 16</td><td>mini-sata / corsair</td><td>Cloudflare Tunnel to Caddy on 80 for static sites and proxy routes. SSH relay on loopback 13080</td><td>—</td></tr>
 <tr><td>openbranch</td><td>pve-mini / production (108)</td><td>3 / 6 / 128</td><td>mini-sata / corsair</td><td>openbranch.link via relay to loopback 3000. PostgreSQL on Docker 5432</td><td>ingress</td></tr>
 <tr><td>openbranch-stage</td><td>pve-hp-ryzen / stage (106)</td><td>2 / 4 / 20</td><td>local-lvm / evo</td><td>Loopback 3000</td><td>—</td></tr>
