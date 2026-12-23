@@ -1,19 +1,19 @@
 # ADR-005 · Proxy and public origin redundancy
 
 **Decision · Caddy retention PROPOSED. Tunnel redundancy and controlled
-geographic switching BLOCKED.** Retain the verified OpenBranch route. Use
+geographic switching BLOCKED.** Retain the verified production route. Use
 the [Cloudflare Free-only edge](ADR-008-edge-free-only.md) for published
 applications and keep all management routes private.
 
-**Purpose, context and problem.** Remove public ingress single points while preserving a single write-capable origin for production. [Service path](../concepts/services.md)
+**Purpose, context and problem.** Remove public ingress single points while preserving a single write-capable origin for production. [Route inventory](../reference/network.md#edge-and-management-exposure)
 
 **Constraints and evidence.** Caddy, one observed connector process and the
 reverse SSH origin path share Mini with production. Four active edge
-sessions share that process. Canada reached the OpenBranch path over
+sessions share that process. Canada reached the production path over
 public native IPv6. Other connector instances and account tier are
 UNKNOWN. The [live route inventory](../reference/network.md#edge-and-management-exposure)
-records the stale Home Assistant route, public Grafana and failed
-media endpoints.
+records stale auxiliary routes, the closed public monitoring route and
+failed auxiliary endpoints.
 
 | Alternative | Trade-offs and consequences |
 |---|---|
@@ -42,7 +42,7 @@ access, then back up the active Caddy configuration. Replace only the
 candidate before reloading Caddy. A read-only adaptation already showed
 that the proposed host route is the only change. Verify public Grafana
 login and health are unavailable, private Grafana still responds, and
-OpenBranch and static HTTPS routes still pass. Preserve the previous Caddy
+Production and static HTTPS routes still pass. Preserve the previous Caddy
 configuration for a service-impact rollback and recheck the public Grafana
 exposure if rollback is needed. Remove the unused Cloudflare route and
 DNS record through a separate reviewed change after the account audit.

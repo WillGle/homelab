@@ -1,14 +1,15 @@
 # Kepler — Private Cloud
 
-For the latest OpenBranch backup and the [phased rollout](kepler-rollout.md), see the December recovery record.
-
-Kepler uses Proxmox hosts in Vietnam and Canada.
-Vietnam runs production. The Canadian host had no guests at the last check.
+Kepler is a small private cloud built on Proxmox VE hosts in Vietnam and
+Canada. Vietnam runs the always-on production and shared infrastructure.
+Canada is an independently administered site intended for monitoring and
+off-site recovery. The Canadian host has no guests at the last check.
 
 ## Planned workspace
 
-The servers will run development tools and store your files. A laptop, tablet or
-desktop will act as a thin client. Connect over SSH or a remote desktop to
+The hosts provide compute, storage and private network access for
+development workspaces and long-running workloads. A laptop, tablet or
+desktop acts as a thin client. Connect over SSH or a remote desktop to
 resume work from another device. Keep host administration separate from
 workspace access.
 
@@ -18,7 +19,7 @@ and [planned traffic flows](concepts/diagrams/personal-cloud-network-flows.svg).
 
 ## Operations
 
-Use the [service catalog](inventory/services.md) to find a workload.
+Use the [guest inventory](inventory/compute.md) to find a workload.
 Existing paths, service IDs and environment variables still use `plank`.
 Keep those names when running commands.
 
@@ -31,45 +32,44 @@ See [platform diagrams](concepts/platform.md) and
 
 | Node | Hardware | Current use | Planned role |
 |---|---|---|---|
-| `pve-mini` · Vietnam | Core i5-6500T, 4 cores, 16 GB DDR4, NVMe boot and SATA SSD guest storage | Production and gateway, monitoring, media, Draw in CT 111 and the running CT 102. The original CT 106 is stopped and kept for rollback | Production |
-| `pve-hp-ryzen` · Vietnam | Ryzen 5 PRO 2400GE, 4 cores / 8 threads, 24 GB DDR4, Samsung 860 EVO 500 GB | CT 106 runs OpenBranch staging. VM 110 runs OpenCloud, Zot, Forgejo and Kanidm. CT 107 is stopped | Staging and isolated recovery |
+| `pve-mini` · Vietnam | Core i5-6500T, 4 cores, 16 GB DDR4, NVMe boot and SATA SSD guest storage | Shared ingress, CI runner, monitoring, auxiliary workloads and production. A rollback guest is retained stopped | Production and shared ingress |
+| `pve-hp-ryzen` · Vietnam | Ryzen 5 PRO 2400GE, 4 cores / 8 threads, 24 GB DDR4, Samsung 860 EVO 500 GB | Staging workload, platform staging VM and a stopped isolated restore guest | Staging and isolated recovery |
 | `pve-lenovo-m920q` · Canada | Core i5-8500T, 6 cores, 16 GB DDR4, 256 GB SATA SSD | Proxmox host with no guests | Independent monitoring and off-site backups, planned for later |
 | `compute-vn-5600x` · Vietnam | Ryzen 5 5600X, 16 GB RAM and Instinct MI50 32 GB, operator-documented | Live status and disk inventory unverified | On-demand GPU workloads |
 
 All three Proxmox hosts responded over SSH. Mini has two 500 GB USB disks
-and one 160 GB USB disk attached. Ryzen detected the 1 TB USB disk on 23 December. It remains unmounted. The two 500 GB disks
-are assigned to OpenCloud file storage in RAID 1. The array is still
-pending.
-See [hardware](reference/hardware.md), [storage](reference/storage.md)
+and one 160 GB USB disk attached. Ryzen detected the 1 TB USB disk on
+23 December. It remains unmounted. The two 500 GB disks on Mini are
+assigned to a planned RAID 1 file-storage array. The array is still
+pending. See [hardware](reference/hardware.md), [storage](reference/storage.md)
 and [hypervisors](reference/hypervisors.md).
 
-CI runs on GitHub-hosted runners. The plan is to test application and
+CI runs on GitHub-hosted runners. The plan is to test workload and
 infrastructure changes on Ryzen before deploying them to Mini.
-See the [resource allocation plan](reference/workloads.md#resource-allocation-plan),
-[deployment procedure](how-to/deployment.md) and [roadmap](roadmap.md).
+See the [resource allocation plan](reference/workloads.md#resource-allocation-plan)
+and [roadmap](roadmap.md).
 
 See [Mini and Ryzen service ports](reference/network.md#mini-and-ryzen-service-ports)
-for the running services, their ports and how to reach them.
+for observed infrastructure listeners and how to reach them.
 
 ## What is ready and what is pending
 
-The application tests below date from 11 December. Guest placement and disk presence were checked again on 23 December.
+Guest placement and disk presence were checked again on 23 December.
 
 | Area | Done | Pending |
 |---|---|---|
-| Network | Ansible defines the Mini and Ryzen network setup. Both passed the dry-run | Apply file formatting changes during a maintenance window if needed |
-| Staging | VM 110 runs with 2 vCPU, 4 GiB RAM and a 40 GiB SSD disk. OpenCloud and Forgejo passed basic file and Git tests. Zot passed an OCI push and pull test | OpenBranch staging now runs on Ryzen. Set up the private CI/CD deployment path and plan production placement for the other services |
-| Sign-in | Browser sign-in through Kanidm passed for Forgejo and the separate OpenCloud SSO instance. Zot uses its own registry credential | Choose a production identity hostname and test backup and recovery for Kanidm |
-| CI | A single Forgejo test branch was synced to GitHub. Its hosted smoke workflow passed. The main branch stayed at the same commit | Automate branch-scoped sync, set up private deploy access, and enforce administrator approval before production deployment |
-| CVE alerts | Zot uses Trivy. Prometheus receives scan results. The operator received the stale-scan alert by email | Verify delivery for a live Critical CVE and confirm Watchman comes back after reboot |
-| Storage and backup | All 40 files from the two 500 GB disks were copied and checked with SHA-256. The source disks remain unmounted | Create RAID 1 after confirming disk identities and backup access. The daily Ryzen capture passed an isolated restore. Test gateway recovery and retention |
+| Network | Ansible defines the Mini and Ryzen network setup. Both nodes passed the dry-run | Apply reported file-format differences during a maintenance window if needed |
+| Staging | Ryzen runs a staging guest and a platform staging VM. Shared storage and guest tests passed on Ryzen | Keep staging and production separate, verify the CI/CD path and plan production placement for additional workloads |
+| Monitoring | Prometheus and Alertmanager run on Ryzen; Mini runs shared monitoring services. Alert email delivery has been observed | Close public monitoring exposure, fix public probe routing and verify independent monitoring on Lenovo |
+| CI | Hosted CI workflows run offline checks. A separate branch sync and smoke workflow passed | Finish private deployment access and require administrator approval before production changes |
+| Storage and backup | Existing USB files have verified copies. Ryzen captures production data daily and has passed an isolated local restore | Verify disk identities and backup access before creating RAID 1. Test gateway recovery, off-site retention and an encrypted copy in Canada |
+| Edge | Public DNS, TLS and ingress paths are documented. Private management paths exist over Tailscale | Complete Cloudflare account inventory, verify private-only management access and resolve stale routes |
 
-The [platform services guide](https://github.com/WillGle/homelab/blob/main/apps/platform-services/README.md)
-records access, test results and the staging setup. The [roadmap](roadmap.md#mini-and-ryzen-setup-checklist)
-tracks the remaining work. Lenovo is scheduled for later.
+The [roadmap](roadmap.md#mini-and-ryzen-setup-checklist) tracks the
+remaining work. Lenovo is scheduled for later.
 
 - [First local checks](getting-started/setup.md)
 - [Discover a site](how-to/discovery.md)
 - [Reconcile Terraform state and configuration](how-to/terraform-migration.md)
-- [Release or recover an application](how-to/deployment.md)
+- [Recover production](how-to/recovery.md)
 - [Architecture decisions](decisions/index.md)

@@ -1,6 +1,6 @@
 # Platform architecture
 
-**Purpose and scope.** Owns site roles, system context and the current/target distinction. The [discovery evidence](../reference/discovery-evidence.md) includes the 2026-12-23 node refresh and earlier service-path observations. Target capabilities remain **PROPOSED**. See [reliability](reliability.md) and the [ADR catalog](../decisions/index.md).
+**Purpose and scope.** Owns site roles, system context and the current/target distinction. The [discovery evidence](../reference/discovery-evidence.md) includes the 2026-12-23 node refresh and earlier infrastructure observations. Target capabilities remain **PROPOSED**. See [reliability](reliability.md) and the [ADR catalog](../decisions/index.md).
 
 ## Physical infrastructure topology
 
@@ -32,7 +32,7 @@ The operator administers the Canadian hardware, PVE host, host network configura
 ## Current platform architecture
 
 **Current · verified service and recovery boundaries.** Arrows show an active
-service path, the scheduled recovery point or a bounded probe, as labeled.
+path, a scheduled recovery point or a bounded probe, as labeled.
 
 ```mermaid
 flowchart LR
@@ -40,17 +40,17 @@ flowchart LR
     subgraph VN["Vietnam"]
         subgraph M["Mini · standalone"]
             GW["100 · observed Tunnel connector and Caddy"]
-            P["OpenBranch production"]
-            O["Local metrics"]
+            P["108 · production workload"]
+            O["103 · local metrics"]
             N["CT 106 rollback copy · stopped"]
-            D["CT 111 · Draw"]
-            A102["CT 102 runner guest · running"]
+            D["111 · auxiliary service"]
+            A102["102 · CI runner guest"]
         end
         subgraph R["Ryzen · single-node cluster"]
             B["Verified production data point"]
-            S106["CT 106 · staging"]
+            S106["106 · staging workload"]
             V110["VM 110 · platform staging"]
-            X["Stopped restore guest"]
+            X["107 · stopped restore guest"]
         end
     end
     subgraph CA["Canada"]
@@ -60,7 +60,7 @@ flowchart LR
     CF --> GW -->|"Reverse SSH relay"| P
     P -->|"2026-12-22 capture"| A["Operator receiver"]
     A -->|"Checksum-verified copy"| B
-    L -->|"Public /blog sample"| CF
+    L -->|"Public probe sample"| CF
 ```
 
 ## Target platform architecture
@@ -78,7 +78,7 @@ flowchart TB
     subgraph VN["Vietnam · primary site"]
         subgraph HA["Local HA · BLOCKED_DEPENDENCY"]
             subgraph M["pve-mini · always on"]
-                GW(["Caddy / ingress"]) --> P(["Production guests"])
+                GW(["Caddy / ingress"]) --> P(["Production workloads"])
                 P --> S[("Guest storage")]
             end
             subgraph R["pve-hp-ryzen · always on"]
@@ -106,7 +106,7 @@ flowchart TB
     S -.->|"Asynchronous backups"| B
     OBS -.->|"Public probe"| E
     OBS -.->|"Direct SMTP or REST"| MAIL["Email Sending · PROPOSED<br/>Verified operator destinations"]
-    W["Optional scheduled-only Worker"] -.->|"Supplementary probe"| E
+    W["Optional scheduled edge check"] -.->|"Supplementary probe"| E
     W -.->|"Bounded notifications"| MAIL
     O --> VN
     O --> CA

@@ -17,8 +17,8 @@ moving a workload.
 | Staging | Mini production, Proxmox management, backup and monitoring networks | Block |
 | Approved admin device | Proxmox and Grafana | Existing private Tailscale paths |
 | Grafana | Ryzen Prometheus and Alertmanager | TCP 9090 and 9093 via the existing private path |
-| Mini ingress | OpenBranch production origin | Existing web path only. Confirm the reverse SSH relay before changing rules |
-| OpenBranch web and worker | PostgreSQL in the same environment | TCP 5432 with separate database roles |
+| Mini ingress | Production origin | Existing web path only. Confirm the reverse SSH relay before changing rules |
+| Production web and background jobs | PostgreSQL in the same environment | TCP 5432 with separate database roles |
 | GitHub-hosted Actions | Deployment endpoint | Separate staging credentials. Require administrator approval and credentials for production |
 
 Apply default deny to traffic between zones. Put internal destination
@@ -50,7 +50,7 @@ so use separate bridges or guest firewall rules where isolation is needed.
 4. Stop OPNsense and check that Mini production and Ryzen management
    are still reachable. Start it again and confirm test guest recovery.
 5. Record CT 106's original NIC settings and move it only after these
-   checks pass. Verify OpenBranch, CI/CD, mail and monitoring. Restore
+   checks pass. Verify production workloads, CI/CD, mail and monitoring. Restore
    those original settings via the Proxmox console if a check fails.
    Production changes require administrator approval.
 
@@ -70,7 +70,7 @@ Run `just network-reconcile` from the repository root. The command uses
 the private JSON inventory by default. It tries MagicDNS, tailnet IPs,
 known LAN addresses and LAN neighbors already present in the local
 neighbor table. It checks the existing SSH key, node name and uplink MAC
-before reporting an address. It also checks the public OpenBranch blog.
+before reporting an address. It also checks a public workload route.
 
 Review the printed inventory proposal before applying it. Keep the SSH
 host key alias and associated Ansible SSH option when moving to MagicDNS.

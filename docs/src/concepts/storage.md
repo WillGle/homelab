@@ -10,7 +10,7 @@
 flowchart LR
     subgraph VN["Vietnam"]
         subgraph M["Mini"]
-            W["108 · database and originals"] --> S["mini-sata · LVM-thin"] --> D["SATA SSD"]
+            W["108 · production data"] --> S["mini-sata · LVM-thin"] --> D["SATA SSD"]
         end
         subgraph R["Ryzen"]
             L["Restore guest · LVM-thin"] --> RD["SATA SSD"]
@@ -27,4 +27,4 @@ flowchart LR
     W -.->|"Candidate versioned data copies"| C
 ```
 
-A failed Mini SATA SSD affects all Mini guest roots even with its NVMe boot disk intact. A failed Ryzen SATA SSD affects both the available restore guest and archives on Ryzen. Track thin data and metadata growth, filesystem reserve and free restore workspace separately. Preserve any existing USB data before assigning devices. Keep shared files and media independent of required production state. Compare application backups, replicated local guest volumes and shared storage using the measured IO, lag and failure budget in the ADR.
+A failed Mini SATA SSD affects all Mini guest roots even with its NVMe boot disk intact. A failed Ryzen SATA SSD affects both the available restore guest and archives on Ryzen. Track thin data and metadata growth, filesystem reserve and free restore workspace separately. Preserve any existing USB data before assigning devices. Keep shared files and auxiliary data independent of required production state. Compare workload backups, replicated local guest volumes and shared storage using the measured IO, lag and failure budget in the ADR.

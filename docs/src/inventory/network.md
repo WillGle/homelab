@@ -10,4 +10,4 @@ Host settings come from the Ansible inventory. Each bridge uses nic0. Keep addre
 | pve-hp-ryzen | vmbr0 | static | inet |
 | pve-lenovo-m920q | vmbr0 | static | inet6 |
 
-See [guest address modes](compute.md), [service ports](services.md) and [listeners and routes](../reference/network.md).
+See [guest address modes](compute.md) and [listeners and routes](../reference/network.md).

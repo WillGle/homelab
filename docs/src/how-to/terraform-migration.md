@@ -99,7 +99,7 @@ Test refresh and plan after migration, when the original node is unavailable,
 and after failback using an expendable cluster before approving an upgrade.
 [v0.124.0 container implementation](https://github.com/bpg/terraform-provider-proxmox/blob/v0.124.0/proxmoxtf/resource/container/container.go)
 
-## OpenBranch adoption rehearsal
+## Guest state adoption rehearsal
 
 **FAILED_VALIDATION** with bpg/proxmox 0.70.1. Both IDs imported into a cloned
 serial 50 state with `pve-mini/106` and `pve-mini/108`. The refreshed plan

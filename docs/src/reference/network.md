@@ -43,28 +43,27 @@ routing rules for reachability.
 | Mini and Ryzen hosts | 25, 85, 323 UDP | Local mail, internal Proxmox API and Chrony control. Loopback |
 | Mini host | 68 UDP | IPv4 DHCP client |
 | Mini CT 100 | 80 | Caddy ingress and static sites. Cloudflare Tunnel sends traffic here |
-| Mini CT 100 | 13080, 2019, 20241 | OpenBranch reverse SSH relay, Caddy admin API and Cloudflared metrics. Loopback |
+| Mini CT 100 | 13080, 2019, 20241 | Production reverse SSH relay, Caddy admin API and Cloudflared metrics. Loopback |
 | Mini CT 103 | 3000, 9090 | Grafana on the guest network behind the Mini proxy. Prometheus on guest loopback |
-| Mini CT 104 | 4533, 8080 | Navidrome and music uploader. Published on all guest interfaces |
-| Mini CT 108 | 3000, 5432 | OpenBranch web on guest loopback. PostgreSQL on the Docker network. The worker has no published port |
+| Mini CT 104 | 4533, 8080 | Auxiliary service and data uploader. Published on all guest interfaces |
+| Mini CT 108 | 3000, 5432 | Production web on guest loopback. PostgreSQL on the Docker network. The background job has no published port |
 | Mini CT 100, 102, 103, 104 and 108 | 22, 25 | Guest SSH and loopback mail. CT 102 has no other TCP listener |
 | Ryzen host | 9115, 1465 | Blackbox Exporter and SMTP relay. Loopback |
 | Ryzen host | 9090, 9093 | Prometheus and Alertmanager on Tailscale. Both passed readiness checks after the startup fix |
 | Mini host | 8443 | Grafana via Tailscale Serve. The HTTP endpoint is reachable within the tailnet |
 | Mini host | 19090, 19093 | Forward CT 103 requests to Ryzen Prometheus and Alertmanager over Tailscale. The listeners accept CT 103's LAN source address |
 | Ryzen VM 110 | 22 | Staging VM SSH. Use it to forward the service ports below |
-| Ryzen VM 110 | 9431 → 9431 | OpenCloud HTTPS. VM loopback to container |
-| Ryzen VM 110 | 5050 → 5000 | Zot registry HTTP. VM loopback to container |
-| Ryzen VM 110 | 3300 → 3000 | Forgejo web and Git over HTTP. VM loopback to container |
-| Ryzen VM 110 | 8443 → 8443 | Kanidm HTTPS and OIDC on VM loopback |
-| Ryzen VM 110 | 9441 → 9441 | Separate OpenCloud SSO test on VM loopback |
+| Ryzen VM 110 | 9431 → 9431 | File-storage HTTPS. VM loopback to container |
+| Ryzen VM 110 | 5050 → 5000 | Registry HTTP. VM loopback to container |
+| Ryzen VM 110 | 3300 → 3000 | Source-control web and Git over HTTP. VM loopback to container |
+| Ryzen VM 110 | 8443 → 8443 | Identity HTTPS and OIDC on VM loopback |
+| Ryzen VM 110 | 9441 → 9441 | Separate file-service SSO test on VM loopback |
 
-Ryzen CT 106 runs OpenBranch staging on guest loopback port 3000. SSH
+Ryzen CT 106 runs the staging workload on guest loopback port 3000. SSH
 is on port 22. The original CT 106 on Mini and CT 107 on Ryzen are stopped.
 GitHub-hosted CI has no
 listener on either node. VM 110's service ports are available on the
-operator machine through its SSH tunnel. See [staging access](https://github.com/WillGle/homelab/blob/main/apps/platform-services/README.md)
-and the [service map](workloads.md#service-map).
+operator machine through its SSH tunnel. See the [service map](workloads.md#service-map).
 
 | Path | 12:50 UTC refresh |
 |---|---|
@@ -120,20 +119,17 @@ account-wide connector count require the authenticated API.
 | Zone | Authoritative nameservers | Public mail and certificate records | Ownership evidence |
 |---|---|---|---|
 | `gleworks.io.vn` | `yadiel.ns.cloudflare.com`, `zita.ns.cloudflare.com` | Cloudflare Email Routing MX and one apex TXT. No DS or CAA observed | Kepler VN gateway serves static and service routes. Cloudflare account and registrar ownership UNKNOWN |
-| `openbranch.link` | `connie.ns.cloudflare.com`, `hayes.ns.cloudflare.com` | No apex MX, TXT, DS or CAA observed | OpenBranch owns the application. Kepler VN gateway serves its production route. Cloudflare account and registrar ownership UNKNOWN |
 
 | Hostname | Public DNS and HTTPS | Connector and Caddy on Mini / 100 | Workload or result |
 |---|---|---|---|
-| `openbranch.link` | Cloudflare IPv4/IPv6, `/blog` and `/?signin=1` 200 | Published hostname to loopback Caddy :80, then reverse proxy to SSH relay :13080 | 108 OpenBranch web :3000 on loopback, backed by PostgreSQL and originals |
 | `gleworks.io.vn` | Cloudflare IPv4/IPv6, 200 | Published hostname to loopback Caddy :80 | Static files on 100 |
 | `keebs.gleworks.io.vn` | Cloudflare IPv4/IPv6, 200 | Published hostname to loopback Caddy :80 | Static files on 100 |
 | `monitor.gleworks.io.vn` | Cloudflare forwards to Caddy, which returns 404 | Grafana uses private Tailscale Serve on Mini | Public route closed |
-| `music.gleworks.io.vn` | Cloudflare IPv4/IPv6, 502 | Published hostname to loopback Caddy :80, then private :4533 | 104 is the documented media guest and was stopped. Live address match UNKNOWN |
-| `drive.gleworks.io.vn` | Cloudflare IPv4/IPv6, 502 | Published hostname to loopback Caddy :80, then private :8080 | Same configured upstream host as music. Workload identity UNKNOWN |
-| `ha.gleworks.io.vn` | Cloudflare IPv4/IPv6, empty 200 | Published hostname survives Caddy route removal. Caddy returns an empty 200 for unmatched hostnames | Stale route, no Home Assistant service verified |
+| `music.gleworks.io.vn` | Cloudflare IPv4/IPv6, 502 | Published hostname to loopback Caddy :80, then private :4533 | 104 is the documented auxiliary guest and was stopped. Live address match UNKNOWN |
+| `drive.gleworks.io.vn` | Cloudflare IPv4/IPv6, 502 | Published hostname to loopback Caddy :80, then private :8080 | Same configured upstream host as the auxiliary route. Workload identity UNKNOWN |
+| `ha.gleworks.io.vn` | Cloudflare IPv4/IPv6, empty 200 | Published hostname survives Caddy route removal. Caddy returns an empty 200 for unmatched hostnames | Stale route, no auxiliary service verified |
 | `www.gleworks.io.vn` | Cloudflare IPv4/IPv6, empty 404 | Absent from the observed named connector and Caddy routes. Exact edge origin UNKNOWN | No service verified |
 | `wt.gleworks.io.vn` | NXDOMAIN | Caddy retains HTTP 410 | Retired route |
-| `www.openbranch.link` | NXDOMAIN | Absent from the observed named connector and Caddy routes | No service verified |
 
 Valid public TLS was verified for every responding name in the table.
 Gateway 100 was running one token-managed cloudflared process with four
@@ -155,7 +151,7 @@ loopback. See the [account audit scope](../decisions/ADR-008-edge-free-only.md).
 **BLOCKED_APPROVAL · Grafana closure.** Private health on guest 103 returned
 200 and a Caddy closure is prepared. Public access should close before
 stale-route cleanup or adding a connector. On 2026-11-30 the public Grafana login and
-OpenBranch Blog still returned HTTP 200. DNS and Tunnel cleanup remain
+a public workload page still returned HTTP 200. DNS and Tunnel cleanup remain
 separate changes. [Ingress decision](../decisions/ADR-005-ingress.md)
 
 Lenovo's global IPv6 bridge address was present and IPv6 or wildcard
@@ -169,7 +165,7 @@ single network. Effective upstream and host filtering still need a review.
 |---|---|
 | All three hosts | TCP 22, 111, 3128, 8006 and UDP 111, 41641 on wildcard or broadly bound addresses. PVE firewall reports `disabled/running`. The nftables unit was active. IPv4 and IPv6 iptables default INPUT and FORWARD policies were ACCEPT, each with a chain rule. Effective end-to-end filtering, router policy and Internet reachability remain UNKNOWN. |
 | Mini host | Also TCP 9100 and 9633, UDP 68. Chrony and management helper/mail listeners included loopback bindings. |
-| Running guest examples | Grafana/Prometheus 3000/9090 on 103 bind IPv4/IPv6 wildcards. OpenBranch web binds loopback on 108. Review exposed services against actual IPv6 filtering. |
+| Running guest examples | Grafana/Prometheus 3000/9090 on 103 bind IPv4/IPv6 wildcards. Production web binds loopback on 108. Review exposed services against actual IPv6 filtering. |
 
 **VERIFIED · one external IPv6 vantage point.** Lenovo received TCP
 connection refused from the sampled global guest addresses on 100

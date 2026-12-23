@@ -1,6 +1,9 @@
 # Network architecture
 
-**Purpose and scope.** Owns network trust boundaries, segmentation, routing and overlay design. **CURRENT** based on [network inventory](../reference/network.md). [Service traffic](services.md) owns application routing. See [network ADRs](../decisions/ADR-004-network.md).
+**Purpose and scope.** Owns network trust boundaries, segmentation, routing
+and overlay design. **CURRENT** based on [network inventory](../reference/network.md).
+Live ingress paths are recorded in [edge access](../reference/network.md#edge-and-management-exposure).
+See [network ADRs](../decisions/ADR-004-network.md).
 
 ## Network topology
 
@@ -8,12 +11,12 @@
 
 ```mermaid
 flowchart LR
-    User["Public HTTPS client"] --> DNS["Cloudflare DNS and public TLS · verified<br/>gleworks.io.vn and openbranch.link"]
+    User["Public HTTPS client"] --> DNS["Cloudflare DNS and public TLS · verified<br/>Published homelab hostnames"]
     DNS --> CF["Cloudflare proxy · sampled<br/>Account tier UNKNOWN"]
     subgraph VN["Vietnam · shared LAN"]
         VR["IPv4 LAN router"]
         subgraph M["Mini · DHCP IPv4"]
-            MG["Gateway 100 · one observed connector<br/>Four sessions to Cloudflare"]
+            MG["Ingress 100 · one observed Tunnel connector<br/>Four sessions to Cloudflare"]
         end
         R["Ryzen · static IPv4"]
         VR --- M
@@ -25,7 +28,7 @@ flowchart LR
         L["Lenovo · static IPv6"]
         CR --- L
     end
-    CF -->|"Tunnel path verified from live gateway"| MG
+    CF -->|"Tunnel path verified from live ingress"| MG
     M -.-|"DERP on tailnet"| L
     R -.-|"DERP on tailnet"| L
 ```
@@ -36,10 +39,10 @@ Keep PVE, SSH and monitoring administration on the private management
 network. Lenovo's native IPv6 address has management listeners. A bounded
 probe from one external IPv6 network timed out on the sampled ports.
 Repeat from independent vantage points and review effective filters before
-claiming private-only reachability. The existing public Grafana route is
+claiming private-only reachability. The existing public monitoring route is
 an open gap under the policy. See [current evidence](../reference/network.md).
 
-Gateway 100 and monitoring 103 have global IPv6 as well as LAN
+Ingress 100 and monitoring 103 have global IPv6 as well as LAN
 connectivity. The sampled service ports on 100, 103 and 108 refused direct
 TCP connections from Lenovo. Verify effective filtering before adding a
 connector or changing a production route. The

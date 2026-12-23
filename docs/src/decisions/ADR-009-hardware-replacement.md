@@ -19,7 +19,7 @@ flowchart LR
     Node --> CA["Canada failure domain"]
     VN --> Prod["Production or local recovery"]
     CA --> Audit["Independent observability and DR"]
-    Extra["On-demand GPU worker"] --> Accel["Accelerated compute outside quorum"]
+    Extra["On-demand GPU node"] --> Accel["Accelerated compute outside quorum"]
     Prod --> Place["Approved placement"]
     Audit --> Place
 ```

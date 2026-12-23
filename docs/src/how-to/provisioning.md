@@ -243,7 +243,7 @@ flowchart LR
 | Failed member replacement | Fence the old node, storage access, ingress and application writer first. Verify quorum from the surviving side. Hold on lost quorum or conflicting identity. Review failed-member removal separately and enroll a clean candidate using the approved join above. Recover data and workloads in isolation using the [recovery runbook](recovery.md). |
 | Lost site | Reconstruct an independent scope from the kit and validated backups. Establish management first. Build a fresh same-site cluster only if approved and needed. Resolve old identities and state before recovery or activation. |
 
-Canada never joins a Vietnam cluster. Keep the accelerated worker out of
+Canada never joins a Vietnam cluster. Keep the on-demand GPU node out of
 vote and required capacity calculations. A change to QDevice or cluster
 membership needs separate approval. Membership material and node identity
 come from native enrollment. If joining fails, stop and collect read-only
@@ -268,14 +268,14 @@ online or offline migration. For LXC, inspect mount points, bind mounts,
 device mappings, UID/GID and downtime needs. If migration is unsuitable,
 verify a fresh backup and use offline restoration with the canonical VMID
 where safe. Record guest, storage, mount, NIC and ingress identity before
-and after. Approve moves individually. Test the application's reads,
-controlled writes, worker and public ingress before state reconciliation
+and after. Approve moves individually. Test the workload's reads,
+controlled writes, background jobs and public ingress before state reconciliation
 and retirement.
 
 For **failed recovery**, record fence evidence, latest usable point,
 capacity and independent credential retrieval. Restore exact image
 identities, PostgreSQL, originals, gateway and runtime configuration in
-isolation. Validate reads, a controlled write and worker activity. Activate
+isolation. Validate reads, a controlled write and background-job activity. Activate
 one writer and switch ingress only with explicit approval after fencing
 and recovery checks. Treat cluster membership and data consistency as
 independent checks.

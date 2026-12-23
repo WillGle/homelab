@@ -6,7 +6,7 @@ site recovery procedure is **PROPOSED**. Execute mutating recovery steps only
 during an authorized incident or rehearsal. See [failure matrix](../concepts/reliability.md#failure-scenario-matrix)
 and [backup contract](../concepts/backup-and-dr.md).
 
-## OpenBranch backup and isolated restore
+## Backup and isolated restore
 
 Ryzen runs `kepler-backup.timer` daily at 02:15 Vietnam time.
 Run `python3 infra/rollout/backup_status.py` from the operator checkout.
@@ -21,9 +21,9 @@ agent and verifies the host key under the `pve-mini` alias. Keep artifacts
 out of Git.
 
 ```sh
-just backup vn /private/connections.ini /mounted/private/openbranch /mounted /dev/expected-device
-just verify-backup /mounted/private/openbranch/openbranch-prod-POINT
-just backup-status /mounted/private/openbranch/openbranch-prod-POINT
+just backup vn /private/connections.ini /mounted/private/backup /mounted /dev/expected-device
+just verify-backup /mounted/private/backup/openbranch-prod-POINT
+just backup-status /mounted/private/backup/openbranch-prod-POINT
 ```
 
 The capture requires the expected filesystem, an 11 GiB free-space reserve
@@ -34,7 +34,7 @@ complete capture and 900 seconds per stream. Capture rejects changed file
 references, changed running images or mismatched originals. Failed captures
 remove their partial files. Review retention at the 30-point limit and
 keep a known-good point before pruning. The private receiver stores
-production credentials and user data.
+production credentials and data.
 
 For a scheduled receiver, use a newly generated dedicated Ed25519 key.
 After approval, run `install-openbranch-capture-key.yml` on Mini, passing
@@ -54,19 +54,19 @@ exact Docker image identities and loads any missing image:
 cd /private/image-archive
 sha256sum -c images.SHA256SUMS
 cd /path/to/homelab
-bash tests/reliability/restore-openbranch.sh /mounted/private/openbranch/openbranch-prod-POINT /private/image-archive
+bash tests/reliability/restore-openbranch.sh /mounted/private/backup/openbranch-prod-POINT /private/image-archive
 ```
 
 The rehearsal uses a disposable PostgreSQL 16 instance and the captured web
 image ID. It restores roles and data, compares recovered file references to
 the verified originals, exercises a rolled-back database write, and checks
-the DB-backed public Blog page over loopback. Separately, it restores the
-exact worker image and checks extraction queue startup. The three containers
+the database-backed public page over loopback. Separately, it restores the
+exact background-job image and checks extraction queue startup. The three containers
 share an isolated namespace with no external interface or published port.
 Before importing records, the script checks the database network, port
-bindings and temporary data mount. It also checks the web and worker
-network settings. The role dump is sensitive. The restored web and worker
-roles use temporary passwords. The test leaves gateway and mail settings
+bindings and temporary data mount. It also checks the web and background
+process network settings. The role dump is sensitive. The restored web and
+background roles use temporary passwords. The test leaves gateway and mail settings
 unused and removes disposable containers and scratch data.
 For an actual recovery, recover the environment, ingress token and origin
 credentials from the sealed config archives. Reset role passwords by the
@@ -75,13 +75,13 @@ approved credential procedure before permitting application traffic.
 **VERIFIED · 2026-11-29 lab run.** The 14:07:58 UTC point was 17m36s old
 when verification began. It took 7 seconds including the preflight and 4
 seconds after resolving images. The restored database matched all 10
-file references and the DB-backed read succeeded. Host provisioning,
+file references and the database-backed read succeeded. Host provisioning,
 transfer, gateway recovery, credential retrieval and public traffic
 switching are additional steps in site recovery.
 
-**VERIFIED · worker rehearsal.** On the operator's local Docker engine,
+**VERIFIED · background-job rehearsal.** On the operator's local Docker engine,
 the same point restored the database and web checks again in five seconds
-after image resolution. The exact worker image reached extraction queue
+after image resolution. The exact background-job image reached queue
 readiness in a further two seconds.
 
 **VERIFIED · 2026-11-29 16:12:49 UTC production point.** The earlier ingress
@@ -91,8 +91,8 @@ Point creation and sealing verify that the archived public key matches the
 gateway's authorization for the loopback listener. The fresh point passed
 all nine artifact checks, ten originals checks and three OCI identity
 checks. Its isolated PostgreSQL and web restore took six seconds after
-image resolution. Worker readiness took one more second. The archived
-Caddy OpenBranch route passed a separate loopback test with a disposable
+image resolution. Background-job readiness took one more second. The archived
+Caddy production route passed a separate loopback test with a disposable
 backend, including forwarded reads and HTTP-to-HTTPS redirect. A full
 gateway rebuild, SSH reconnection, Tunnel recovery and Lenovo restore
 remain pending.
@@ -102,8 +102,8 @@ remain pending.
 original references. An initially empty rootless Podman store, accessed
 through its local Docker-compatible API, loaded the three checksum-verified
 archives and verified their captured image identities in 56 seconds.
-The isolated PostgreSQL write and DB-backed web read passed in 14 seconds.
-The worker reached queue readiness in a further four seconds. This run
+The isolated PostgreSQL write and database-backed web read passed in 14 seconds.
+The background-job process reached queue readiness in a further four seconds. This run
 used the operator's local protected artifacts. Key retrieval and a Canada
 transfer, decryption and restore still need acceptance.
 
@@ -152,7 +152,7 @@ production credentials only during a separately approved promotion.
 **VERIFIED · local encrypted restore rehearsal.** The production point and
 three image archives yielded a 385,384,504-byte ciphertext in six seconds.
 With a disposable identity and the local image cache, decryption through
-verified web and worker readiness took 15 seconds. The restored point
+verified web and background-job readiness took 15 seconds. The restored point
 matched all nine capture artifacts, ten original file references, and
 three captured image identities. An attempted duplicate preserved the
 original ciphertext. Operational key custody, transfer, and Lenovo
@@ -160,10 +160,10 @@ restore remain gated.
 
 ## Incident procedure
 
-1. Record the first bad external sample in UTC. Check public HTTPS from an independent network, then UI/API reachability, the reverse forward, app readiness, PostgreSQL and storage. Establish the affected layer and identify which origin can write.
+1. Record the first bad external sample in UTC. Check public HTTPS from an independent network, then UI/API reachability, the reverse forward, workload readiness, PostgreSQL and storage. Establish the affected layer and identify which origin can write.
 2. Choose in-place repair when data is intact and the outage permits it. Before restoring or changing ingress, fence the previous writer using independently verified isolation. If control or fencing cannot be confirmed, keep the candidate isolated and escalate.
 3. Select a checksum-verified consistent point. Calculate its age at the failure timestamp. Confirm destination capacity, host credentials, archived configuration and access to secrets. Use Ryzen for the local path if capacity is confirmed. Use Canada only with an approved usable copy and independent edge access.
-4. Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, worker state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.
+4. Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, background-job state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.
 5. After verification, fencing and approval, switch the reviewed proxied
    DNS record to the separate Canada tunnel. Keep the previous record.
    Test DNS, TLS and expected application behavior from outside the
@@ -218,7 +218,7 @@ flowchart LR
     Kit --> Decrypt
     New --> Recover["Restore isolated application and gateway"]
     Decrypt --> Recover
-    Recover --> Accept["Validate data, image IDs, worker and ingress"]
+    Recover --> Accept["Validate data, image IDs, background jobs and ingress"]
     Accept --> Activate["Separate approval for activation"]
     External["Registrar, Cloudflare, Tailscale and package services"] -.-> Activate
 ```

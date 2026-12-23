@@ -12,7 +12,6 @@
 - [Ownership and automation](concepts/management.md)
 - [Compute and quorum](concepts/compute.md)
 - [Networks](concepts/networking.md)
-- [Service traffic](concepts/services.md)
 - [Storage and replication](concepts/storage.md)
 - [Backup and disaster recovery](concepts/backup-and-dr.md)
 - [Observability](concepts/observability.md)
@@ -23,14 +22,11 @@
 - [Infrastructure discovery](how-to/discovery.md)
 - [Provision and configure](how-to/provisioning.md)
 - [Relocate the VN Terraform root](how-to/terraform-migration.md)
-- [Release applications](how-to/deployment.md)
 - [Recover production](how-to/recovery.md)
 
 # Inventory
 
 - [Update the inventory](inventory/overview.md)
-- [Services](inventory/services.md)
-- [Application routes](inventory/releases.md)
 - [Hardware and capacity](inventory/hardware.md)
 - [Guests](inventory/compute.md)
 - [Disks](inventory/storage.md)
@@ -39,7 +35,6 @@
 # Reference
 
 - [Discovery evidence](reference/discovery-evidence.md)
-- [Archived operator captures](reference/archived-captures.md)
 - [Hardware](reference/hardware.md)
 - [Hypervisors](reference/hypervisors.md)
 - [Network](reference/network.md)
@@ -68,7 +63,5 @@
 - [ADR-009 · Replaceable Proxmox hardware](decisions/ADR-009-hardware-replacement.md)
 
 # Roadmap
-
-- [Kepler rollout with OpenBranch online](kepler-rollout.md)
 
 - [Infrastructure roadmap](roadmap.md)

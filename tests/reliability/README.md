@@ -13,7 +13,7 @@ original writer is fenced before allowing the recovery writer. Keep the
 fixture, result, infrastructure revision and incident timeline with the test
 record. Use protected storage for operational logs.
 
-Run the [disposable OpenBranch restore](../../docs/src/how-to/recovery.md#openbranch-backup-and-isolated-restore)
+Run the [disposable OpenBranch restore](../../docs/src/how-to/recovery.md#backup-and-isolated-restore)
 with `bash tests/reliability/restore-openbranch.sh POINT IMAGE_DIRECTORY`
 on a local Docker engine. It checks the restored role/data
 archive, database/originals correspondence, a database write and a DB-backed
