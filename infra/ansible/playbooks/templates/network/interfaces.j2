@@ -1,0 +1,20 @@
+auto lo
+iface lo inet loopback
+
+iface nic0 {{ node_network_family }} manual
+
+auto vmbr0
+iface vmbr0 {{ node_network_family }} {{ node_network_method }}
+{% if node_network_method == 'static' %}
+	address {{ network_address }}
+	gateway {{ network_gateway }}
+{% endif %}
+	bridge-ports nic0
+	bridge-stp off
+	bridge-fd 0
+{% if node_network_spare_port is defined %}
+
+iface {{ node_network_spare_port }} inet manual
+{% endif %}
+
+source /etc/network/interfaces.d/*

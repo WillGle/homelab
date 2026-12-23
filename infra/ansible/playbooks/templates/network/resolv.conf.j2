@@ -1,0 +1,4 @@
+search {{ node_network_dns_search }}
+{% for server in node_network_dns_servers %}
+nameserver {{ server }}
+{% endfor %}

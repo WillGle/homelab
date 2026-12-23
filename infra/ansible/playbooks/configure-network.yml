@@ -1,0 +1,230 @@
+---
+- name: Reconcile one Proxmox node network
+  hosts: proxmox:&always_on
+  gather_facts: false
+  serial: 1
+  vars:
+    network_address: "{{ node_network_address | default(lenovo_ipv6_address | default('')) }}"
+    network_gateway: "{{ node_network_gateway | default(lenovo_ipv6_gateway | default('')) }}"
+    network_legacy: "{{ network_legacy_lenovo | default(false) | bool }}"
+    network_manage_dns: "{{ not network_legacy and node_network_method == 'static' }}"
+  tasks:
+    - name: Require a private SSH endpoint
+      ansible.builtin.assert:
+        that:
+          - ansible_host is defined
+          - ansible_host | length > 0
+          - ansible_host != inventory_hostname
+
+    - name: Validate network settings against the intended node
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import ipaddress
+            import json
+            import pathlib
+            import re
+            import socket
+            import sys
+
+            config = json.load(sys.stdin)
+            if socket.gethostname().split('.')[0] != config['host']:
+                sys.exit('SSH endpoint does not match the selected node')
+            mac = config['mac'].lower()
+            nic = pathlib.Path('/sys/class/net/nic0/address')
+            if not nic.is_file() or (mac and nic.read_text().strip() != mac):
+                sys.exit('nic0 does not match the selected node uplink')
+            if pathlib.Path('/etc/network/interfaces.new').exists():
+                sys.exit('Review pending Proxmox network changes before continuing')
+            if not config['legacy']:
+                if not mac:
+                    sys.exit('Provide the expected nic0 MAC')
+                servers, search = config['servers'], config['search']
+                if not isinstance(servers, list) or not 1 <= len(servers) <= 3:
+                    sys.exit('Provide one to three DNS resolver IP addresses')
+                if not re.fullmatch(r'[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*', search):
+                    sys.exit('Provide one DNS search domain')
+                for server in servers:
+                    ipaddress.ip_address(server)
+            if config['manage_dns'] and pathlib.Path('/etc/resolv.conf').is_symlink():
+                sys.exit('The resolver file is managed by another service')
+            if config['method'] == 'static':
+                cidr, gateway = config['address'], ipaddress.ip_address(config['gateway'])
+                address = ipaddress.ip_interface(cidr)
+                version = {'inet': 4, 'inet6': 6}[config['family']]
+                if (not re.search(r'/[0-9]+$', cidr)
+                        or address.version != version or gateway.version != version
+                        or gateway == address.ip
+                        or not (gateway in address.network or version == 6 and gateway.is_link_local)):
+                    sys.exit('Provide an uplink CIDR and a reachable gateway for the configured address family')
+            elif (config['family'], config['method']) != ('inet', 'dhcp'):
+                sys.exit('Unsupported uplink addressing mode')
+        stdin: >-
+          {{ {'host': inventory_hostname, 'mac': node_network_uplink_mac | default(''),
+              'family': node_network_family, 'method': node_network_method,
+              'address': network_address, 'gateway': network_gateway,
+              'legacy': network_legacy, 'manage_dns': network_manage_dns, 'servers': node_network_dns_servers | default([]),
+              'search': node_network_dns_search | default('')} | to_json }}
+      check_mode: false
+      changed_when: false
+
+    - name: Parse desired interfaces with native ifupdown2
+      ansible.builtin.command:
+        argv: [ifquery, -i, '-', --raw, vmbr0]
+        stdin: "{{ lookup('ansible.builtin.template', 'network/interfaces.j2') }}"
+      check_mode: false
+      changed_when: false
+
+    - name: Check for interface file changes
+      ansible.builtin.template:
+        src: network/interfaces.j2
+        dest: /etc/network/interfaces
+        owner: root
+        group: root
+        mode: "0644"
+      check_mode: true
+      register: network_interfaces
+
+    - name: Check for DNS resolver changes
+      ansible.builtin.template:
+        src: network/resolv.conf.j2
+        dest: /etc/resolv.conf
+        owner: root
+        group: root
+        mode: "0644"
+      check_mode: true
+      register: network_resolver
+      when: network_manage_dns
+
+    - name: Apply changed files with timed rollback
+      when:
+        - not ansible_check_mode
+        - network_interfaces is changed or network_resolver is changed
+      block:
+        - name: Create a private rollback directory
+          ansible.builtin.tempfile:
+            state: directory
+            path: /var/tmp
+            prefix: plank-network.
+          register: network_backup
+
+        - name: Arm rollback timer before writing files
+          ansible.builtin.command:
+            argv:
+              - systemd-run
+              - --unit=plank-net-rollback
+              - --collect
+              - --on-active=180s
+              - --timer-property=AccuracySec=1s
+              - /bin/sh
+              - -ec
+              - |
+                exec 9>"$1/lock"
+                flock 9
+                if [ -e "$1/committed" ]; then exit 0; fi
+                touch "$1/rollback-started"
+                if [ -f "$1/resolv.conf" ]; then cp -p "$1/resolv.conf" /etc/resolv.conf; fi
+                if [ -f "$1/interfaces" ]; then
+                  cp -p "$1/interfaces" /etc/network/interfaces
+                  ifreload -a
+                fi
+              - plank-net-rollback
+              - "{{ network_backup.path }}"
+          changed_when: true
+
+        - name: Back up files that will change
+          ansible.builtin.command:
+            argv: [cp, -p, "{{ item.path }}", "{{ network_backup.path }}/"]
+          loop:
+            - {path: /etc/network/interfaces, update: "{{ network_interfaces is changed }}"}
+            - {path: /etc/resolv.conf, update: "{{ network_resolver is changed }}"}
+          when: item.update | bool
+          changed_when: true
+
+        - name: Install interfaces configuration
+          ansible.builtin.template:
+            src: network/interfaces.j2
+            dest: /etc/network/interfaces
+            owner: root
+            group: root
+            mode: "0644"
+          when: network_interfaces is changed
+
+        - name: Install DNS resolver configuration
+          ansible.builtin.template:
+            src: network/resolv.conf.j2
+            dest: /etc/resolv.conf
+            owner: root
+            group: root
+            mode: "0644"
+          when: network_resolver is changed
+
+        - name: Reload interfaces when their configuration changed
+          ansible.builtin.command: ifreload -a
+          changed_when: true
+          when: network_interfaces is changed
+
+        - name: Reconnect over SSH before accepting the change
+          ansible.builtin.wait_for_connection:
+            timeout: 40
+
+    - name: Verify running bridge, native default route, DNS and management services
+      ansible.builtin.shell: |
+        set -eu
+        ifquery --check vmbr0
+        ip -j {{ '-6' if node_network_family == 'inet6' else '-4' }} route show default dev vmbr0 |
+          python3 -c '
+        import ipaddress, json, sys
+        expected = ipaddress.ip_address(sys.argv[1]) if sys.argv[1] else None
+        routes = json.load(sys.stdin)
+        sys.exit(not any(route.get("gateway") and
+                         (expected is None or ipaddress.ip_address(route["gateway"]) == expected)
+                         for route in routes))
+        ' {{ (network_gateway if not ansible_check_mode else '') | quote }}
+        timeout 8 getent ahosts login.tailscale.com >/dev/null
+        systemctl is-active pveproxy
+        systemctl is-active tailscaled
+        tailscale status --json | python3 -c 'import json,sys; sys.exit(json.load(sys.stdin)["BackendState"] != "Running")'
+      check_mode: false
+      changed_when: false
+      register: network_health
+      until: network_health is succeeded
+      retries: 3
+      delay: 3
+
+    - name: Verify DHCP supplied the expected resolver settings
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import ipaddress
+            import json
+            import sys
+            from pathlib import Path
+
+            expected = json.load(sys.stdin)
+            fields = [line.split('#', 1)[0].split() for line in Path('/etc/resolv.conf').read_text().splitlines()]
+            search = [field[1:] for field in fields if field and field[0] in ('search', 'domain')]
+            servers = [ipaddress.ip_address(field[1]) for field in fields if field and field[0] == 'nameserver']
+            if not search or search[-1] != [expected['search']] or servers != list(map(ipaddress.ip_address, expected['servers'])):
+                sys.exit('Resolver settings differ from inventory. Review the DHCP server options.')
+        stdin: "{{ {'search': node_network_dns_search, 'servers': node_network_dns_servers} | to_json }}"
+      check_mode: false
+      changed_when: false
+      when: node_network_method == 'dhcp'
+
+    - name: Commit verified changes before the rollback deadline
+      ansible.builtin.shell: |
+        set -eu
+        backup={{ network_backup.path | quote }}
+        exec 9>"$backup/lock"
+        flock 9
+        test ! -e "$backup/rollback-started"
+        systemctl is-active --quiet plank-net-rollback.timer
+        touch "$backup/committed"
+        systemctl stop plank-net-rollback.timer
+      changed_when: true
+      when: network_backup.path is defined

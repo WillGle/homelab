@@ -1,0 +1,31 @@
+---
+- name: Reconcile networking using the legacy Lenovo inputs
+  ansible.builtin.import_playbook: configure-network.yml
+  vars:
+    network_legacy_lenovo: true
+
+- name: Install Lenovo monitoring and hardware packages
+  hosts: pve-lenovo-m920q
+  gather_facts: false
+  tasks:
+    - name: Install missing monitoring and hardware packages
+      ansible.builtin.apt:
+        name:
+          - smartmontools
+          - lm-sensors
+          - nvme-cli
+          - jq
+          - ethtool
+          - curl
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Enable time synchronization and SMART monitoring
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - chrony
+        - smartmontools

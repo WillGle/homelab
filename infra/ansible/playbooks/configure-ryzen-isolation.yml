@@ -1,0 +1,61 @@
+---
+- name: Add an isolated test bridge on Ryzen
+  hosts: pve-hp-ryzen
+  gather_facts: false
+  remote_user: root
+  tasks:
+    - name: Check the node and bridge ownership
+      ansible.builtin.shell: |
+        set -eu
+        test "$(hostname -s)" = pve-hp-ryzen
+        test ! -e /etc/network/interfaces.new
+        grep -Eq '^source[[:space:]]+/etc/network/interfaces\.d/\*[[:space:]]*$' /etc/network/interfaces
+        file=/etc/network/interfaces.d/plank-isolation
+        if [ -e "$file" ]; then
+            cmp -s "$file" - <<'BRIDGE'
+        auto vmbr20
+        iface vmbr20 inet manual
+            bridge-ports none
+            bridge-stp off
+            bridge-fd 0
+        BRIDGE
+        else
+            if ifquery vmbr20 >/dev/null 2>&1 || ip link show dev vmbr20 >/dev/null 2>&1; then
+                echo 'vmbr20 already exists. Review its ownership before adopting it.' >&2
+                exit 1
+            fi
+        fi
+      changed_when: false
+      check_mode: false
+
+    - name: Install persistent bridge configuration
+      ansible.builtin.copy:
+        dest: /etc/network/interfaces.d/plank-isolation
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          auto vmbr20
+          iface vmbr20 inet manual
+              bridge-ports none
+              bridge-stp off
+              bridge-fd 0
+
+    - name: Check if the bridge is present
+      ansible.builtin.stat:
+        path: /sys/class/net/vmbr20/bridge
+      register: isolation_bridge
+
+    - name: Bring up only the isolated bridge
+      ansible.builtin.command: ifup vmbr20
+      when: not isolation_bridge.stat.exists
+
+    - name: Verify the bridge has no physical uplink
+      ansible.builtin.shell: |
+        set -eu
+        test -d /sys/class/net/vmbr20/brif
+        for port in /sys/class/net/vmbr20/brif/*; do
+            test ! -e "$port/device"
+        done
+      changed_when: false
+      when: not ansible_check_mode

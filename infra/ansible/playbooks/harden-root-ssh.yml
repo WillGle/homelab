@@ -1,0 +1,39 @@
+---
+- name: Require key-based root SSH on Mini and Ryzen
+  hosts: vn_hypervisors
+  gather_facts: false
+  serial: 1
+  tasks:
+    - name: Check host identity and confirm key authentication is enabled
+      ansible.builtin.shell: |
+        set -eu
+        test "$(hostname -s)" = {{ inventory_hostname | quote }}
+        /usr/sbin/sshd -T | grep -qx 'pubkeyauthentication yes'
+      changed_when: false
+
+    - name: Install the root SSH policy
+      ansible.builtin.copy:
+        src: security/00-plank-root-key-only.conf
+        dest: /etc/ssh/sshd_config.d/00-plank-root-key-only.conf
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/sbin/sshd -t -f %s
+      register: root_ssh_policy
+
+    - name: Verify the full SSH configuration
+      ansible.builtin.command: /usr/sbin/sshd -t
+      changed_when: false
+
+    - name: Verify the effective root SSH policy
+      ansible.builtin.shell: |
+        set -eu
+        /usr/sbin/sshd -T -C user=root,host=localhost,addr=127.0.0.1 |
+          grep -Eq '^permitrootlogin (without-password|prohibit-password)$'
+      changed_when: false
+
+    - name: Reload SSH when the policy changes
+      ansible.builtin.systemd_service:
+        name: ssh
+        state: reloaded
+      when: root_ssh_policy is changed
