@@ -14,7 +14,7 @@ has learning, concept, task and reference sections. Static checks and
 explicitly targeted live suites share operator entrypoints. A locked tool
 environment and Renovate reduce dependency drift.
 
-Plank adopts the domain and execution boundaries, independently targeted scope,
+Kepler adopts the domain and execution boundaries, independently targeted scope,
 small shared inputs, structured documentation and offline/live test distinction.
 The stack remains Proxmox, Terraform, Ansible, Tailscale, Cloudflare Tunnel and
 existing release mechanisms. Scope selection is explicit and the default

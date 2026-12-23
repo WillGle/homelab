@@ -1,5 +1,21 @@
 # Observability
 
+On 2026-12-11, the operator confirmed receipt of Alertmanager and
+dead-man emails. The inbox showed the Zot stale-scan alert. This
+confirms delivery for those alerts.
+
+On 23 December 2026, a temporary Blackbox Exporter on Ryzen tested
+OpenBranch `/blog` and the Gleworks homepage. Both IPv6 checks failed
+before receiving an HTTP response. Both IPv4 checks returned 200 and
+passed the configured checks. The independent Canada IPv6 blog probe
+also passed. The repository now selects IPv4 on Ryzen and IPv6 in
+Canada. The running Ryzen exporter still uses IPv6.
+
+After the observation period, validate the rendered configuration, save
+the previous file and reload only the Ryzen exporter. Check both
+`probe_success` values and the active alerts. Historical failures will
+remain in the rolling availability windows. Keep that history.
+
 **Purpose and scope.** Owns metrics, logs, probes and alert delivery. Mini
 hosts Prometheus and Grafana on 103. The native IPv6 Canada public read
 probe is **VERIFIED** for bounded samples. The dedicated guest and alerts
@@ -48,7 +64,7 @@ delivery need separate checks.
 Lenovo reached Debian and the Docker Hub registry over native IPv6.
 Package and registry access from the future guest remain to be tested.
 **IMPLEMENTED · configuration. BLOCKED_APPROVAL · deployment.**
-The [Canada Terraform root](../../../infra/terraform/stacks/ca/) plans a
+The [Canada Terraform root](https://github.com/WillGle/homelab/tree/main/infra/terraform/stacks/ca) plans a
 checksum-pinned Debian 13 template and unprivileged `monitoring-ca-01`
 (Lenovo VMID 100, 1 vCPU, 1 GiB RAM and 8 GiB `local-lvm`). An isolated
 plan contains two creates. Read-only Lenovo checks found the ID available,
@@ -62,6 +78,22 @@ and bad samples from an IPv6 TLS fixture and discovered the local
 Alertmanager. A cached 200 and a 200 missing the application marker both
 failed the probe. Restoring the fresh response and marker recovered it.
 Live Lenovo deployment and external alert delivery remain pending.
+
+**Deployed · 2026-12-11.** After the node rebuild, `monitoring-ca-01`
+was created on Lenovo (1 vCPU, 2 GiB RAM, 20 GiB `local-lvm`, IPv6-only
+network) and configured with the v2 shared templates: Prometheus scrapes
+the Lenovo host over its vmbr0 IPv6 address plus the two public blackbox
+probes, because an IPv6-only guest cannot reach the Vietnam hypervisors'
+tailnet IPv4 addresses. Deep Vietnam hypervisor metrics are covered by
+the Ryzen watchman Prometheus on the tailnet. Alert rules filter blackbox
+series by `instance`, not by a `module` label (the exporter does not set
+one). Debian Alertmanager 0.28 cannot dial Cloudflare's implicit-TLS SMTP
+directly, so both alert paths send through a loopback socat relay to
+`smtp.mx.cloudflare.net:465` with the literal `api_token` username. The
+guest was destroyed again later on 2026-12-11 at the operator's request,
+leaving the Canada node empty; the templates and playbooks remain in
+the repo for recreation. Terraform adoption remains pending if the
+guest is ever recreated.
 
 `just configure-ca-monitoring /private/connections.ini` uses the Lenovo
 management connection and Proxmox console. It installs the three services

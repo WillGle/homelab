@@ -32,6 +32,43 @@ authorized production changes.
    and recovery point. Use a fresh plan or the [recovery runbook](recovery.md)
    for rollback after writes or schema changes.
 
+## Reconcile a Proxmox node network
+
+Use the [connection inventory example](https://github.com/WillGle/homelab/blob/main/infra/inventory/connection.example.yml)
+to prepare a private overlay with a verified SSH endpoint, the expected
+`nic0` MAC, DNS settings and any static CIDR and gateway. Keep these
+values and SSH host-key fingerprints in protected recovery records. For
+a replacement, record its new MAC and pin the intended physical port to
+`nic0` using the Proxmox installer or its interface pinning tool at the
+console. Check the new host key through the console before connecting.
+
+The [canonical inventory](https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml) selects
+`vmbr0` over `nic0` with IPv4 DHCP on Mini, static IPv4 on Ryzen and
+static IPv6 on Lenovo. Mini gets its resolver settings from the LAN DHCP
+server, which must advertise the expected search domain and nameservers.
+Ansible manages the static nodes' resolver files. Tailnet enrollment and
+ACLs, upstream router settings and guest networking are separate inputs
+to recovery.
+
+```sh
+just check-network vn pve-mini /private/node-connections.json
+just check-network vn pve-hp-ryzen /private/node-connections.json
+just check-network ca pve-lenovo-m920q /private/node-connections.json
+```
+
+The check parses the proposed interfaces with ifupdown2 and inspects the
+running bridge, default route, DNS, Tailscale and Proxmox services. Review
+each reported file change before applying. Proxmox GUI edits staged in
+`/etc/network/interfaces.new` must be resolved first.
+
+With console access available, run
+`just configure-network <site> <node> <private-connections>` for one
+node at a time. The play saves changed files under `/var/tmp/plank-network.*`,
+arms a three-minute rollback timer and verifies a fresh SSH session and
+running network before canceling the timer. If SSH drops, wait for
+rollback and check the console before retrying. Run the check again
+afterwards and confirm that it reports zero changes.
+
 ## Provision one bare-metal candidate
 
 **IMPLEMENTED · operator-gated native installer.** Use an isolated staging
@@ -44,7 +81,7 @@ inherits placement. Leave deployed names, placement and Terraform addresses
 as they are until acceptance. The on-demand GPU node is outside this workflow.
 
 In a mode-0700 directory outside any Git checkout, copy the synthetic
-[profile](../../../infra/bootstrap/profile.example.toml) and use mode 0600
+[profile](https://github.com/WillGle/homelab/blob/main/infra/bootstrap/profile.example.toml) and use mode 0600
 for every input. From trusted inspection, record the target DMI product
 UUID, boot-only disk WWN or serial, transport and management NIC MAC.
 Record CPU/VT support, available cores/RAM, negotiated speed, workload

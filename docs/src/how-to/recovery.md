@@ -8,7 +8,13 @@ and [backup contract](../concepts/backup-and-dr.md).
 
 ## OpenBranch backup and isolated restore
 
-On an operator-controlled receiver, create a private mode 0700 directory on
+Ryzen runs `kepler-backup.timer` daily at 02:15 Vietnam time.
+Run `python3 infra/rollout/backup_status.py` from the operator checkout.
+Check the last successful dump timestamp and the next timer run.
+Use the [operator checklist](https://github.com/WillGle/homelab/blob/main/infra/rollout/README.md) to verify a
+scheduled point, restore it in isolation or revert to manual captures.
+
+For a manual capture on an operator-controlled receiver, create a private mode 0700 directory on
 an approved filesystem. Check the mount source with `findmnt -T`. Pass the
 known mount and source explicitly. The receiver uses its default SSH key or
 agent and verifies the host key under the `pve-mini` alias. Keep artifacts
@@ -57,8 +63,11 @@ the verified originals, exercises a rolled-back database write, and checks
 the DB-backed public Blog page over loopback. Separately, it restores the
 exact worker image and checks extraction queue startup. The three containers
 share an isolated namespace with no external interface or published port.
-Fixture passwords are local. The rehearsal leaves production secrets and
-gateway unused and removes disposable containers and scratch data.
+Before importing records, the script checks the database network, port
+bindings and temporary data mount. It also checks the web and worker
+network settings. The role dump is sensitive. The restored web and worker
+roles use temporary passwords. The test leaves gateway and mail settings
+unused and removes disposable containers and scratch data.
 For an actual recovery, recover the environment, ingress token and origin
 credentials from the sealed config archives. Reset role passwords by the
 approved credential procedure before permitting application traffic.

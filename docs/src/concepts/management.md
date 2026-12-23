@@ -67,6 +67,6 @@ future application and edge coverage.
 | Proxmox configuration, networking, firewall, HA, replication | Proxmox and operator; observed configuration | Native runtime automation is conditional on reviewed configuration ownership and validation |
 | Tailscale, Caddy and monitoring | Existing platform services and operator configuration | Ansible owns reviewed configuration. Keep PVE and monitoring administration private |
 | Cloudflare DNS and tunnels | Operator-owned edge. Free-only operating policy accepted | Audit account billing separately. Use scoped credentials, independent state and a reviewed plan when adopting edge IaC. [Free-only policy](../decisions/ADR-008-edge-free-only.md) |
-| OpenBranch and other workload releases | Application and operator release workflows | App source and builds stay external. Plank owns approved runtime placement and infrastructure integration |
+| OpenBranch and other workload releases | Application and operator release workflows | App source and builds stay external. Kepler owns approved runtime placement and infrastructure integration |
 | Data retention, application backups and restore | Ansible capture and verification commands. Operator owns execution and retention | Scheduled capture and geographic transfer require approval. Guest archives and application backups are separate inputs |
 | Credentials, SSH endpoints and raw observations | Private operator stores | Keep secrets, state, DHCP observations and sensitive captures outside canonical inventory and document only sanitized evidence |

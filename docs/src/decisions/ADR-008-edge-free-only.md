@@ -1,6 +1,6 @@
 # ADR-008 · Cloudflare Free-only edge
 
-**Decision · ACCEPTED.** Keep every Plank zone and the Workers subscription on
+**Decision · ACCEPTED.** Keep every Kepler zone and the Workers subscription on
 Free. Cloudflare provides supplementary edge services. Incremental recurring
 cost, usage-based billing, paid add-ons and automatic paid upgrades are
 prohibited. Domain registration and renewal fees are excluded. A metered
@@ -34,7 +34,7 @@ Argo and Load Balancing. [Usage-based billing](https://developers.cloudflare.com
 
 OpenBranch uses DNS and Tunnel to reach Caddy in Vietnam. Keep Workers out
 of the production request path and keep critical state and infrastructure
-control in Plank. Canada is the primary independent observer and recovery
+control in Kepler. Canada is the primary independent observer and recovery
 site. Any optional watchdog is scheduled-only, with Worker public routes,
 `workers.dev` and preview URLs disabled. Use a fixed schedule, explicit
 request deadline and bounded retries. Demonstrate deduplication and a cooldown
