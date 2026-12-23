@@ -1,0 +1,12 @@
+[Unit]
+Description=Kepler drawing app tunnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ssh -NT -i /etc/ssh/draw-key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/ssh/draw-known-hosts -o ExitOnForwardFailure=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -R 127.0.0.1:13111:127.0.0.1:8080 draw-relay@GATEWAY_IP
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
