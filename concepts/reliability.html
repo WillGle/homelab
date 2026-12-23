@@ -1,0 +1,333 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Reliability - Kepler — Private Cloud</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-2459343d.css">
+        <link rel="stylesheet" href="../css/chrome-ae938929.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-94aed1f7.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-a2bdccd5.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Kepler — Private Cloud</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/WillGle/homelab" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="reliability-and-production-slo"><a class="header" href="#reliability-and-production-slo">Reliability and production SLO</a></h1>
+<p><strong>Purpose and scope.</strong> Owns the availability model, failure scenarios and RTO/RPO assessment. <strong>PROPOSED</strong> production SLO measurement and recovery expectations, informed by the 2026-11-29 <a href="../overview.html">live inventory</a>. See <a href="backup-and-dr.html">backup objectives</a>, <a href="compute.html#ha-and-quorum-topology">quorum boundaries</a> and <a href="../how-to/recovery.html">recovery steps</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Layer</th><th>Current finding</th><th>Verification needed</th></tr>
+</thead>
+<tbody>
+<tr><td>Site availability</td><td>Vietnam serves active production. Canada is independently administered with a separate uplink. Power and UPS boundaries are UNKNOWN</td><td>Verify actual power, upstream control and isolated site operation</td></tr>
+<tr><td>Host availability</td><td>The only observed connector, Caddy, the SSH relay and OpenBranch 108 share Mini</td><td>Rehearse host loss with a powered and adequately sized survivor</td></tr>
+<tr><td>Compute availability</td><td>No HA service group. The proposed local survivor lacks configured memory headroom</td><td>Measure N+1 with gateway, app, database and recovery overhead and verify fencing under partitions</td></tr>
+<tr><td>Storage availability</td><td>Production persists on a single SATA SSD. There is no native storage replication on current pools</td><td>Prove disk failure recovery and bound growth, replica lag and thin-pool pressure</td></tr>
+<tr><td>Network availability</td><td>VN LAN/router, site Internet and overlay/relay are distinct dependencies. Canada native IPv6 reachability was sampled</td><td>Measure path availability, edge reachability and dependencies under interruption</td></tr>
+<tr><td>Service availability</td><td>Web, worker, PostgreSQL and originals share one production guest. Gateway and reverse forward are required</td><td>Check representative read and write journeys, worker progress and deployment downtime</td></tr>
+<tr><td>End-to-end availability</td><td>Canada verified four bounded public PostgreSQL-backed read samples</td><td>Run independent probes continuously and validate authenticated and stateful journeys</td></tr>
+<tr><td>Data durability</td><td>A current 14:08 UTC point and verified Ryzen copy exist</td><td>Schedule and monitor fresh capture. Rehearse gateway restoration and independent retention</td></tr>
+<tr><td>DR readiness</td><td>Isolated local rehearsal is documented. Site restoration and failback verification UNKNOWN</td><td>Prove Canada restore, independent traffic switch, single writer and return path</td></tr>
+</tbody>
+</table>
+</div>
+<p>The target is <strong>99.9% end-to-end production availability</strong>. Proposed SLI is good external service minutes divided by eligible minutes over a rolling 30-day window. A good minute requires verified HTTPS and the expected read response, with a separate authenticated data-path/readiness journey before asserting full service availability. Count deployment interruption. Track missing samples independently and require sufficient coverage before reporting achievement. A 30-day period allows <strong>43m12s</strong> of downtime at 99.9%. An eight-hour restore target supports disaster recovery but cannot by itself meet that window’s availability budget.</p>
+<p><strong>PARTIAL · 2026-11-29 read series.</strong> Three sampled intervals from 14:13:27 to
+14:15:33 UTC were good, with zero bad samples in that series. Latencies were
+665, 701 and 323 ms. A preceding probe execution failed before issuing an
+HTTP request and represents a measurement gap. Unsampled time remains a
+coverage gap. Continuous 30-day coverage, incident duration and authenticated
+transactions remain unmeasured.</p>
+<p>At 14:48:08 UTC a separate Canada probe returned the expected <code>/blog</code>
+marker with HTTP 200, valid TLS and Cloudflare cache status <code>DYNAMIC</code> in
+698 ms. The production point’s nine artifacts and ten database-to-originals
+references passed verification at 14:47 UTC. The point was 39 minutes old.</p>
+<p>The <a href="../decisions/ADR-008-edge-free-only.html">Free-only edge policy</a> keeps
+Workers and infrastructure email outside the production request path. A
+watchdog failure or quota exhaustion can remove a secondary signal while
+Canada remains the primary observer. Production continues to depend on
+Cloudflare DNS, TLS and Tunnel. Treat that shared edge as a failure domain
+for both sites.</p>
+<h2 id="ingress-failure-domains"><a class="header" href="#ingress-failure-domains">Ingress failure domains</a></h2>
+<p><strong>VERIFIED</strong> links show the observed request path. <strong>PROPOSED</strong> dotted
+links show the free replica and controlled site recovery after prerequisite
+checks. Account-wide connector placement is <strong>UNKNOWN</strong>.</p>
+<pre class="mermaid">flowchart LR
+    CF["Cloudflare edge · shared dependency"] --&gt; CT
+    subgraph VN["Vietnam · shared LAN and uplink"]
+        subgraph M["Mini · common host failure domain"]
+            CT["One observed connector&lt;br/&gt;Four active sessions"] --&gt; C["Caddy and SSH relay · 100"]
+            C --&gt; P["Single active OpenBranch origin · 108"]
+        end
+        subgraph R["Ryzen · PROPOSED"]
+            CT2["Same Tunnel replica"] -.-&gt; C2["Caddy with verified private origin path"]
+        end
+        C2 -.-&gt;|"Same writer"| P
+    end
+    CF -.-&gt;|"Same Tunnel replica after isolated tests"| CT2
+    CF -.-&gt;|"Approved and fenced DNS switch"| CA["Separate Canada Tunnel and restored origin · PROPOSED"]
+</pre>
+
+<p>Four edge sessions on one connector protect against some edge transport
+failures. A second connector can cover connector process or guest loss
+when each configured hostname has a working origin on both replicas.
+That path still depends on the shared VN router, uplink and active writer.
+Test connector loss and distinguish it from an HTTP origin failure, which
+requires its own readiness and recovery checks.</p>
+<p>Geographic recovery uses an approved DNS record change after Canada
+readiness and single-writer fencing are verified. Count detection, operator
+response, fencing, promotion, DNS and edge convergence, and external
+validation toward service downtime. The 43m12s monthly error budget can
+be consumed by one manual recovery. Measure the full sequence before
+crediting it toward the SLO.</p>
+<h2 id="failure-scenario-matrix"><a class="header" href="#failure-scenario-matrix">Failure scenario matrix</a></h2>
+<p><strong>Targets and status.</strong> Each row is a proposed response. “Unknown” means expected elapsed recovery or loss is unmeasured. “Backup age” means the latest consistent usable point, whose actual age is UNKNOWN. The workload backup objectives remain those linked above. Automatic perception or restart listed as a candidate requires verification before credit.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Failure</th><th>Production impact</th><th>Detection</th><th>Recovery / mode</th><th>Required dependencies</th><th>Expected RTO / RPO</th><th>Verification and residual risk</th></tr>
+</thead>
+<tbody>
+<tr><td>Single physical host</td><td>Mini loss removes gateway/app/metrics. Ryzen loss removes local fallback. Lenovo loss removes candidate DR</td><td>External HTTPS, PVE and host checks</td><td>Restore gateway + app on sized survivor, manual. Local HA conditional</td><td>Survivor, archive or replica, credentials, ingress</td><td>Unknown / backup age or measured lag</td><td>Local historical isolated restore only. Shared VN infrastructure and Ryzen capacity constrain recovery</td></tr>
+<tr><td>Physical disk</td><td>Mini SATA removes guest roots. NVMe removes host boot and research volume</td><td>SMART, pool alerts, missing volumes</td><td>Replace and restore, manual</td><td>Compatible disk, intact archived state, restore space</td><td>Unknown / backup age</td><td>SMART sampled only, no destructive drill. Ryzen’s archive and restore share one SSD</td></tr>
+<tr><td>Gateway</td><td>Public route fails while app may run</td><td>External versus local app health</td><td>Rebuild connector, Caddy and reverse path, manual. Service restart policy unverified</td><td>Credentials, route/DNS, working private origin</td><td>Unknown / zero app-data loss expected if origin intact</td><td>Current path checked. Connector redundancy and replacement untested</td></tr>
+<tr><td>Application</td><td>Request or job failures</td><td>App readiness and worker progress</td><td>Restart or roll back an approved artifact, manual initially</td><td>Known digest, compatible DB/schema, rollback evidence</td><td>Unknown / zero expected only if data untouched</td><td>HTTP reachability only. Queue replay and restart behavior unknown</td></tr>
+<tr><td>Database</td><td>Read/write outage or corruption</td><td>DB health, application failure and integrity check</td><td>Recover same instance or restore consistent DB+originals, manual</td><td>Healthy disk or archive, matching app/schema</td><td>Site RTO unknown / backup age if restore needed</td><td>Current point restored on the operator workstation. Rebuilt web served a DB-backed page and the isolated database passed a rolled-back write</td></tr>
+<tr><td>Switch/router</td><td>VN node/guest and outbound connection failure</td><td>Link, gateway probe and external probe</td><td>Repair upstream device or restore in Canada if authorized, manual</td><td>Site access or Canada copy/ingress</td><td>Unknown / zero if repaired in place, else backup age</td><td>Shared LAN observed. Independent switch route unknown</td></tr>
+<tr><td>Internet outage</td><td>Cloudflare cannot reach VN origin</td><td>External HTTPS and independent site connectivity checks</td><td>Restore upstream, or approve DR traffic switch, manual</td><td>Working ISP or alternate origin, edge control</td><td>Unknown / zero if same data survives, else backup age</td><td>Native paths sampled. Alternate uplink unproven</td></tr>
+<tr><td>WAN partition</td><td>Backup transfer and remote monitoring may stop. Witness risk if placed in Canada</td><td>Peer/DERP checks, backup age, quorum status</td><td>Keep one writer, suspend remote promotion until fencing known, manual</td><td>Local control, independent quorum if adopted, stale-copy policy</td><td>Local service target no interruption / off-site staleness grows</td><td>Isolated LAN inference. Combined witness and node-loss scenario untested</td></tr>
+<tr><td>Site power outage</td><td>Loss of one or both local hosts and network</td><td>Independent probe, site power/UPS alert if available</td><td>Restore power or initiate fenced DR, manual</td><td>Power capacity, working Canada copy, admin access</td><td>Unknown / zero if intact, else backup age</td><td>UPS and shared power feeds UNKNOWN</td></tr>
+<tr><td>Complete Vietnam site loss</td><td>Active production unreachable</td><td>Canada-side public and site probes</td><td>Restore in Canada, verify then switch traffic, manual</td><td>Authorized current copy, capacity, key recovery, fence, edge</td><td>Unknown / backup age</td><td>No geographic restore or cutover result</td></tr>
+<tr><td>Complete Canada site loss</td><td>VN expected to serve. Future off-site copy/probe unavailable</td><td>Independent heartbeat and backup age</td><td>Keep VN active, recreate independent copy and monitoring, manual</td><td>Alternate approved storage or rebuilt Canada host</td><td>VN target no downtime / off-site retention gap</td><td>Current placement supports that inference. Prospective DR degraded</td></tr>
+<tr><td>Backup corruption</td><td>Restore point unusable, live service may continue</td><td>Checksum and isolated restore</td><td>Select older verified version, manual</td><td>Independent history and package manifest</td><td>Unknown / age of older verified point</td><td>Current point and Ryzen copy verified. Scheduled retention and geographic independence unverified</td></tr>
+<tr><td>Monitoring failure</td><td>Visibility or notifications lost. Production may remain healthy</td><td>Independent monitoring heartbeat and delivery test</td><td>Restore collector or probe, manual</td><td>Alternate telemetry and notification path</td><td>Unknown monitoring gap / no direct application loss expected</td><td>Mini collector shares failure domain. Independent alerting unverified</td></tr>
+<tr><td>Failed deployment</td><td>Public errors, migration incompatibility or data loss</td><td>External smoke checks, error rates, migration results</td><td>Roll back digest/config or restore data, manual gate</td><td>Known-good version, compatibility and usable backup</td><td>Unknown / zero for safe rollback, else backup age</td><td>Proven production rollback and migration drill UNKNOWN</td></tr>
+</tbody>
+</table>
+</div>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../concepts/observability.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../how-to/discovery.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../concepts/observability.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../how-to/discovery.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-c2a407aa.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../mermaid-eefea253.min.js"></script>
+        <script src="../mermaid-init-ccf746f1.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

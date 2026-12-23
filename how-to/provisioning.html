@@ -1,0 +1,502 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Provision and configure - Kepler — Private Cloud</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-2459343d.css">
+        <link rel="stylesheet" href="../css/chrome-ae938929.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-94aed1f7.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-a2bdccd5.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Kepler — Private Cloud</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/WillGle/homelab" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="provisioning-and-maintenance"><a class="header" href="#provisioning-and-maintenance">Provisioning and maintenance</a></h1>
+<pre class="mermaid">flowchart LR
+    Inventory["Canonical identity and placement"] --&gt; Review["Review guest, ownership and recovery"]
+    Review --&gt; Plan["Scoped plan · private inputs and state"]
+    Plan --&gt; Gate{"Expected actions approved?"}
+    Gate --&gt;|no| Reconcile["Reconcile and replan"]
+    Gate -.-&gt;|approved change| PVE["Provision guest using Terraform"]
+    PVE -.-&gt; Config["Configure approved guest with Ansible"]
+    Config --&gt; Verify["Verify service and backups in Proxmox and externally"]
+    Verify --&gt; Record["Record change and recovery evidence"]
+</pre>
+
+<p>Solid arrows describe review and verification. Dashed arrows require separately
+authorized production changes.</p>
+<ol>
+<li>Identify the guest, host, purpose and data dependencies in the <a href="../reference/workloads.html">workload
+reference</a>. Verify state ownership and backup
+readiness. Follow the <a href="terraform-migration.html">migration procedure</a> for
+existing state. Review guest starts and DNS changes before applying a broader plan.</li>
+<li>Use <code>just plan vn /absolute/path/to/state /absolute/path/to/variables.tfvars</code>
+to review provisions or updates. Exit 2 means changes were found. Review
+each action before authorizing execution in the approved root.</li>
+<li>After separately approving a configuration change, run
+<code>just configure vn &lt;guest&gt; baseline &lt;private-connections&gt;</code> or select
+<code>docker</code> for a Docker-group guest. These recipes target one declared guest and check its remote hostname before changes.
+Verify the SSH host key and confirm the playbook with <code>--list-hosts</code>
+when preparing an equivalent direct invocation.</li>
+<li>Check the guest and services in the Proxmox Web UI, verify routing and
+health externally and record operator, commit, affected guest, timestamps
+and recovery point. Use a fresh plan or the <a href="recovery.html">recovery runbook</a>
+for rollback after writes or schema changes.</li>
+</ol>
+<h2 id="reconcile-a-proxmox-node-network"><a class="header" href="#reconcile-a-proxmox-node-network">Reconcile a Proxmox node network</a></h2>
+<p>Use the <a href="https://github.com/WillGle/homelab/blob/main/infra/inventory/connection.example.yml">connection inventory example</a>
+to prepare a private overlay with a verified SSH endpoint, the expected
+<code>nic0</code> MAC, DNS settings and any static CIDR and gateway. Keep these
+values and SSH host-key fingerprints in protected recovery records. For
+a replacement, record its new MAC and pin the intended physical port to
+<code>nic0</code> using the Proxmox installer or its interface pinning tool at the
+console. Check the new host key through the console before connecting.</p>
+<p>The <a href="https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml">canonical inventory</a> selects
+<code>vmbr0</code> over <code>nic0</code> with IPv4 DHCP on Mini, static IPv4 on Ryzen and
+static IPv6 on Lenovo. Mini gets its resolver settings from the LAN DHCP
+server, which must advertise the expected search domain and nameservers.
+Ansible manages the static nodes’ resolver files. Tailnet enrollment and
+ACLs, upstream router settings and guest networking are separate inputs
+to recovery.</p>
+<pre><code class="language-sh">just check-network vn pve-mini /private/node-connections.json
+just check-network vn pve-hp-ryzen /private/node-connections.json
+just check-network ca pve-lenovo-m920q /private/node-connections.json
+</code></pre>
+<p>The check parses the proposed interfaces with ifupdown2 and inspects the
+running bridge, default route, DNS, Tailscale and Proxmox services. Review
+each reported file change before applying. Proxmox GUI edits staged in
+<code>/etc/network/interfaces.new</code> must be resolved first.</p>
+<p>With console access available, run
+<code>just configure-network &lt;site&gt; &lt;node&gt; &lt;private-connections&gt;</code> for one
+node at a time. The play saves changed files under <code>/var/tmp/plank-network.*</code>,
+arms a three-minute rollback timer and verifies a fresh SSH session and
+running network before canceling the timer. If SSH drops, wait for
+rollback and check the console before retrying. Run the check again
+afterwards and confirm that it reports zero changes.</p>
+<h2 id="provision-one-bare-metal-candidate"><a class="header" href="#provision-one-bare-metal-candidate">Provision one bare-metal candidate</a></h2>
+<p><strong>IMPLEMENTED · operator-gated native installer.</strong> Use an isolated staging
+network and a physical or independently trusted console. Register a unique
+candidate hostname under <code>vn_candidates</code> or <code>ca_candidates</code> in canonical
+inventory, with <code>hardware_lifecycle: candidate</code>, an empty
+<code>hardware_placement</code>, the site as <code>hardware_failure_domain</code>, and the
+intended <code>hardware_role</code>. The candidate can inherit its role before it
+inherits placement. Leave deployed names, placement and Terraform addresses
+as they are until acceptance. The on-demand GPU node is outside this workflow.</p>
+<p>In a mode-0700 directory outside any Git checkout, copy the synthetic
+<a href="https://github.com/WillGle/homelab/blob/main/infra/bootstrap/profile.example.toml">profile</a> and use mode 0600
+for every input. From trusted inspection, record the target DMI product
+UUID, boot-only disk WWN or serial, transport and management NIC MAC.
+Record CPU/VT support, available cores/RAM, negotiated speed, workload
+disks and backend, GPU/IOMMU and verified console access in the protected
+inventory evidence when the role needs them. The inventory profile covers
+the inputs used in installation.</p>
+<p>Supply a JSON array of existing identities with <code>node</code>, <code>address</code> and
+<code>hardware_id</code> per host, covering deployed Proxmox nodes on both sites and
+any concurrently approved candidates. Recheck live cluster nodes, DNS,
+address reservations, the management segment and competing work windows
+before releasing the answer. Reserve the hostname and address. A stale
+export or incomplete reservation review blocks installation. For a
+same-name rebuild, fence the predecessor and retire its identity from the
+live roster under the approved recovery procedure before registration.</p>
+<p>Create a dedicated, passphrase-protected Ed25519 SSH identity and a unique
+high-entropy temporary console password. In <code>credentials.toml</code> set
+<code>bootstrap_ssh_key</code> to the bare public key and <code>root_password_hash</code> to the
+yescrypt hash of the temporary console password. Store the
+password and private SSH key separately. Restrict access to the staging
+network and remove the bootstrap key after the steady-state management
+key has been installed and independently tested. Retire the temporary
+password through the approved credential procedure.</p>
+<pre><code class="language-sh">just validate-profile /private/profile.toml /private/existing-identities.json
+just bootstrap-iso /private/profile.toml /private/existing-identities.json \
+  /private/credentials.toml /private/proxmox-ve_9.2-1.iso /private/bundles
+</code></pre>
+<p>The tooling pins x86-64 PVE ISO 9.2-1 and the assistant package 9.2.9, verifies
+the published ISO SHA-256, validates the answer with the native assistant,
+and writes a private bundle and digest manifest. Keep the generated ISO and
+answer outside Git. The recipe prepares an ISO file. The native tool may
+generate different ISO metadata between builds, so use the manifest from the
+exact bundle being installed. PVE 8.2 introduced automation, 8.3 introduced
+custom partition labels, hashed root passwords and first-boot hooks, and
+8.4 added kebab-case keys. All currently recorded hosts run PVE 9.2, but
+their installed manager versions do not identify their original media or
+test a new join. Re-evaluate the pin and rehearse before using a different
+installer release. <a href="https://pve.proxmox.com/wiki/Automated_Installation">Official guide</a> · <a href="https://enterprise.proxmox.com/iso/SHA256SUMS">Proxmox checksums</a></p>
+<pre class="mermaid">flowchart LR
+    Profile["Register candidate and reserve identity"] --&gt; Prepare["Validate and prepare private bundle"]
+    Prepare --&gt; Boot["Approved console boot in debug mode"]
+    Boot --&gt; Gate{"Exact, blank boot disk&lt;br/&gt;DMI and NIC match?"}
+    Gate --&gt;|no| Stop["Leave answer unavailable"]
+    Gate --&gt;|yes| Ram["Release answer into installer RAM"]
+    Ram --&gt; Native["Native install and first boot"]
+    Native --&gt; Trust["Verify SSH key at console"]
+    Trust --&gt; Config["Ansible candidate checks and SSH"]
+    Config --&gt; Enroll["Review standalone or same-site enrollment"]
+</pre>
+
+<p>After explicit approval for the specific media write and target install:</p>
+<ol>
+<li>Disconnect workload disks and backup devices. Leave only the authorized,
+blank boot disk and read-only installation sources. Verify the bundle
+with <code>sha256sum -c SHA256SUMS</code>. Provide <code>arm-target</code>, <code>match-devices.pl</code>
+and <code>answer.toml</code> on a separate protected read-only source with a label
+such as <code>plank-bundle</code>. The ISO contains the first-boot hook. Keep the
+answer source with the operator.</li>
+<li>Select the automated install entry and append <code>proxmox-debug</code> to the
+kernel arguments. At the pre-installation debug shell, mount the bundle
+source read-only and run:
+<pre><code class="language-sh">/usr/bin/proxmox-low-level-installer dump-env
+/usr/bin/proxmox-low-level-installer dump-udev
+sh /mnt/private/arm-target /mnt/private/answer.toml
+</code></pre>
+The script checks the native candidate list, DMI UUID, unique disk and
+NIC filter matches, disk transport, removable and mounted status, other
+writable internal disks, partitions and on-disk signatures. It brings
+up only the verified candidate NIC in the installer to check carrier. It releases the answer into
+a RAM mount only on success. Leave drive and NIC topology fixed from
+this point through installation. Exit the debug shell to continue after
+the checks pass. Withhold the answer and power off on failure. Booting
+with the deliberately unused partition label requires a successful
+RAM handoff for the documented installation path.</li>
+<li>Unmount approved media before booting the installed system. First boot
+checks the expected node and DMI UUID, fresh installed host identity,
+SSH key material, <code>vmbr0</code> address, default route, resolver and gateway
+reachability. The result marker and host fingerprint are root-only.
+Read the host public key and fingerprint at the trusted console
+(<code>/etc/ssh/ssh_host_ed25519_key.pub</code>, <code>/var/lib/plank-bootstrap/host-key</code>).
+Copy only the key type and base64 key to the private <code>host-key.pub</code>.
+Confirm the fingerprint via the trusted channel before connecting.</li>
+<li>Load the dedicated identity into your SSH agent and run the candidate
+checks before applying the host-local SSH drop-in. Run
+configuration twice in the lab and check that the second application
+reports zero changes. Test a new SSH session using the pinned host key.
+<pre><code class="language-sh">ssh-add /private/bootstrap-ed25519
+just validate-node /private/profile.toml /private/existing-identities.json \
+  /private/host-key.pub /private/bootstrap-ed25519
+just bootstrap-node /private/profile.toml /private/existing-identities.json \
+  /private/host-key.pub /private/bootstrap-ed25519
+</code></pre>
+</li>
+</ol>
+<p>For an interrupted installation, inspect the console and disk state. The
+RAM answer expires with the boot. A partially installed disk will fail blank
+disk checks on retry. Reuse requires a separately approved disposition
+of that exact disk. For a failed first boot inspect
+<code>journalctl -u proxmox-first-boot.service</code> at the console, fix the isolated
+dependency and restart <code>proxmox-first-boot.service</code>. It publishes readiness
+only after success. After success the native service clears its pending flag.
+If validation or Ansible fails, hold the candidate outside placement and
+recheck against the same profile and trusted host key.</p>
+<p>The play verifies time synchronization, installed PVE version and an empty
+standalone node before applying SSH configuration. DNS and the first bridge
+come from the installer. Package repositories and versions, Tailscale
+enrollment, additional bridges/VLANs, storage, mounts, telemetry and backup
+prerequisites remain operator-reviewed per site. Assess local link/VLAN and
+storage support in the references before assigning ownership. Use a narrowly
+scoped Tailscale key on an approved management tag and test ACLs from the
+independent operator host before relying on it. Cluster-owned <code>/etc/pve</code>
+configuration is reconciled through supported Proxmox procedures.</p>
+<p><strong>VERIFIED · 2026-11-30 disposable installation.</strong> The official assistant
+validated the answer and rendered a checksum-verified ISO from pinned stock
+media. An unarmed VM reached the native fetcher and aborted with no answer.
+A separate VM with two SATA disks reporting the same serial was rejected,
+and the RAM answer directory remained empty. The armed VM passed the
+console gate and reached the post-installation shell
+in under three minutes. The virtual disk was then booted via SATA for
+SeaBIOS, which had no NVMe boot entry. The native first-boot unit was active,
+the readiness marker was present, and SSH accepted the key pinned from
+the independent installer console. After the guest synchronized to a
+controller-supplied lab time source, the read-only Ansible check passed.
+The first reconciliation installed the drop-in and reloaded SSH. The
+second reconciliation had zero changes. This used only disposable virtual
+disks and loopback management.</p>
+<h2 id="enroll-or-replace-a-node"><a class="header" href="#enroll-or-replace-a-node">Enroll or replace a node</a></h2>
+<p><strong>PARTIAL · executable candidate checks and operator-run native procedure.</strong>
+Capture each gate in a private change record. Name the site, target,
+predecessor, desired role, protection point and explicit approver.</p>
+<pre class="mermaid">flowchart LR
+    Valid["Candidate identity, bootstrap and SSH verified"] --&gt; Path{"Enrollment path"}
+    Path --&gt;|standalone| Local["Keep host configuration local"]
+    Path --&gt;|same-site member| Peer["Check peer health, votes and storage"]
+    Peer --&gt; Join["Approved native add against trusted peer"]
+    Join --&gt; Sync["Verify pmxcfs membership and quorum"]
+    Local --&gt; Gate["Review placement eligibility"]
+    Sync --&gt; Gate
+</pre>
+
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>Operator action and stop condition</th></tr>
+</thead>
+<tbody>
+<tr><td>New standalone</td><td>Run <code>validate-node</code>, verify direct independent management and leave Corosync unconfigured. Record the node and approved role. Canada stays independent.</td></tr>
+<tr><td>New same-site member</td><td>Use a trusted existing member to check <code>pvecm status</code>, <code>pvecm nodes</code>, <code>pvecm qdevice status</code> where configured, and corroborate with the Web UI. Verify version/package compatibility, bidirectional low-latency dedicated Corosync transport, DNS, MTU, time, votes after join and after a survivor failure, peer API certificate fingerprint, and accessible storage and bridges. Inspect <code>pvesm status</code> and <code>/etc/pve/storage.cfg</code> read-only and confirm node restrictions and storage IDs. The candidate must pass <code>validate-node</code> immediately before joining and contain no guests or prior cluster configuration. Check VMIDs across API scopes. With explicit approval, use the candidate Web UI <strong>Datacenter → Cluster → Join Cluster</strong> and the verified same-site member’s join information. Joining may replace local <code>/etc/pve</code> contents. Check synced node list, quorum and expected votes from both sides before granting placement.</td></tr>
+<tr><td>Planned healthy replacement</td><td>Register a fresh name with the same role. Verify available CPU/RAM, virtualization, shutdown/restart budget, link, storage and backups. Provision and reconcile, then enroll if approved. Evacuate under a separate workload migration approval. Verify service acceptance before asking for retirement approval.</td></tr>
+<tr><td>Failed member replacement</td><td>Fence the old node, storage access, ingress and application writer first. Verify quorum from the surviving side. Hold on lost quorum or conflicting identity. Review failed-member removal separately and enroll a clean candidate using the approved join above. Recover data and workloads in isolation using the <a href="recovery.html">recovery runbook</a>.</td></tr>
+<tr><td>Lost site</td><td>Reconstruct an independent scope from the kit and validated backups. Establish management first. Build a fresh same-site cluster only if approved and needed. Resolve old identities and state before recovery or activation.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Canada never joins a Vietnam cluster. Keep the accelerated worker out of
+vote and required capacity calculations. A change to QDevice or cluster
+membership needs separate approval. Membership material and node identity
+come from native enrollment. If joining fails, stop and collect read-only
+cluster status on both sides. Keep the candidate empty and out of placement
+until an approved recovery or clean rebuild.</p>
+<pre class="mermaid">flowchart TB
+    E["Replacement needed"] --&gt; H{"Predecessor healthy?"}
+    H --&gt;|yes| M["Review native migration or backup restore"]
+    H --&gt;|no| F["Fence predecessor, storage and writer"]
+    F --&gt; R["Restore exact workload and data in isolation"]
+    M --&gt; V["Validate service, ingress and reviewed state plan"]
+    R --&gt; V
+    V --&gt; A["Approve activation where needed"]
+    A --&gt; D["Approve retirement after dependency review"]
+</pre>
+
+<p>For <strong>planned evacuation</strong>, compare QEMU machine/CPU models, CPU flags and
+vendors, passthrough, storage and live-migration support before choosing
+online or offline migration. For LXC, inspect mount points, bind mounts,
+device mappings, UID/GID and downtime needs. If migration is unsuitable,
+verify a fresh backup and use offline restoration with the canonical VMID
+where safe. Record guest, storage, mount, NIC and ingress identity before
+and after. Approve moves individually. Test the application’s reads,
+controlled writes, worker and public ingress before state reconciliation
+and retirement.</p>
+<p>For <strong>failed recovery</strong>, record fence evidence, latest usable point,
+capacity and independent credential retrieval. Restore exact image
+identities, PostgreSQL, originals, gateway and runtime configuration in
+isolation. Validate reads, a controlled write and worker activity. Activate
+one writer and switch ingress only with explicit approval after fencing
+and recovery checks. Treat cluster membership and data consistency as
+independent checks.</p>
+<p>After either native move or restore, follow <a href="terraform-migration.html#hardware-replacement-reconciliation">Terraform reconciliation</a>.
+Review the old host for guests, storage/snapshots, backups, gateway/relay,
+DNS/Tailnet routes, runners, tokens, monitoring and vote dependencies.
+Retain recoverable data until acceptance and explicit retirement approval.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../how-to/discovery.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../how-to/terraform-migration.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../how-to/discovery.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../how-to/terraform-migration.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-c2a407aa.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../mermaid-eefea253.min.js"></script>
+        <script src="../mermaid-init-ccf746f1.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

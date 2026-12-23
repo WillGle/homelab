@@ -1,0 +1,390 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Workloads - Kepler — Private Cloud</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-2459343d.css">
+        <link rel="stylesheet" href="../css/chrome-ae938929.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-94aed1f7.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-a2bdccd5.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Kepler — Private Cloud</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/WillGle/homelab" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="workload-inventory"><a class="header" href="#workload-inventory">Workload inventory</a></h1>
+<p>See the <a href="../inventory/compute.html">inventory of guest allocations</a> for a summary. The checks below have separate dates.</p>
+<p><strong>Purpose and scope.</strong> Owns guest identity, runtime allocation, observed use, environment, placement and operational ownership. <strong>OBSERVED</strong> on 2026-11-29 at 05:04–05:06 UTC via Proxmox API guest list/config/status/day RRD and read-only discovery inside running LXCs; status, allocation, current use and day peaks refreshed 2026-12-10 at 16:05 UTC via the same API GETs (no guest-internal discovery in the refresh). <strong>VERIFIED</strong> ownership scope against checked-out IaC and local Terraform state. See <a href="storage.html#storage-inventory">storage mappings</a>, <a href="../concepts/services.html">service dependencies</a> and <a href="configuration-drift.html">drift</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>VMID / guest</th><th>Physical host / status</th><th>Environment and purpose</th><th>vCPU / RAM GiB / root GiB</th><th>Current CPU% / RAM MiB / root used GiB</th><th>Day RRD peak CPU% / RAM MiB</th><th>IPv4 assignment</th></tr>
+</thead>
+<tbody>
+<tr><td>100 <code>app-gateway-01</code></td><td>Mini / running</td><td>Shared public ingress</td><td>2 / 2 / 16</td><td>0.00 / 58 / 0.92</td><td>0.41 / 60</td><td>static</td></tr>
+<tr><td>102 <code>ci-runner-01</code></td><td>Mini / running</td><td>CI runner host. Runner registration and jobs UNKNOWN</td><td>2 / 3 / 20</td><td>0.00 / 61 / 1.24</td><td>0.31 / 62</td><td>DHCP</td></tr>
+<tr><td>103 <code>monitoring-01</code></td><td>Mini / running</td><td>Shared metrics and dashboards</td><td>2 / 2 / 20</td><td>0.00 / 180 / 2.71</td><td>0.74 / 258</td><td>DHCP</td></tr>
+<tr><td>104 <code>media-music-01</code></td><td>Mini / running</td><td>Media/Navidrome, DOCUMENTED purpose</td><td>1 / 1.5 / 10</td><td>0.00 / 142 / 1.64</td><td>2.15 / 143</td><td>DHCP configured. Live lease UNKNOWN</td></tr>
+<tr><td>106 <code>staging-01</code></td><td>Mini / stopped</td><td>OpenBranch staging</td><td>3 / 4 / 20</td><td>—</td><td>—</td><td>DHCP</td></tr>
+<tr><td>107 <code>openbranch-restore-check</code></td><td>Ryzen / stopped</td><td>Isolated restore check</td><td>3 / 4 / 20</td><td>—</td><td>—</td><td>No guest NIC configured</td></tr>
+<tr><td>108 <code>openbranch-prod</code></td><td>Mini / running</td><td>OpenBranch production</td><td>3 / 6 / 128</td><td>0.00 / 315 / 2.70</td><td>2.36 / 317</td><td>DHCP</td></tr>
+</tbody>
+</table>
+</div>
+<p>The table is the 2026-12-10 16:05 UTC snapshot. Against the 2026-11-29 baseline, 104 changed from stopped to running and 106 from running to stopped; allocations (vCPU, RAM, root disk) are unchanged on every guest, as verified from API config. The VMID 101 and 105 retirements are recorded in <a href="configuration-drift.html">configuration drift</a>. Instantaneous CPU samples rounded to 0.00% at this capture, so day RRD peaks carry the sizing signal; the stopped guests 106 and 107 returned no usable day samples on 2026-12-10 (their 2026-11-29 peaks, 17.71% / 329 MiB and 7.40% / 182 MiB, remain in the earlier baseline). Earlier same-day samples on 2026-12-10 saw 104 and 108 at about 2.4% and 2.1%.</p>
+<p>CPU is the PVE reported fraction ×100. Day peaks are maxima of retained RRD samples, which may represent interval averages. Stopped guests have no current filesystem measurement. Extra volumes and thin block usage belong to <a href="storage.html">storage inventory</a>. Mini guest interfaces use <code>eth0</code> on <code>vmbr0</code>, with no VLAN tags in guest configuration. DHCP reservations are UNKNOWN. No guests on Lenovo and no QEMU VMs on the three queried hosts; both were re-verified on 2026-12-10, when every guest was LXC.</p>
+<p><strong>Allocation against host capacity · 2026-12-10.</strong> Mini’s six guests allocate 13 vCPU, 18,944 MiB (18.5 GiB) RAM and 218 GiB of <code>mini-sata</code> root/<code>/music</code> volume (including 104’s 4 GiB <code>/music</code>) against 4 host threads, 15.50 GiB usable RAM and 218.97 GiB usable <code>mini-sata</code>: RAM allocation is 119% of usable RAM and vCPU allocation 325% of threads, while the five running guests alone allocate 14,848 MiB (14.5 GiB, 93% of usable RAM). Actual use is far below allocation (host 2.44 GiB used / 13.05 GiB available at snapshot; day peak memory used 2.47 GiB), and thin <code>mini-sata</code> usage was 19.66 GiB against 218 GiB provisioned, so reallocation headroom depends on measured peaks and allocated blocks, not virtual sizes. Gateway plus production (100 + 108) allocate 5 vCPU, 8 GiB RAM and 144 GiB root disk. Ryzen allocates 3 vCPU, 4 GiB RAM and 20 GiB <code>local-lvm</code> to the stopped 107 against 6.70 GiB usable RAM (4.71 GiB available at snapshot). Lenovo allocates nothing and had 13.63 GiB available of 15.46 GiB usable. Starting a stopped guest does not change its allocation totals above; it changes only runtime use.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>VMID</th><th>Terraform config/state</th><th>Ansible scope in this repo</th><th>Recovery priority (PROPOSED) and evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>100</td><td>Both</td><td>Baseline</td><td>P0 with 108. Gateway backup/restore UNKNOWN</td></tr>
+<tr><td>102</td><td>Both</td><td>Baseline and Docker</td><td>No runner registered for either repo. Rebuild rehearsal pending</td></tr>
+<tr><td>103</td><td>Both</td><td>Baseline and Docker</td><td>P1, local monitoring and retention/restore UNKNOWN</td></tr>
+<tr><td>104</td><td>Both</td><td>Baseline and Docker</td><td>P2, media-volume restore UNKNOWN</td></tr>
+<tr><td>106</td><td>Operator-owned, adoption rehearsal failed</td><td>Operator runtime with OpenBranch release ownership</td><td>P2, historical staging archive checksum verified on Ryzen</td></tr>
+<tr><td>107</td><td>Neither</td><td>Absent</td><td>Recovery evidence, no live service. See <a href="../concepts/backup-and-dr.html">backup history</a></td></tr>
+<tr><td>108</td><td>Operator-owned, adoption rehearsal failed</td><td>Read-only production backup play. Operator runtime with OpenBranch release ownership</td><td>P0 with 100. Current PostgreSQL, originals and ingress configuration captured and checked</td></tr>
+</tbody>
+</table>
+</div>
+<p>The 14:03 UTC inspection confirmed both 106 and 108 are unprivileged Debian
+containers with 3 vCPU, 512 MiB swap, nesting, keyctl, one DHCP NIC on vmbr0
+and no additional PVE mounts. Each runs a separate Docker Compose project
+with web, worker, a healthy PostgreSQL 16 container and separate database and
+originals volumes. The running image identities matched across environments.
+See the <a href="https://github.com/WillGle/homelab/blob/main/apps/openbranch/README.md">application boundary</a>
+and <a href="../how-to/terraform-migration.html#openbranch-adoption-rehearsal">adoption rehearsal</a>.</p>
+<p>No guest has active Proxmox HA. Individual HA eligibility is UNKNOWN pending the <a href="../concepts/compute.html#ha-and-quorum-topology">compute gates</a>. Specialized-node guest and workload inventory are UNKNOWN.</p>
+<h2 id="resource-allocation-plan"><a class="header" href="#resource-allocation-plan">Resource allocation plan</a></h2>
+<p><strong>Live placement · 2026-12-23 Vietnam time.</strong> Mini runs 100, 102, 103,
+104, 108 and 111. Ryzen runs the restored CT 106 and VM 110. The original
+CT 106 on Mini is stopped and kept for rollback. CT 107 is stopped on
+Ryzen. Lenovo has no guests. Ryzen has 22.4 GiB of usable RAM.</p>
+<p>CI runs on GitHub-hosted runners. The workflow in this repository uses
+<code>ubuntu-24.04</code>. CT 102 is still running on Mini in the current snapshot
+and is a retirement candidate. On 23 December, CT 102 had no Docker
+containers, matching runner units or active runner processes. No .runner
+file was found under /opt, /home, /root or /srv. GitHub reported zero self-hosted runners for both Homelab and
+OpenBranch. The guest had no Docker volumes or user crontabs. The only
+regular unit file directly under /etc/systemd/system was the Proxmox
+certificate service. Terraform sets <code>ci_runner.started = true</code>. An offline plan with
+the Mini public key changed only the started flag. Using the workstation
+key instead requested a replacement. Keep the Mini key and the
+<code>prevent_destroy</code> rule. On 23 December, a targeted plan refreshed over verified TLS
+showed no drift and only one update, setting CT 102’s started flag to
+false. The template was unchanged. The operator discarded the plan
+without applying it. Generate a fresh plan before stopping CT 102 and
+keep the disk for rollback.</p>
+<h3 id="service-map"><a class="header" href="#service-map">Service map</a></h3>
+<p>See <a href="network.html#mini-and-ryzen-service-ports">Mini and Ryzen service ports</a>
+for the live listeners and SSH tunnel ports.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Service</th><th>Node</th><th>vCPU / RAM</th><th>Storage and status</th></tr>
+</thead>
+<tbody>
+<tr><td>Public ingress and static sites · CT 100</td><td>Mini</td><td>2 / 2 GiB</td><td>16 GiB on <code>mini-sata</code>. Caddy, Cloudflare Tunnel and static files share this guest</td></tr>
+<tr><td>OpenBranch production · CT 108</td><td>Mini</td><td>3 / 6 GiB</td><td>128 GiB on <code>mini-sata</code> for the web app, worker, PostgreSQL and originals</td></tr>
+<tr><td>Prometheus and Grafana · CT 103</td><td>Mini</td><td>2 / 2 GiB</td><td>20 GiB on <code>mini-sata</code> for the services and their data</td></tr>
+<tr><td>Music · CT 104</td><td>Mini</td><td>1 / 1.5 GiB</td><td>10 GiB root and 4 GiB <code>/music</code> on <code>mini-sata</code></td></tr>
+<tr><td>OpenBranch staging · CT 106</td><td>Ryzen</td><td>2 / 4 GiB</td><td>Running on 20 GiB of <code>local-lvm</code>. The staging database is healthy and <code>/blog</code> returned HTTP 200</td></tr>
+<tr><td>Other staging tests</td><td>Ryzen</td><td>Share the staging budget</td><td>Use the 860 EVO SSD for short-lived test guests and isolated test data</td></tr>
+<tr><td>OpenCloud, Zot and Forgejo staging · VM 110</td><td>Ryzen</td><td>2 / 4 GiB</td><td>Running on 40 GiB of <code>local-lvm</code>. See the <a href="https://github.com/WillGle/homelab/blob/main/apps/platform-services/README.md#service-map">platform service map</a> for storage, CI and production placement</td></tr>
+<tr><td>Kanidm staging SSO · VM 110</td><td>Ryzen</td><td>Shares VM 110</td><td>Kanidm database on SSD. Forgejo and the separate OpenCloud SSO test use OIDC</td></tr>
+<tr><td>OpenBranch restore check · CT 107</td><td>Ryzen</td><td>3 / 4 GiB</td><td>Existing 20 GiB root on <code>local-lvm</code>. Run for isolated restore checks</td></tr>
+<tr><td>Gateway and production recovery</td><td>Ryzen</td><td>5 / 8 GiB combined</td><td>Keep 160 GiB physically free for the combined 144 GiB guest roots and rehearsal overhead. Pause staging during the first drill</td></tr>
+<tr><td>Independent monitoring</td><td>Lenovo</td><td>1 / 2 GiB</td><td>20 GiB on <code>local-lvm</code> if redeployed. Lenovo currently has no guests</td></tr>
+<tr><td>CI builds and tests</td><td>GitHub Actions</td><td>GitHub-hosted</td><td>No homelab allocation in the target setup</td></tr>
+<tr><td>OpenCloud production</td><td>Mini is the proposed host</td><td>Start with 2 / 2 GiB</td><td>SSD for the app and metadata. The two 500 GB disks are assigned to RAID 1 for file data</td></tr>
+<tr><td>Zot and Forgejo production</td><td>To be decided</td><td>Size after staging tests</td><td>Keep registry blobs, Git repositories and Forgejo’s database on SSD with enough room for growth and backups</td></tr>
+<tr><td>GPU jobs</td><td>On-demand GPU node</td><td>Size after live inventory</td><td>Run only when needed. Keep outside the always-on and recovery budgets</td></tr>
+</tbody>
+</table>
+</div>
+<p>Including Draw, Mini’s running guests have limits of 15.5 GiB and 11 vCPU.
+Stopping CT 102 would reduce the limits to 12.5 GiB and 9 vCPU across
+four physical cores. Adding Drive at its starting allocation would raise
+the memory limit to 14.5 GiB and leave about 1 GiB for the host.
+Check peak RAM and disk use before adding it.</p>
+<p>Ryzen has a shared staging budget of 4 vCPU, 8 GiB RAM and 80 GiB of SSD.
+VM 110 uses 2 vCPU, 4 GiB RAM and a 40 GiB virtual disk. With CT 106 on
+Ryzen, the two guests use the full CPU and RAM budget
+and 60 GiB of the 80 GiB disk budget. Track thin pool usage and keep
+160 GiB physically free for recovery.</p>
+<p>Finish the GitHub Actions CI/CD path, then verify the staging environment
+on Ryzen. Promote a release or configuration revision to Mini production
+only after it passes the <a href="../how-to/deployment.html">staging acceptance checks</a>.</p>
+<h3 id="future-tasks-by-node"><a class="header" href="#future-tasks-by-node">Future tasks by node</a></h3>
+<p>Start with Mini and Ryzen. Set up Lenovo later for monitoring and off-site backups.
+See the <a href="../roadmap.html">infrastructure roadmap</a>. Use the existing staging
+and recovery budgets for test runs. Size any new
+always-on service after testing it with a representative workload.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Roadmap step</th><th>Future task</th><th>Where it runs and what it needs</th><th>Before proceeding</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>Network and disk baseline</td><td>Run Ansible from the operator machine against Mini and Ryzen. Use the private disk identities to match each disk to its role</td><td>Review network differences and verify the 1 TB disk identity and health before mounting it</td></tr>
+<tr><td>1</td><td>Scheduled OpenBranch backups and gateway recovery</td><td>Capture from Mini. Test backup reception and restores on Ryzen. Size backup retention separately from Ryzen’s 160 GiB SSD recovery reserve</td><td>Verify backup age, retention, gateway credentials and a complete restore. The 1 TB USB disk is a candidate if available</td></tr>
+<tr><td>1</td><td>Terraform adoption rehearsal</td><td>Run Terraform from the operator machine or hosted CI against disposable state and isolated targets. Use Ryzen’s staging budget for test guests</td><td>Require a no-change plan before adopting CTs 106 and 108</td></tr>
+<tr><td>2</td><td>CI/CD, staging and rollback</td><td>Build and test on GitHub-hosted runners. Run service and infrastructure acceptance tests on Ryzen within the 4 vCPU / 8 GiB / 80 GiB staging budget. Deploy the tested revision to Mini</td><td>Verify the release and rollback on Ryzen before production promotion</td></tr>
+<tr><td>3</td><td>Local recovery and network tests</td><td>Restore Mini’s gateway and OpenBranch on Ryzen within the 5 vCPU / 8 GiB / 160 GiB recovery budget. Run LAN and storage tests between Mini and Ryzen</td><td>Measure cold start, disk I/O and transfer times. Check switch, power and witness options before choosing a recovery design</td></tr>
+<tr><td>4</td><td>Local HA review</td><td>Mini is the production host. Ryzen is the local recovery candidate. Choose a quorum witness after testing failure scenarios</td><td>Prove N+1 capacity, quorum, fencing and recovery before committing resources to HA</td></tr>
+<tr><td>Later · Canada</td><td>Independent monitoring and alerts</td><td>Use Lenovo’s proposed 1 vCPU / 2 GiB / 20 GiB guest</td><td>Show that an outage alert and a recovery notification reach the operator</td></tr>
+<tr><td>Later · Canada</td><td>Off-site backup</td><td>Store copies on Lenovo. Measure capacity for retention alongside monitoring</td><td>Verify transfer, retention and a restore from a stored copy to an isolated test target</td></tr>
+<tr><td>Parallel</td><td>Grafana access, Cloudflare review and retired or failed routes</td><td>Review Cloudflare from the operator machine. Test route changes on Ryzen, then update Mini’s existing gateway and monitoring guests. Test a second connector on Ryzen after the origin paths work</td><td>Verify private Grafana access and confirm OpenBranch and static sites still work externally</td></tr>
+<tr><td>Parallel</td><td>Drive, RAID 1 and USB placement</td><td>Test Drive on Ryzen within the staging budget. Mini is the proposed production host. The two Mini 500 GB disks are candidates for file storage</td><td>Verify copies of both 500 GB filesystems and choose an independent backup location before creating the mirror</td></tr>
+<tr><td>Parallel</td><td>Specialized compute inventory and GPU jobs</td><td>Inventory the 5600X/MI50 node when available. Use it for on-demand GPU jobs</td><td>Verify disks, GPU, power and workload performance before assigning jobs</td></tr>
+<tr><td>After operational gates</td><td>Bare-metal install and replacement rehearsal</td><td>Build installer media and recovery records on the operator machine. Rehearse on an isolated lab system or a spare node</td><td>Verify unattended install, repeatable configuration and restore from the independent kit</td></tr>
+</tbody>
+</table>
+</div>
+<p>Lenovo has about 141 GiB free in <code>local-lvm</code>. The proposed monitoring
+guest can use up to 20 GiB of that pool. Measure backup size and growth
+before choosing a destination or retention period. On Ryzen, keep
+160 GiB of SSD free for local recovery after staging and backup use.</p>
+<h3 id="drive-and-backup-storage"><a class="header" href="#drive-and-backup-storage">Drive and backup storage</a></h3>
+<p>Test OpenCloud on Ryzen with a small set of files. The two 500 GB USB
+disks on Mini are assigned to RAID 1 for production file data. The
+mirror will provide about 466 GiB before filesystem overhead. Verify
+both disk identities and the backups before creating it. Keep OpenCloud
+metadata, Zot blobs and Forgejo repositories on SSD. Size the production
+guests before choosing their final placement.</p>
+<p>Ryzen detected the unmounted 1 TB USB disk on 23 December. Choose between using it for
+backup on Ryzen or using it for bulk files on Mini with a separate backup
+target. The 160 GB USB disk remains on Mini and can hold temporary data
+that is easy to recreate.</p>
+<p>Review network and disk identity baselines first. Confirm the GitHub
+Actions jobs are covered by hosted runners and review the Terraform plan
+for CT 102. Rehearse recovery with separate
+test data. Record placement and measured headroom after each change.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../reference/storage.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../reference/configuration-drift.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../reference/storage.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../reference/configuration-drift.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-c2a407aa.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../mermaid-eefea253.min.js"></script>
+        <script src="../mermaid-init-ccf746f1.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
