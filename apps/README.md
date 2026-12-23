@@ -7,7 +7,9 @@ identified. The [workload inventory](../docs/src/reference/workloads.md) owns
 observed placement and runtime status.
 
 - [OpenBranch](openbranch/README.md)
+- [Excalidraw](excalidraw/README.md)
 - [Media and music](media-music/README.md)
+- [OpenCloud, Zot and Forgejo](platform-services/README.md)
 
 Ingress, monitoring, backup, Docker host configuration and runner infrastructure
 belong to [the platform](../docs/src/concepts/management.md).

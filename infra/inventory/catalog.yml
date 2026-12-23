@@ -1,0 +1,44 @@
+---
+as_of: '2026-12-11'
+nodes:
+  pve-mini: {model: HP EliteDesk 800 G3, cpu: i5-6500T, threads: 4, ram: 16, usable: 15.5, bridge: vmbr0}
+  pve-hp-ryzen: {model: HP EliteDesk 705 G4, cpu: Ryzen 5 PRO 2400GE, threads: 8, ram: 24, usable: 22.4, bridge: vmbr0}
+  pve-lenovo-m920q: {model: Lenovo M920q, cpu: i5-8500T, threads: 6, ram: 16, usable: 15.46, bridge: vmbr0}
+disks:
+  corsair: {node: pve-mini, model: Corsair Force LS, gib: 223.57, role: mini-sata}
+  samsung128: {node: pve-mini, model: Samsung MZVPW128, gib: 119.24, role: local-lvm}
+  wd160: {node: pve-mini, model: WD1600BEVS, gib: 149.1, role: archive-160 unmounted}
+  wd500: {node: pve-mini, model: WD5000LPCX, gib: 465.76, role: archive-500a unmounted}
+  hitachi: {node: pve-mini, model: HTS545050A7E380, gib: 465.76, role: archive-500b unmounted}
+  evo: {node: pve-hp-ryzen, model: Samsung 860 EVO, gib: 465.76, role: local-lvm}
+  seagate: {node: pve-hp-ryzen, model: ST1000LM024, gib: 931.5, role: backup-1tb present and unmounted}
+  samsung256: {node: pve-lenovo-m920q, model: Samsung MZ7LH256, gib: 238.47, role: local-lvm}
+guests:
+  draw: {disk: corsair, id: 111, type: lxc, state: running, cores: 1, ram: 1, root: 8, network: dhcp, mounts: {/srv/draw: 1}}
+  gateway: {disk: corsair, id: 100, type: lxc, state: running, cores: 2, ram: 2, root: 16, network: static}
+  runner: {disk: corsair, id: 102, type: lxc, state: running, cores: 2, ram: 3, root: 20, network: dhcp}
+  metrics: {disk: corsair, id: 103, type: lxc, state: running, cores: 2, ram: 2, root: 20, network: dhcp}
+  media: {disk: corsair, id: 104, type: lxc, state: running, cores: 1, ram: 1.5, root: 10, network: dhcp, mounts: {/music: 4}}
+  rollback: {disk: corsair, id: 106, type: lxc, state: stopped, cores: 3, ram: 4, root: 20, network: dhcp}
+  stage: {disk: evo, id: 106, type: lxc, state: running, cores: 2, ram: 4, root: 20, network: dhcp}
+  restore: {disk: evo, id: 107, type: lxc, state: stopped, cores: 3, ram: 4, root: 20, network: isolated}
+  production: {disk: corsair, id: 108, type: lxc, state: running, cores: 3, ram: 6, root: 128, network: dhcp}
+  platform: {disk: evo, id: 110, type: qemu, state: running, cores: 2, ram: 4, root: 40, network: unknown}
+services:
+  excalidraw: {target: draw, access: Loopback 8080 via gateway 13111. Public editor at draw.gleworks.io.vn. Drawings stay on the user's device, needs: [ingress]}
+  ingress: {target: gateway, access: Cloudflare Tunnel to Caddy on 80 for static sites and proxy routes. SSH relay on loopback 13080}
+  openbranch: {target: production, access: openbranch.link via relay to loopback 3000. PostgreSQL on Docker 5432, needs: [ingress]}
+  openbranch-stage: {target: stage, access: Loopback 3000}
+  runner: {target: runner, access: SSH 22. No runner registered for Homelab or OpenBranch}
+  grafana: {target: metrics, access: Guest port 3000. Mini also serves 8443 on Tailscale, needs: [prometheus]}
+  prometheus: {target: metrics, access: Loopback 9090}
+  navidrome: {target: media, access: Guest port 4533}
+  music-upload: {target: media, access: Guest port 8080}
+  opencloud-stage: {target: platform, access: SSH to loopback 9431}
+  opencloud-sso: {target: platform, access: SSH to loopback 9441, needs: [kanidm]}
+  forgejo: {target: platform, access: SSH to loopback 3300, needs: [kanidm]}
+  zot: {target: platform, access: SSH to loopback 5050}
+  kanidm: {target: platform, access: SSH to loopback 8443}
+  watchman: {target: pve-hp-ryzen, access: Prometheus and Alertmanager on Tailscale 9090 and 9093}
+  blackbox: {target: pve-hp-ryzen, access: Loopback 9115}
+  smtp-relay: {target: pve-hp-ryzen, access: Loopback 1465}
