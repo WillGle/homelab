@@ -17,6 +17,9 @@ if [[ $1 == vn || -e $2 ]]; then
 fi
 
 umask 077
+if [[ $1 == vn && -z ${SSL_CERT_FILE:-} && -s plank-private/rollout/mini-ca.pem ]]; then
+    export SSL_CERT_FILE="$PWD/plank-private/rollout/mini-ca.pem"
+fi
 state=$(realpath -m -- "$2")
 vars=$(realpath -- "$3")
 plan_options=("-var-file=$vars")

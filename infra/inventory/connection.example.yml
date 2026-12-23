@@ -5,9 +5,22 @@ all:
   hosts:
     pve-mini:
       ansible_host: mini.example.invalid
+      node_network_uplink_mac: '02:00:00:00:00:01'
+      node_network_dns_search: lan.example.invalid
+      node_network_dns_servers: [192.0.2.53, 192.0.2.54]
     pve-hp-ryzen:
       ansible_host: ryzen.example.invalid
+      node_network_uplink_mac: '02:00:00:00:00:02'
+      node_network_address: 192.0.2.20/24
+      node_network_gateway: 192.0.2.1
+      node_network_dns_search: lan.example.invalid
+      node_network_dns_servers: [192.0.2.53]
     pve-lenovo-m920q:
       ansible_host: lenovo.example.invalid
+      node_network_uplink_mac: '02:00:00:00:00:03'
+      node_network_address: '2001:db8::20/64'
+      node_network_gateway: 'fe80::1'
+      node_network_dns_search: lan.example.invalid
+      node_network_dns_servers: ['2001:db8::53']
     app-gateway-01:
       ansible_host: gateway.example.invalid

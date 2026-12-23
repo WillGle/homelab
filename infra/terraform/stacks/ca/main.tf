@@ -37,6 +37,9 @@ resource "proxmox_virtual_environment_download_file" "debian_template" {
   checksum           = "4c0c27ca6ceab5ef0b84db57825a00f26157ef1854bafe97297813e1cbe8ecb8cc9c453cab6b3b0efe1ba193a50c47ece1e41d950e411b8730b835b71e9e754b"
 }
 
+# NOTE: guest is currently provisioned by Ansible
+# (create-ca-monitoring-guest.yml) with these specs; Terraform
+# adoption (import) is pending a trusted API endpoint setup.
 resource "proxmox_virtual_environment_container" "monitoring" {
   description   = "Independent OpenBranch observability - Managed by Terraform"
   node_name     = local.node
@@ -60,13 +63,13 @@ resource "proxmox_virtual_environment_container" "monitoring" {
   }
 
   memory {
-    dedicated = 1024
+    dedicated = 2048
     swap      = 0
   }
 
   disk {
     datastore_id = "local-lvm"
-    size         = 8
+    size         = 20
   }
 
   network_interface {

@@ -46,6 +46,13 @@ case "$action" in
     configure-ca-monitoring)
         play=configure-ca-monitoring
         limit="site_$site:&ca_guests:&monitoring-ca-01"
+        if [[ -n ${4:-} ]]; then
+            if [[ $4 != /* || ! -r $4 ]]; then
+                echo 'Provide an absolute readable private vars file.' >&2
+                exit 2
+            fi
+            options+=(-e "@$4")
+        fi
         ;;
     configure)
         guest=$4
@@ -59,6 +66,64 @@ case "$action" in
             *) echo 'Select baseline or docker.' >&2; exit 2 ;;
         esac
         limit="site_$site:&$group:&$guest"
+        ;;
+    node-monitoring)
+        play=configure-node-monitoring
+        options=(-u root)
+        if [[ -n ${4:-} ]]; then
+            if [[ $4 != /* || ! -r $4 ]]; then
+                echo 'Provide an absolute readable private vars file.' >&2
+                exit 2
+            fi
+            options+=(-e "@$4")
+        fi
+        ;;
+    configure-lenovo-network)
+        play=configure-lenovo-network
+        limit="site_$site:&pve-lenovo-m920q"
+        options=(-u root)
+        if [[ -n ${4:-} ]]; then
+            if [[ $4 != /* || ! -r $4 ]]; then
+                echo 'Provide an absolute readable private vars file.' >&2
+                exit 2
+            fi
+            options+=(-e "@$4")
+        fi
+        ;;
+    check-network|configure-network)
+        node=${4:-}
+        if [[ ! $node =~ ^pve-[a-z0-9][a-z0-9-]*$ ]]; then
+            echo 'Provide a single canonical Proxmox node name.' >&2
+            exit 2
+        fi
+        play=configure-network
+        limit="site_$site:&proxmox:&always_on:&$node"
+        options=(-u root)
+        if [[ $action == check-network ]]; then
+            options+=(--check)
+        fi
+        ;;
+    create-ca-monitoring)
+        play=create-ca-monitoring-guest
+        limit="site_$site:&ca_hypervisors"
+        options=(-u root)
+        ;;
+    watchman)
+        play=configure-watchman-ryzen
+        limit="site_$site:&pve-hp-ryzen"
+        options=(-u root)
+        if [[ -n ${4:-} ]]; then
+            if [[ $4 != /* || ! -r $4 ]]; then
+                echo 'Provide an absolute readable private vars file.' >&2
+                exit 2
+            fi
+            options+=(-e "@$4")
+        fi
+        ;;
+    zot-cve)
+        play=configure-zot-cve
+        limit="site_$site:&pve-hp-ryzen"
+        options=(-u root)
         ;;
     *) echo "Unknown Ansible action '$action'." >&2; exit 2 ;;
 esac

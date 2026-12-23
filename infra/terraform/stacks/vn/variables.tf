@@ -1,6 +1,6 @@
 variable "proxmox_endpoint" {
   type        = string
-  description = "Địa chỉ Web GUI của node-mini1 (ví dụ: https://192.168.1.50:8006/)"
+  description = "HTTPS endpoint matching the Mini certificate"
 }
 
 variable "proxmox_api_token" {
@@ -11,11 +11,16 @@ variable "proxmox_api_token" {
 
 variable "proxmox_insecure" {
   type        = bool
-  default     = true
-  description = "Bỏ qua xác thực SSL tự ký của Proxmox"
+  default     = false
+  description = "TLS verification must stay enabled"
+  nullable    = false
+  validation {
+    condition     = !var.proxmox_insecure
+    error_message = "Trust the Mini CA instead of disabling TLS verification."
+  }
 }
 
 variable "ssh_public_key" {
   type        = string
-  description = "Public SSH key của bạn để bơm vào container để SSH trực tiếp"
+  description = "Existing public key for the managed guests"
 }

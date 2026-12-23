@@ -49,6 +49,8 @@ resource "proxmox_virtual_environment_container" "app_gateway" {
     hostname = local.lxc_guests.app_gateway.hostname
 
     dns {
+      # Proxmox stores one space when this guest has no search suffix.
+      domain  = " "
       servers = ["1.1.1.1", "192.168.1.1"]
     }
 
@@ -101,6 +103,10 @@ resource "proxmox_virtual_environment_container" "ci_runner" {
   node_name    = local.lxc_node
   vm_id        = local.lxc_guests.ci_runner.vmid
   unprivileged = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
 
   initialization {
     hostname = local.lxc_guests.ci_runner.hostname

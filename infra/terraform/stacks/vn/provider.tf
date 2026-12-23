@@ -11,5 +11,5 @@ terraform {
 provider "proxmox" {
   endpoint  = var.proxmox_endpoint
   api_token = var.proxmox_api_token
-  insecure  = var.proxmox_insecure # true nếu dùng self-signed SSL cert
+  insecure  = var.proxmox_insecure
 }
