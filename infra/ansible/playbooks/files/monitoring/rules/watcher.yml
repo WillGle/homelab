@@ -1,0 +1,47 @@
+---
+groups:
+  - name: plank-watcher
+    rules:
+      - alert: PeerPrometheusDown
+        expr: up{job="peer-prometheus"} == 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "Peer Prometheus {{ $labels.instance }} unreachable"
+      - alert: MonitoringBlind
+        expr: absent_over_time(up{job="hypervisor-node"}[5m])
+        labels:
+          severity: page
+        annotations:
+          summary: "No hypervisor scrape samples at all; monitoring may be broken"
+      - alert: AlertmanagerUnreachable
+        expr: up{job="alertmanager"} == 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "Local Alertmanager {{ $labels.instance }} unreachable"
+      - alert: AlertNotificationsFailing
+        expr: >-
+          sum by (instance, integration, receiver, reason)
+          (increase(alertmanager_notifications_failed_total{job="alertmanager"}[15m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alertmanager could not deliver {{ $labels.integration }} notifications"
+          observed: >-
+            About {{ printf "%.0f" $value }} failed attempts in 15 minutes for this channel and error category.
+            Retries count as separate attempts.
+          description: "Some alerts may be delayed or missing."
+          action: >-
+            Open the Alertmanager service logs on the target node for the receiver name and exact error. For email,
+            check the SMTP relay and its upstream connection before checking credentials.
+      - alert: PrometheusRuleFailures
+        expr: sum(increase(prometheus_rule_evaluation_failures_total[15m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus rule evaluation failing"

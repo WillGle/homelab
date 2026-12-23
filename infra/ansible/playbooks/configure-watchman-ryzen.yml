@@ -1,0 +1,212 @@
+---
+- name: Configure the Ryzen host-level watchman Prometheus and Alertmanager
+  hosts: pve-hp-ryzen
+  gather_facts: false
+  vars:
+    watchman_listen_ip: "{{ hostvars[inventory_hostname].ansible_host }}"
+    peer_prometheus_targets: []
+    smtp_relay_enabled: true
+  tasks:
+    - name: Require a private tailnet endpoint
+      ansible.builtin.assert:
+        that:
+          - watchman_listen_ip is defined
+          - watchman_listen_ip | trim | length > 0
+
+    - name: Install monitoring packages
+      ansible.builtin.apt:
+        name:
+          - prometheus
+          - prometheus-alertmanager
+          - prometheus-blackbox-exporter
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure rules directory exists
+      ansible.builtin.file:
+        path: /etc/prometheus/rules
+        state: directory
+        mode: "0755"
+
+    - name: Copy shared monitoring rules
+      ansible.builtin.copy:
+        src: "monitoring/rules/{{ item }}"
+        dest: "/etc/prometheus/rules/{{ item }}"
+        mode: "0644"
+        validate: /usr/bin/promtool check rules %s
+      loop:
+        - host.yml
+        - services.yml
+        - watcher.yml
+        - backup.yml
+      notify: Restart watchman Prometheus
+
+    - name: Install SMTP relay package
+      when: smtp_relay_enabled
+      ansible.builtin.apt:
+        name: socat
+        state: present
+
+    - name: Install SMTP relay unit
+      when: smtp_relay_enabled
+      ansible.builtin.copy:
+        src: monitoring/systemd/plank-smtp-relay.service
+        dest: /etc/systemd/system/plank-smtp-relay.service
+        mode: "0644"
+      notify: Restart SMTP relay
+
+    - name: Enable SMTP relay service
+      when: smtp_relay_enabled
+      ansible.builtin.systemd_service:
+        name: plank-smtp-relay
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: Render Prometheus configuration
+      ansible.builtin.template:
+        src: monitoring/prometheus.yml.j2
+        dest: /etc/prometheus/prometheus.yml
+        mode: "0640"
+        group: prometheus
+        validate: /usr/bin/promtool check config %s
+      vars:
+        blackbox_enabled: true
+        monitoring_listen_address: "{{ watchman_listen_ip }}"
+        monitoring_alertmanager_target: "{{ watchman_listen_ip }}:9093"
+      notify: Restart watchman Prometheus
+
+    - name: Install the Alertmanager email template
+      ansible.builtin.copy:
+        src: monitoring/templates/plank-email.tmpl
+        dest: /etc/prometheus/plank-email.tmpl
+        owner: root
+        group: prometheus
+        mode: "0640"
+      notify: Restart watchman Alertmanager
+
+    - name: Render private Grafana links in alert emails
+      ansible.builtin.template:
+        src: monitoring/plank-email-links.tmpl.j2
+        dest: /etc/prometheus/plank-email-links.tmpl
+        owner: root
+        group: prometheus
+        mode: "0640"
+      notify: Restart watchman Alertmanager
+
+    - name: Render Alertmanager configuration
+      ansible.builtin.template:
+        src: monitoring/alertmanager.yml.j2
+        dest: /etc/prometheus/alertmanager.yml
+        mode: "0640"
+        group: prometheus
+        validate: /usr/bin/amtool check-config %s
+      vars:
+        alert_smtp_smarthost: "{{ '127.0.0.1:1465' if smtp_relay_enabled else '' }}"
+      notify: Restart watchman Alertmanager
+
+    - name: Install Alertmanager SMTP password
+      when: (alert_smtp_host | default('')) | length > 0
+      ansible.builtin.copy:
+        content: "{{ alert_smtp_password }}"
+        dest: /etc/prometheus/alertmanager-smtp-password
+        owner: root
+        group: prometheus
+        mode: "0640"
+      no_log: true
+      notify: Restart watchman Alertmanager
+
+    - name: Render blackbox configuration
+      vars:
+        probe_ip_protocol: ip4
+      ansible.builtin.template:
+        src: monitoring/blackbox.yml.j2
+        dest: /etc/prometheus/blackbox.yml
+        mode: "0640"
+        group: prometheus
+        validate: /usr/bin/prometheus-blackbox-exporter --config.file=%s --config.check
+      notify: Restart watchman blackbox
+
+    - name: Ensure watchman data directories exist
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: prometheus
+        group: prometheus
+        mode: "0755"
+      loop:
+        - {path: /var/lib/prometheus/watchman}
+        - {path: /var/lib/alertmanager/watchman}
+
+    - name: Set service arguments
+      ansible.builtin.copy:
+        content: |
+          ARGS="{{ item.args }}"
+        dest: "/etc/default/{{ item.name }}"
+        mode: "0644"
+      loop:
+        - name: prometheus
+          args: >-
+            --config.file=/etc/prometheus/prometheus.yml
+            --storage.tsdb.path=/var/lib/prometheus/watchman/
+            --storage.tsdb.retention.time=15d
+            --storage.tsdb.retention.size=512MB
+            --web.listen-address={{ watchman_listen_ip }}:9090
+        - name: prometheus-alertmanager
+          args: >-
+            --config.file=/etc/prometheus/alertmanager.yml
+            --storage.path=/var/lib/alertmanager/watchman
+            --web.listen-address={{ watchman_listen_ip }}:9093
+            --cluster.listen-address= --data.retention=120h
+        - name: prometheus-blackbox-exporter
+          args: >-
+            --config.file=/etc/prometheus/blackbox.yml
+            --web.listen-address=127.0.0.1:9115
+      notify: Restart watchman Prometheus
+
+    - name: Enable monitoring services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - prometheus
+        - prometheus-alertmanager
+        - prometheus-blackbox-exporter
+
+    - name: Flush handlers before readiness checks
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify local readiness endpoints
+      ansible.builtin.uri:
+        url: "{{ item }}"
+        use_proxy: false
+        timeout: 5
+      loop:
+        - http://127.0.0.1:9115/metrics
+        - http://{{ watchman_listen_ip }}:9093/-/ready
+        - http://{{ watchman_listen_ip }}:9090/-/ready
+      register: watchman_ready
+      retries: 6
+      delay: 3
+      until: watchman_ready.status == 200
+
+  handlers:
+    - name: Restart watchman Prometheus
+      ansible.builtin.systemd_service:
+        name: prometheus
+        state: restarted
+    - name: Restart watchman Alertmanager
+      ansible.builtin.systemd_service:
+        name: prometheus-alertmanager
+        state: restarted
+    - name: Restart SMTP relay
+      ansible.builtin.systemd_service:
+        name: plank-smtp-relay
+        state: restarted
+        daemon_reload: true
+    - name: Restart watchman blackbox
+      ansible.builtin.systemd_service:
+        name: prometheus-blackbox-exporter
+        state: restarted

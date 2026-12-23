@@ -1,0 +1,61 @@
+---
+groups:
+  - name: plank-host
+    rules:
+      - alert: NodeDown
+        expr: up{job="hypervisor-node"} == 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "Hypervisor {{ $labels.hostname }} ({{ $labels.site }}) unreachable"
+      - alert: HostMemoryExhausted
+        expr: |
+          node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.02
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "Host {{ $labels.hostname }} has under 2% memory available"
+      - alert: HostMemoryPressure
+        expr: |
+          node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.05
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host {{ $labels.hostname }} memory pressure"
+      - alert: HostDiskSpaceLow
+        expr: |
+          node_filesystem_avail_bytes{mountpoint="/", fstype!~"tmpfs|overlay"}
+          / node_filesystem_size_bytes{mountpoint="/", fstype!~"tmpfs|overlay"}
+          < 0.10
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host {{ $labels.hostname }} root filesystem below 10% free"
+      - alert: SmartHealthFailed
+        expr: smartctl_device_smart_status == 0
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "SMART health failing on {{ $labels.hostname }} dev {{ $labels.device }}"
+      - alert: SmartScrapeMissing
+        expr: absent_over_time(smartctl_device_smart_status[15m])
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No SMART metrics from {{ $labels.hostname }}"
+      - alert: NetworkErrorsIncreasing
+        expr: |
+          sum by (hostname) (rate(node_network_transmit_errs_total[5m]))
+          + sum by (hostname) (rate(node_network_receive_errs_total[5m]))
+          > 0.01
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Network errors increasing on {{ $labels.hostname }}"

@@ -1,0 +1,28 @@
+{
+  "status": "firing",
+  "groupLabels": {
+    "alertname": "OpenBranchBurnFast"
+  },
+  "commonLabels": {
+    "severity": "page",
+    "instance": "https://openbranch.link/blog"
+  },
+  "externalURL": "https://alertmanager.example.invalid",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "OpenBranchBurnFast",
+        "severity": "page",
+        "instance": "https://openbranch.link/blog"
+      },
+      "annotations": {
+        "summary": "OpenBranch failed repeated availability checks",
+        "description": "Check the public read probe and the OpenBranch service."
+      },
+      "startsAt": "2026-12-11T02:16:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "https://prometheus.example.invalid/alerts"
+    }
+  ]
+}

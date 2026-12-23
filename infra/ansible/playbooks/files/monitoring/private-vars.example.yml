@@ -1,0 +1,17 @@
+---
+# Copy this file OUTSIDE the repository (e.g. under plank-private/) and fill
+# real values. Never commit the filled copy. Pass it as the optional vars
+# argument: just configure-nodes vn /absolute/connections.ini /absolute/vars.yml
+deadman_enabled: true
+deadman_url: https://plank-deadman.REPLACE_ACCOUNT_SUBDOMAIN.workers.dev
+deadman_tokens_dir: /absolute/path/to/private/deadman-tokens
+
+# Alertmanager email receiver (Cloudflare Email Sending). Leave
+# alert_smtp_host empty to render a local-only receiver instead.
+alert_smtp_host: smtp.mx.cloudflare.net
+alert_smtp_port: 465
+# SMTP username is the literal string "api_token" (fixed in the template).
+# The password is a Cloudflare API token with Email Sending: Edit permission.
+alert_smtp_password: REPLACE_EMAIL_SENDING_TOKEN
+alert_email_from: REPLACE_SENDER_ADDRESS
+alert_email_to: REPLACE_VERIFIED_DESTINATION

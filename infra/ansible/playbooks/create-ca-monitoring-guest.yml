@@ -1,0 +1,86 @@
+---
+- name: Create the Canada monitoring guest on Lenovo if absent
+  hosts: ca_hypervisors
+  gather_facts: false
+  vars:
+    guest_vmid: 100
+    guest_hostname: monitoring-ca-01
+    template_file: debian-13-standard_13.6-1_amd64.tar.zst
+    template_url: "https://download.proxmox.com/images/system/debian-13-standard_13.6-1_amd64.tar.zst"
+    template_sha512: "4c0c27ca6ceab5ef0b84db57825a00f26157ef1854bafe97297813e1cbe8ecb8cc9c453cab6b3b0efe\
+      1ba193a50c47ece1e41d950e411b8730b835b71e9e754b"
+  tasks:
+    - name: Check whether the guest already exists
+      ansible.builtin.raw: "pct status {{ guest_vmid }}"
+      register: guest_status
+      changed_when: false
+      failed_when: false
+
+    - name: Check template availability in local storage
+      ansible.builtin.raw: "pvesm list local --content vztmpl | grep -q {{ template_file }}"
+      register: template_present
+      changed_when: false
+      failed_when: false
+
+    # PVE 9 has no `pvesm download` command and the Canada node has no
+    # direct route to every upstream, so the pinned template is fetched
+    # on the controller (checksum-verified) and copied into local storage.
+    - name: Ensure template staging directory on controller
+      when: template_present.rc != 0
+      ansible.builtin.file:
+        path: /tmp/opencode/template-staging
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Download pinned Debian template on controller
+      when: template_present.rc != 0
+      ansible.builtin.get_url:
+        url: "{{ template_url }}"
+        dest: "/tmp/opencode/template-staging/{{ template_file }}"
+        checksum: "sha512:{{ template_sha512 }}"
+        mode: "0644"
+      delegate_to: localhost
+      run_once: true
+
+    # Ansible's copy module truncated this file over the tailnet path
+    # (checksum mismatch, twice); plain scp transferred it cleanly.
+    - name: Copy Debian template into Lenovo local storage cache via scp
+      when: template_present.rc != 0
+      ansible.builtin.raw: >-
+        scp -o BatchMode=yes -o ConnectTimeout=15
+        /tmp/opencode/template-staging/{{ template_file }}
+        root@{{ hostvars[inventory_hostname].ansible_host }}:/var/lib/vz/template/cache/{{ template_file }}
+      delegate_to: localhost
+      changed_when: true
+
+    - name: Verify copied template checksum
+      when: template_present.rc != 0
+      ansible.builtin.raw: >-
+        test "$(sha512sum /var/lib/vz/template/cache/{{ template_file }} | cut -d' ' -f1)"
+        = "{{ template_sha512 }}"
+      changed_when: false
+
+    - name: Create monitoring guest with codified specs
+      ansible.builtin.raw: >-
+        pct create {{ guest_vmid }} local:vztmpl/{{ template_file }}
+        -hostname {{ guest_hostname }} -cores 1 -memory 2048 -swap 0
+        -rootfs local-lvm:20 -net0 name=eth0,bridge=vmbr0,ip6=auto
+        -unprivileged 1 -onboot 1
+        -description "Independent OpenBranch observability"
+      when: guest_status.rc != 0
+
+    - name: Start guest if not running
+      ansible.builtin.raw: "pct status {{ guest_vmid }} | grep -q running || pct start {{ guest_vmid }}"
+      changed_when: true
+
+    - name: Verify guest hostname
+      ansible.builtin.raw: "pct exec {{ guest_vmid }} -- hostname"
+      changed_when: false
+      register: guest_hostname_check
+
+    - name: Assert guest identity
+      ansible.builtin.assert:
+        that:
+          - guest_hostname_check.stdout | trim == guest_hostname

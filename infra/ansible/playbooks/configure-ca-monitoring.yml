@@ -10,6 +10,9 @@
     ansible_paramiko_pty: false
     ansible_paramiko_host_key_checking: true
     proxmox_vmid: "{{ vmid }}"
+    monitoring_v2: false
+    smtp_relay_enabled: false
+    peer_prometheus_targets: []
     monitoring_services:
       - name: prometheus-blackbox-exporter
         args: --config.file=/etc/prometheus/blackbox.yml --web.listen-address=127.0.0.1:9115
@@ -34,6 +37,7 @@
       ansible.builtin.raw: |
         set -eu
         test "$(hostname -s)" = {{ inventory_hostname | quote }}
+        printf 'Acquire::ForceIPv6 "true";\n' > /etc/apt/apt.conf.d/99-force-ipv6
         if ! command -v python3 >/dev/null; then
             apt-get -o Acquire::ForceIPv6=true update
             apt-get -o Acquire::ForceIPv6=true install -y --no-install-recommends python3
@@ -62,6 +66,75 @@
         cache_valid_time: 3600
         policy_rc_d: 101
 
+    # The guest is IPv6-only, so it cannot reach VN hypervisors on their
+    # tailnet IPv4 addresses. Joining the tailnet in userspace mode gives
+    # the guest a tailnet IPv4 (outbound scrapes work without a tun device
+    # inside the unprivileged container).
+    - name: Add Tailscale apt repository in guest (v2)
+      when: monitoring_v2 and (tailscale_authkey | default('')) | length > 0
+      ansible.builtin.raw: |
+        install -d /usr/share/keyrings
+        curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg -o /usr/share/keyrings/tailscale-archive-keyring.gpg
+        printf 'deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian trixie main\n' >\
+          /etc/apt/sources.list.d/tailscale.list
+        apt-get update
+      changed_when: false
+
+    - name: Install Tailscale in guest (v2)
+      when: monitoring_v2 and (tailscale_authkey | default('')) | length > 0
+      ansible.builtin.apt:
+        name: tailscale
+        state: present
+
+    - name: Join tailnet as monitoring-ca-01 (v2)
+      when: monitoring_v2 and (tailscale_authkey | default('')) | length > 0
+      ansible.builtin.raw: |
+        tailscale status --json | grep -q '"BackendState": "Running"' ||\
+          tailscale up --authkey={{ tailscale_authkey }} --hostname=monitoring-ca-01 \
+          --accept-dns=false --tun=userspace-networking --timeout=90s
+      no_log: true
+      changed_when: false
+
+    - name: Reset hypervisor scrape targets when guest joins tailnet (v2)
+      when: monitoring_v2 and (tailscale_authkey | default('')) | length > 0
+      ansible.builtin.set_fact:
+        hypervisor_targets: []
+
+    - name: Accumulate tailnet hypervisor scrape targets (v2)
+      when: monitoring_v2 and (tailscale_authkey | default('')) | length > 0 and item in groups['always_on']
+      ansible.builtin.set_fact:
+        hypervisor_targets: >-
+          {{ hypervisor_targets + [{'hostname': item, 'site': ('vn' if item in groups['site_vn'] else 'ca'),
+          'base': hostvars[item].ansible_host}] }}
+      loop: "{{ groups['proxmox'] }}"
+
+    - name: Limit scrape targets to Lenovo host over IPv6 without tailnet (v2)
+      when: monitoring_v2 and (tailscale_authkey | default('')) | length == 0
+      ansible.builtin.set_fact:
+        hypervisor_targets:
+          - hostname: pve-lenovo-m920q
+            site: ca
+            base: "{{ lenovo_ipv6_address.split('/')[0] }}"
+
+    # Debian's prometheus unit uses DynamicUser=user namespacing, which an
+    # unprivileged LXC cannot set up (exit 217/USER). Pin the system user.
+    - name: Ensure Prometheus systemd override directory exists
+      ansible.builtin.file:
+        path: /etc/systemd/system/prometheus.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Allow Prometheus system user in unprivileged guest
+      ansible.builtin.copy:
+        content: |
+          [Service]
+          User=prometheus
+          DynamicUser=no
+          PrivateUsers=no
+        dest: /etc/systemd/system/prometheus.service.d/override.conf
+        mode: "0644"
+      notify: Restart private monitoring components
+
     - name: Configure production read alerts and monitoring components
       ansible.builtin.copy:
         src: "ca-monitoring/{{ item.file }}"
@@ -83,7 +156,132 @@
         - file: prometheus.yml
           destination: prometheus.yml
           validate: /usr/bin/promtool check config %s
+      when: not monitoring_v2
       notify: Restart private monitoring components
+
+    - name: Ensure shared rules directory exists (v2)
+      when: monitoring_v2
+      ansible.builtin.file:
+        path: /etc/prometheus/rules
+        state: directory
+        mode: "0755"
+
+    - name: Copy shared monitoring rules (v2)
+      when: monitoring_v2
+      ansible.builtin.copy:
+        src: "monitoring/rules/{{ item }}"
+        dest: "/etc/prometheus/rules/{{ item }}"
+        mode: "0644"
+        validate: /usr/bin/promtool check rules %s
+      loop:
+        - host.yml
+        - services.yml
+        - watcher.yml
+        - backup.yml
+      notify: Restart private monitoring components
+
+    - name: Render shared blackbox configuration (v2)
+      when: monitoring_v2
+      vars:
+        probe_ip_protocol: ip6
+      ansible.builtin.template:
+        src: monitoring/blackbox.yml.j2
+        dest: /etc/prometheus/blackbox.yml
+        owner: root
+        group: prometheus
+        mode: "0640"
+        validate: /usr/bin/prometheus-blackbox-exporter --config.file=%s --config.check
+      notify: Restart private monitoring components
+
+    - name: Render Prometheus configuration (v2)
+      when: monitoring_v2
+      ansible.builtin.template:
+        src: monitoring/prometheus.yml.j2
+        dest: /etc/prometheus/prometheus.yml
+        owner: root
+        group: prometheus
+        mode: "0640"
+        validate: /usr/bin/promtool check config %s
+      vars:
+        blackbox_enabled: true
+      notify: Restart private monitoring components
+
+    - name: Install SMTP relay package (v2)
+      when: monitoring_v2 and smtp_relay_enabled
+      ansible.builtin.apt:
+        name: socat
+        state: present
+
+    - name: Install SMTP relay unit (v2)
+      when: monitoring_v2 and smtp_relay_enabled
+      ansible.builtin.copy:
+        src: monitoring/systemd/plank-smtp-relay.service
+        dest: /etc/systemd/system/plank-smtp-relay.service
+        mode: "0644"
+      notify: Restart SMTP relay (v2)
+
+    - name: Enable SMTP relay service (v2)
+      when: monitoring_v2 and smtp_relay_enabled
+      ansible.builtin.systemd_service:
+        name: plank-smtp-relay
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: Install the Alertmanager email template
+      when: monitoring_v2
+      ansible.builtin.copy:
+        src: monitoring/templates/plank-email.tmpl
+        dest: /etc/prometheus/plank-email.tmpl
+        owner: root
+        group: prometheus
+        mode: "0640"
+      notify: Restart private monitoring components
+
+    - name: Render private Grafana links in alert emails
+      when: monitoring_v2
+      ansible.builtin.template:
+        src: monitoring/plank-email-links.tmpl.j2
+        dest: /etc/prometheus/plank-email-links.tmpl
+        owner: root
+        group: prometheus
+        mode: "0640"
+      notify: Restart private monitoring components
+
+    - name: Render Alertmanager configuration (v2)
+      when: monitoring_v2
+      ansible.builtin.template:
+        src: monitoring/alertmanager.yml.j2
+        dest: /etc/prometheus/alertmanager.yml
+        owner: root
+        group: prometheus
+        mode: "0640"
+        validate: /usr/bin/amtool check-config %s
+      vars:
+        alert_smtp_smarthost: "{{ '127.0.0.1:1465' if smtp_relay_enabled else '' }}"
+      notify: Restart private monitoring components
+
+    - name: Install Alertmanager SMTP password (v2)
+      when: monitoring_v2 and (alert_smtp_host | default('')) | length > 0
+      ansible.builtin.copy:
+        content: "{{ alert_smtp_password }}"
+        dest: /etc/prometheus/alertmanager-smtp-password
+        owner: root
+        group: prometheus
+        mode: "0640"
+      no_log: true
+      notify: Restart private monitoring components
+
+    - name: Ensure monitoring data directories exist
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: prometheus
+        group: prometheus
+        mode: "0755"
+      loop:
+        - {path: /var/lib/prometheus/metrics2}
+        - {path: /var/lib/alertmanager}
 
     - name: Set private listeners and storage bounds
       ansible.builtin.copy:
@@ -121,18 +319,38 @@
       until: monitoring_ready.status == 200
 
     - name: Verify an ingested production sample over native IPv6
+      when: not monitoring_v2
       ansible.builtin.uri:
         url: 'http://127.0.0.1:9090/api/v1/query?query=probe_success%7Bjob%3D%22openbranch_public%22%7D'
         use_proxy: false
         timeout: 5
       register: monitoring_sample
-      retries: 18
+      retries: 36
       delay: 5
       until: >-
         monitoring_sample.json.data.result | length == 1
         and monitoring_sample.json.data.result[0].value[1] == '1'
 
+    - name: Verify an ingested production sample over native IPv6 (v2)
+      when: monitoring_v2
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:9090/api/v1/query?query=probe_success%7Bjob%3D%22blackbox-public%\
+          22%2Cinstance%3D%22https%3A%2F%2Fopenbranch.link%2Fblog%22%7D"
+        use_proxy: false
+        timeout: 5
+      register: monitoring_sample_v2
+      retries: 36
+      delay: 5
+      until: >-
+        monitoring_sample_v2.json.data.result | length == 1
+        and monitoring_sample_v2.json.data.result[0].value[1] == '1'
+
   handlers:
+    - name: Restart SMTP relay (v2)
+      ansible.builtin.systemd_service:
+        name: plank-smtp-relay
+        state: restarted
+        daemon_reload: true
     - name: Restart private monitoring components
       ansible.builtin.systemd_service:
         name: "{{ item.name }}"

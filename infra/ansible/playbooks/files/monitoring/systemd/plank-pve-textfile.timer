@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Proxmox textfile collector every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=5s
+Unit=plank-pve-textfile.service
+
+[Install]
+WantedBy=timers.target

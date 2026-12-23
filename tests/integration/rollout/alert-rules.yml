@@ -1,0 +1,152 @@
+---
+rule_files:
+  - ../../../infra/ansible/playbooks/files/monitoring/rules/backup.yml
+  - ../../../infra/ansible/playbooks/files/monitoring/rules/zot-cve.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 119m
+        alertname: OpenBranchBackupTimerMissing
+        exp_alerts: []
+      - eval_time: 120m
+        alertname: OpenBranchBackupTimerMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: >-
+                The OpenBranch backup status has been missing for two hours.
+              action: "Check the timer and exporter on Ryzen."
+              recovered: "OpenBranch backup alert cleared"
+  - interval: 1m
+    input_series:
+      - series: 'kepler_openbranch_backup_success'
+        values: '0 1 1'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: OpenBranchCaptureFailed
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: "OpenBranch backup failed"
+              action: >-
+                Check the kepler-backup service log on Ryzen. Keep the
+                previous copy until the next restore passes.
+              recovered: "OpenBranch backup alert cleared"
+      - eval_time: 1m
+        alertname: OpenBranchCaptureFailed
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'plank_backup_point_timestamp_seconds'
+        values: '0+0x1442 86580'
+    alert_rule_test:
+      - eval_time: 1440m
+        alertname: BackupPointTooOld
+        exp_alerts: []
+      - eval_time: 1441m
+        alertname: BackupPointTooOld
+        exp_alerts: []
+      - eval_time: 1442m
+        alertname: BackupPointTooOld
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: "OpenBranch backup is over 24 hours old"
+              action: >-
+                Check the backup timer on Ryzen and verify the latest recovery
+                point.
+              recovered: "OpenBranch backup alert cleared"
+      - eval_time: 1443m
+        alertname: BackupPointTooOld
+        exp_alerts: []
+  - interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 119m
+        alertname: BackupPointMetricMissing
+        exp_alerts: []
+      - eval_time: 120m
+        alertname: BackupPointMetricMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "OpenBranch backup time is missing"
+              action: "Check the backup timestamp and node exporter on Ryzen."
+              recovered: "OpenBranch backup alert cleared"
+
+  - interval: 1m
+    input_series:
+      - series: 'plank_zot_scanned_images{hostname="pve-hp-ryzen"}'
+        values: '0+0x10 1'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: RegistryNoTagsScanned
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: RegistryNoTagsScanned
+        exp_alerts:
+          - exp_labels:
+              hostname: pve-hp-ryzen
+              severity: warning
+            exp_annotations:
+              summary: "Zot scanned zero image tags"
+              action: >-
+                Check the registry inventory and the scanner account
+                permissions.
+              recovered: "Zot is scanning tagged images again"
+      - eval_time: 11m
+        alertname: RegistryNoTagsScanned
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: >-
+          plank_zot_scan_success_timestamp_seconds{hostname="pve-hp-ryzen"}
+        values: '0+0x41 2520'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: RegistryCVEScanStale
+        exp_alerts: []
+      - eval_time: 41m
+        alertname: RegistryCVEScanStale
+        exp_alerts:
+          - exp_labels:
+              hostname: pve-hp-ryzen
+              severity: warning
+            exp_annotations:
+              summary: "Zot scan results are missing or over 30 minutes old"
+              action: >-
+                Check the scanner timer on Ryzen and the registry on VM 110.
+              recovered: "Zot scan results are current again"
+      - eval_time: 42m
+        alertname: RegistryCVEScanStale
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: >-
+          plank_zot_critical_cve{hostname="pve-hp-ryzen",image="d:v1",cve="test"}
+        values: '1 stale'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: RegistryCriticalCVE
+        exp_alerts:
+          - exp_labels:
+              hostname: pve-hp-ryzen
+              severity: page
+              image: d:v1
+              cve: test
+            exp_annotations:
+              summary: "Critical vulnerability in d:v1"
+              observed: "test was reported by Zot."
+              action: >-
+                Pause promotion. Check the affected digest and scan the
+                replacement.
+              recovered: "The critical finding cleared from the registry scan"
+      - eval_time: 1m
+        alertname: RegistryCriticalCVE
+        exp_alerts: []

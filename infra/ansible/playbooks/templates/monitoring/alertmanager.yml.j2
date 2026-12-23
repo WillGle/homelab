@@ -1,0 +1,55 @@
+---
+route:
+  receiver: {{ 'email-main' if alert_smtp_host is defined and alert_smtp_host else 'local' }}
+  group_by: [alertname, hostname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - job="kepler-drill"
+      receiver: {{ 'email-main' if alert_smtp_host is defined and alert_smtp_host else 'local' }}
+      group_wait: 10s
+      group_interval: 20s
+    - matchers:
+        - severity="page"
+      receiver: {{ 'email-main' if alert_smtp_host is defined and alert_smtp_host else 'local' }}
+      repeat_interval: 1h
+
+{% if alert_smtp_host is defined and alert_smtp_host %}
+templates:
+  - /etc/prometheus/plank-email.tmpl
+  - /etc/prometheus/plank-email-links.tmpl
+{% endif %}
+
+inhibit_rules:
+  - source_matchers:
+      - alertname="NodeDown"
+      - severity="page"
+    target_matchers:
+      - severity="warning"
+    equal: [hostname]
+
+receivers:
+  - name: local
+{% if alert_smtp_host is defined and alert_smtp_host %}
+  - name: email-main
+    email_configs:
+      - send_resolved: true
+        headers:
+          Subject: '{% raw %}{{ template "plank.email.subject" . }}{% endraw %}'
+        html: '{% raw %}{{ template "plank.email.html" . }}{% endraw %}'
+        to: '{{ alert_email_to }}'
+        from: '{{ alert_email_from }}'
+        smarthost: '{{ alert_smtp_smarthost if alert_smtp_smarthost is defined and alert_smtp_smarthost else alert_smtp_host ~ ':' ~ (alert_smtp_port | default(465)) }}'
+        # Cloudflare SMTP: username is the literal string "api_token";
+        # the password file contains an Email Sending: Edit API token.
+        # Cloudflare offers only implicit TLS on port 465 (no STARTTLS).
+        # Debian's Alertmanager 0.28 cannot dial that directly, so plays
+        # point smarthost at a loopback socat relay (see
+        # monitoring/systemd/plank-smtp-relay.service) with require_tls
+        # false; newer Alertmanager auto-detects implicit TLS on 465.
+        auth_username: 'api_token'
+        auth_password_file: /etc/prometheus/alertmanager-smtp-password
+        require_tls: false
+{% endif %}

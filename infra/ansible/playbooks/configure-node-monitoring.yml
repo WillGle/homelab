@@ -1,0 +1,197 @@
+---
+- name: Install node/PVE exporters and optional dead-man heartbeat on hypervisors
+  hosts: proxmox:&always_on
+  gather_facts: false
+  vars:
+    smartctl_exporter_enabled: "{{ inventory_hostname in groups['site_ca'] }}"
+    node_exporter_ca_ipv6: ""
+    deadman_enabled: false
+    deadman_url: ""
+    deadman_tokens_dir: ""
+  tasks:
+    - name: Require a private tailnet endpoint
+      ansible.builtin.assert:
+        that:
+          - hostvars[inventory_hostname].ansible_host is defined
+          - hostvars[inventory_hostname].ansible_host | trim | length > 0
+
+    - name: Install node_exporter package
+      ansible.builtin.apt:
+        name: prometheus-node-exporter
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        policy_rc_d: 101
+
+    - name: Ensure textfile collector directory exists
+      ansible.builtin.file:
+        path: /var/lib/prometheus/node-exporter
+        state: directory
+        mode: "0755"
+
+    - name: Ensure plank config and library directories exist
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        mode: "{{ item.mode }}"
+      loop:
+        - {path: /usr/local/lib/plank, mode: "0755"}
+        - {path: /etc/plank, mode: "0700"}
+
+    # Canada uses the tailnet. Set node_exporter_ca_ipv6 for a local IPv6 scraper.
+    - name: Configure node_exporter listen address and textfile directory
+      ansible.builtin.copy:
+        content: >-
+          ARGS="{% if inventory_hostname in groups['site_ca'] %}--web.listen-address={{
+          hostvars[inventory_hostname].ansible_host }}:9100{% if node_exporter_ca_ipv6 %} --web.listen-address=[{{
+          node_exporter_ca_ipv6 }}]:9100{% endif %} {% endif
+          %}--collector.textfile.directory=/var/lib/prometheus/node-exporter"
+        dest: /etc/default/prometheus-node-exporter
+        mode: "0644"
+      notify: Restart node_exporter
+
+    - name: Enable Node Exporter
+      ansible.builtin.systemd_service:
+        name: prometheus-node-exporter
+        enabled: true
+        state: started
+
+    - name: Install PVE textfile collector
+      ansible.builtin.copy:
+        src: monitoring/pve-textfile-collector.sh
+        dest: /usr/local/lib/plank/pve-textfile-collector.sh
+        mode: "0755"
+
+    - name: Install collector systemd units
+      ansible.builtin.copy:
+        src: "monitoring/systemd/{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        mode: "0644"
+      loop:
+        - plank-pve-textfile.service
+        - plank-pve-textfile.timer
+
+    - name: Enable collector timer and collect once
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+        daemon_reload: true
+      loop:
+        - plank-pve-textfile.timer
+
+    - name: Run collector once
+      ansible.builtin.service:
+        name: plank-pve-textfile.service
+        state: started
+      changed_when: false
+
+    # Stage the pinned binary on the controller (hosts may have no direct
+    # GitHub route), then copy it to each host's staging path.
+    - name: Ensure smartctl staging directory on controller
+      when: smartctl_exporter_enabled
+      ansible.builtin.file:
+        path: /tmp/opencode/smartctl-staging
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Download smartctl exporter tarball on controller
+      when: smartctl_exporter_enabled
+      ansible.builtin.get_url:
+        url: "https://github.com/prometheus-community/smartctl_exporter/releases/download/v0.14.\
+          0/smartctl_exporter-0.14.0.linux-amd64.tar.gz"
+        dest: /tmp/opencode/smartctl-staging/smartctl_exporter-0.14.0.linux-amd64.tar.gz
+        checksum: "sha256:875983cd27affc5a682401930e5a8eea3f06c325fe6d6a7228c5547d882685b3"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Extract staged smartctl exporter on controller
+      when: smartctl_exporter_enabled
+      ansible.builtin.unarchive:
+        src: /tmp/opencode/smartctl-staging/smartctl_exporter-0.14.0.linux-amd64.tar.gz
+        dest: /tmp/opencode/smartctl-staging
+        creates: /tmp/opencode/smartctl-staging/smartctl_exporter-0.14.0.linux-amd64/smartctl_exporter
+      delegate_to: localhost
+      run_once: true
+
+    - name: Copy staged smartctl exporter binary to host
+      when: smartctl_exporter_enabled
+      ansible.builtin.copy:
+        src: /tmp/opencode/smartctl-staging/smartctl_exporter-0.14.0.linux-amd64/smartctl_exporter
+        dest: /usr/local/lib/plank/smartctl_exporter.staged
+        mode: "0755"
+
+    - name: Install smartctl exporter installer script
+      when: smartctl_exporter_enabled
+      ansible.builtin.copy:
+        src: monitoring/install-smartctl-exporter.sh
+        dest: /usr/local/lib/plank/install-smartctl-exporter.sh
+        mode: "0755"
+
+    # Idempotent in the script: hosts that already run the pinned binary
+    # with a unit (e.g. pve-mini) are left unchanged.
+    - name: Run smartctl exporter installer
+      when: smartctl_exporter_enabled
+      ansible.builtin.command:
+        cmd: /usr/local/lib/plank/install-smartctl-exporter.sh
+      environment:
+        SMARTCTL_LISTEN: >-
+          {{ (hostvars[inventory_hostname].ansible_host ~ ':9633') if inventory_hostname in groups['site_ca']
+          else ':9633' }}
+        SMARTCTL_LISTEN_FLAGS: >-
+          {{ ('--web.listen-address=' ~ hostvars[inventory_hostname].ansible_host ~ ':9633' ~ (('
+          --web.listen-address=[' ~ node_exporter_ca_ipv6 ~ ']:9633') if node_exporter_ca_ipv6 else '')) if
+          inventory_hostname in groups['site_ca'] else '--web.listen-address=:9633' }}
+        SMARTCTL_BINARY_SRC: /usr/local/lib/plank/smartctl_exporter.staged
+      changed_when: false
+
+    - name: Require dead-man settings when enabled
+      when: deadman_enabled
+      ansible.builtin.assert:
+        that:
+          - deadman_url | length > 0
+          - deadman_tokens_dir | length > 0
+
+    - name: Install dead-man heartbeat config
+      when: deadman_enabled
+      ansible.builtin.copy:
+        content: |
+          DEADMAN_URL={{ deadman_url }}
+          DEADMAN_NODE={{ inventory_hostname }}
+          DEADMAN_TOKEN={{ lookup('ansible.builtin.file', deadman_tokens_dir + '/' + inventory_hostname + '.token') | trim }}
+        dest: /etc/plank/deadman.env
+        mode: "0600"
+      no_log: true
+
+    - name: Install dead-man heartbeat units
+      when: deadman_enabled
+      ansible.builtin.copy:
+        src: "monitoring/systemd/{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        mode: "0644"
+      loop:
+        - plank-deadman-heartbeat.service
+        - plank-deadman-heartbeat.timer
+
+    - name: Install heartbeat script
+      when: deadman_enabled
+      ansible.builtin.copy:
+        src: monitoring/deadman-heartbeat.sh
+        dest: /usr/local/lib/plank/deadman-heartbeat.sh
+        mode: "0755"
+
+    - name: Enable dead-man heartbeat timer
+      when: deadman_enabled
+      ansible.builtin.systemd_service:
+        name: plank-deadman-heartbeat.timer
+        enabled: true
+        state: started
+        daemon_reload: true
+
+  handlers:
+    - name: Restart node_exporter
+      ansible.builtin.systemd_service:
+        name: prometheus-node-exporter
+        state: restarted

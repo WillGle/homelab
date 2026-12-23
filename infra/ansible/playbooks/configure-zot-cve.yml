@@ -1,0 +1,94 @@
+---
+- name: Collect Zot CVEs through the Ryzen monitoring stack
+  hosts: pve-hp-ryzen
+  gather_facts: false
+  tasks:
+    - name: Check Ryzen hostname
+      ansible.builtin.command: hostname -s
+      register: zot_host
+      changed_when: false
+      failed_when: zot_host.stdout != inventory_hostname
+
+    - name: Verify that VM 110 is reachable from Proxmox
+      ansible.builtin.command: qm guest cmd 110 ping
+      changed_when: false
+
+    - name: Install the Zot scan script
+      ansible.builtin.copy:
+        src: ../../../apps/platform-services/zot-cve.py
+        dest: /usr/local/lib/plank/zot-cve.py
+        mode: "0755"
+
+    - name: Install Zot rules
+      ansible.builtin.copy:
+        src: monitoring/rules/zot-cve.yml
+        dest: /etc/prometheus/rules/zot-cve.yml
+        mode: "0644"
+        validate: /usr/bin/promtool check rules %s
+      notify: Restart Prometheus
+
+    - name: Point Prometheus at the tailnet Alertmanager listener
+      ansible.builtin.replace:
+        path: /etc/prometheus/prometheus.yml
+        regexp: "^( +)- targets: \\['127\\.0\\.0\\.1:9093'\\]$"
+        replace: "\\1- targets: ['{{ ansible_host }}:9093']"
+        after: '(?m:^alerting:)'
+        before: '(?m:^scrape_configs:)'
+        validate: /usr/bin/promtool check config %s
+      notify: Restart Prometheus
+
+    - name: Create Watchman service drop-in directories
+      ansible.builtin.file:
+        path: /etc/systemd/system/{{ item }}.service.d
+        state: directory
+        mode: "0755"
+      loop: [prometheus, prometheus-alertmanager]
+
+    - name: Retry Watchman services if the tailnet address is late at boot
+      ansible.builtin.copy:
+        src: monitoring/systemd/watchman-tailnet.conf
+        dest: /etc/systemd/system/{{ item }}.service.d/plank-tailnet.conf
+        mode: "0644"
+      loop: [prometheus, prometheus-alertmanager]
+      notify: Restart Watchman
+
+    - name: Install scan service and timer
+      ansible.builtin.copy:
+        src: monitoring/systemd/{{ item }}
+        dest: /etc/systemd/system/{{ item }}
+        mode: "0644"
+      loop: [plank-zot-cve.service, plank-zot-cve.timer]
+
+    - name: Apply Watchman updates
+      ansible.builtin.meta: flush_handlers
+
+    - name: Start the scheduled scan timer
+      ansible.builtin.systemd_service:
+        name: plank-zot-cve.timer
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    - name: Check Prometheus and Alertmanager readiness
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}:{{ item }}/-/ready"
+        use_proxy: false
+      loop: [9090, 9093]
+      register: zot_cve_ready
+      until: zot_cve_ready.status == 200
+      retries: 6
+      delay: 3
+
+  handlers:
+    - name: Restart Watchman
+      ansible.builtin.systemd_service:
+        name: prometheus-alertmanager
+        state: restarted
+        daemon_reload: true
+      notify: Restart Prometheus
+
+    - name: Restart Prometheus
+      ansible.builtin.systemd_service:
+        name: prometheus
+        state: restarted
+        daemon_reload: true

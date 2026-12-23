@@ -1,0 +1,39 @@
+{{ define "plank.email.title" -}}
+{{- if eq .CommonLabels.job "kepler-drill" -}}
+  {{- if eq .Status "resolved" }}Backup test complete{{ else }}Backup alert test{{ end -}}
+{{- else if eq .Status "resolved" -}}
+  {{- or .CommonAnnotations.recovered (printf "Resolved · %s" (or .CommonAnnotations.summary .GroupLabels.alertname)) -}}
+{{- else -}}
+  {{- or .CommonAnnotations.summary .GroupLabels.alertname -}}
+{{- end -}}
+{{- end }}
+{{ define "plank.email.subject" -}}
+[{{ if eq .CommonLabels.job "kepler-drill" }}TEST{{ else if eq .Status "resolved" }}RECOVERED{{ else if eq .CommonLabels.severity "page" }}ACTION NEEDED{{ else }}WARNING{{ end }}] {{ template "plank.email.title" . }}{{ with .CommonLabels.hostname }} · {{ . }}{{ end }}
+{{- end }}
+{{ define "plank.email.dashboard" }}{{ end }}
+{{ define "plank.email.alerts" }}{{ end }}
+{{ define "plank.email.time" }}{{ (.UTC.Add 25200000000000).Format "02 Jan 2006, 15:04" }} ICT{{ end }}
+{{ define "plank.email.html" -}}
+<!doctype html><html lang="en"><body style="margin:0;background:#f3f5f7;font:16px/1.5 Arial,sans-serif;color:#19283c">
+<table role="presentation" width="100%" cellspacing="0"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="100%" cellspacing="0" style="max-width:590px;background:white;border-top:5px solid {{ if eq .Status "resolved" }}#08765d{{ else if eq .CommonLabels.job "kepler-drill" }}#365c92{{ else }}#b14127{{ end }}">
+<tr><td style="padding:24px 24px 8px">
+<div style="font-size:13px;color:#455a76">Kepler · {{ if eq .Status "resolved" }}Recovered{{ else if eq .CommonLabels.job "kepler-drill" }}Test{{ else if eq .CommonLabels.severity "page" }}Action needed{{ else }}Warning{{ end }}</div>
+<h1 style="font-size:22px;margin:6px 0">{{ template "plank.email.title" . }}</h1>
+{{ if eq .CommonLabels.job "kepler-drill" }}No action needed. This test does not affect customer traffic.{{ end }}
+</td></tr>
+{{ range .Alerts }}
+<tr><td style="padding:8px 24px 18px">
+{{ if and (ne .Labels.job "kepler-drill") (ne .Status "resolved") }}
+{{ if not $.CommonAnnotations.summary }}<strong>{{ .Annotations.summary }}</strong><br>{{ end }}
+{{ with .Annotations.observed }}{{ . }}<br>{{ end }}
+{{ with or .Annotations.action .Annotations.description }}{{ . }}{{ else }}Check the affected service in Grafana.{{ end }}
+{{ else if and (ne .Labels.job "kepler-drill") (eq .Status "resolved") }}The alert has cleared.{{ end }}
+<p style="color:#455a76;font-size:14px;margin-bottom:0">{{ with or .Labels.hostname .Labels.instance }}{{ . }}<br>{{ end }}
+Started {{ template "plank.email.time" .StartsAt }}{{ if eq .Status "resolved" }}<br>Recovered {{ template "plank.email.time" .EndsAt }}{{ end }}</p>
+{{ with .Annotations.runbook_url }}<a href="{{ . }}">Recovery steps</a>{{ end }}
+{{ with .Annotations.dashboard_url }}<a href="{{ . }}">Service dashboard</a>{{ end }}
+</td></tr>{{ end }}
+<tr><td style="padding:16px 24px;border-top:1px solid #e5e7eb">{{ template "plank.email.dashboard" . }}{{ template "plank.email.alerts" . }}</td></tr>
+</table></td></tr></table></body></html>
+{{- end }}

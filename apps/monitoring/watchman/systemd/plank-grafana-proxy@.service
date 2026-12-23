@@ -1,0 +1,15 @@
+[Unit]
+Description=Kepler Grafana proxy for %i
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+EnvironmentFile=/etc/plank/grafana-%i.env
+ExecStart=/usr/bin/socat ${LISTENER} ${UPSTREAM}
+DynamicUser=yes
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=3s
+
+[Install]
+WantedBy=multi-user.target

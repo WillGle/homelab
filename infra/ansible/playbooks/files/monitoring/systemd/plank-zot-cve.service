@@ -1,0 +1,7 @@
+[Unit]
+Description=Collect Critical CVEs from the staging Zot registry
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/plank/zot-cve.py
+TimeoutStartSec=5min

@@ -1,0 +1,11 @@
+---
+apiVersion: 1
+providers:
+  - name: plank-watchman
+    orgId: 1
+    folder: Kepler
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/plank-watchman-dashboards

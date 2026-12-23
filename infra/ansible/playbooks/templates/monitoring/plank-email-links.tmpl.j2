@@ -1,0 +1,9 @@
+{% if alert_grafana_url | default('') %}
+{% set grafana = alert_grafana_url | regex_replace('/+$', '') %}
+{% raw %}{{ define "plank.email.dashboard" }}{% endraw %}
+<a style="color:#1758a0;font-weight:bold" href="{{ grafana | e }}/d/plank-alert-triage">View dashboard</a> ·
+{% raw %}{{ end }}
+{{ define "plank.email.alerts" }}{% endraw %}
+<a style="color:#1758a0" href="{{ grafana | e }}/alerting/list">View all alerts in Grafana</a>
+{% raw %}{{ end }}{% endraw %}
+{% endif %}

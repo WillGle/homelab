@@ -1,0 +1,57 @@
+---
+groups:
+  - name: plank-recording
+    rules:
+      - record: job:probe_success:avg_5m
+        expr: avg_over_time(probe_success{job="blackbox-public"}[5m])
+      - record: slo:openbranch_availability:ratio_5m
+        expr: avg_over_time(probe_success{job="blackbox-public", instance="https://openbranch.link/blog"}[5m])
+  - name: plank-services
+    rules:
+      - alert: OpenBranchPublicReadFailed
+        expr: probe_success{job="blackbox-public", instance="https://openbranch.link/blog"} == 0
+        for: 3m
+        labels:
+          severity: page
+        annotations:
+          summary: "The OpenBranch blog failed public checks for 3 minutes"
+      - alert: OpenBranchBurnFast
+        expr: |
+          avg_over_time(probe_success{job="blackbox-public", instance="https://openbranch.link/blog"}[1h]) < 0.9856
+          and
+          avg_over_time(probe_success{job="blackbox-public", instance="https://openbranch.link/blog"}[5m]) < 0.9856
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "OpenBranch failed repeated availability checks in the last hour"
+      - alert: OpenBranchBurnSlow
+        expr: |
+          avg_over_time(probe_success{job="blackbox-public", instance="https://openbranch.link/blog"}[6h]) < 0.994
+          and
+          avg_over_time(probe_success{job="blackbox-public", instance="https://openbranch.link/blog"}[30m]) < 0.994
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "OpenBranch availability dropped over the last 6 hours"
+      - alert: OpenBranchProbeMissing
+        expr: absent_over_time(probe_success{job="blackbox-public", instance="https://openbranch.link/blog"}[4m])
+        labels:
+          severity: warning
+        annotations:
+          summary: "OpenBranch monitoring has no recent samples"
+      - alert: GleworksSiteDown
+        expr: probe_success{job="blackbox-public", instance="https://gleworks.io.vn/"} == 0
+        for: 3m
+        labels:
+          severity: page
+        annotations:
+          summary: "Public gleworks.io.vn failing from this vantage point"
+      - alert: CertificateExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificate for {{ $labels.instance }} expires within 14 days"

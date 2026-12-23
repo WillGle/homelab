@@ -1,0 +1,7 @@
+[Unit]
+Description=Collect Proxmox metrics for node_exporter textfile collector
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/plank/pve-textfile-collector.sh

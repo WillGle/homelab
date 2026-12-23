@@ -1,0 +1,33 @@
+---
+groups:
+  - name: plank-zot-cve
+    rules:
+      - alert: RegistryCriticalCVE
+        expr: plank_zot_critical_cve{hostname="pve-hp-ryzen"} == 1
+        labels:
+          severity: page
+        annotations:
+          summary: "Critical vulnerability in {{ $labels.image }}"
+          observed: "{{ $labels.cve }} was reported by Zot."
+          action: "Pause promotion. Check the affected digest and scan the replacement."
+          recovered: "The critical finding cleared from the registry scan"
+      - alert: RegistryCVEScanStale
+        expr: |
+          (time() - plank_zot_scan_success_timestamp_seconds{hostname="pve-hp-ryzen"} > 1800)
+          or absent(plank_zot_scan_success_timestamp_seconds{hostname="pve-hp-ryzen"})
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Zot scan results are missing or over 30 minutes old"
+          action: "Check the scanner timer on Ryzen and the registry on VM 110."
+          recovered: "Zot scan results are current again"
+      - alert: RegistryNoTagsScanned
+        expr: plank_zot_scanned_images{hostname="pve-hp-ryzen"} == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Zot scanned zero image tags"
+          action: "Check the registry inventory and the scanner account permissions."
+          recovered: "Zot is scanning tagged images again"

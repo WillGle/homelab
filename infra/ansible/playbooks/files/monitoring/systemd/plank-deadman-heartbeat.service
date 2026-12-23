@@ -1,0 +1,8 @@
+[Unit]
+Description=POST heartbeat to Cloudflare dead-man Worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/plank/deadman-heartbeat.sh

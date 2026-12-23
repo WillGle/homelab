@@ -1,0 +1,28 @@
+name = "plank-deadman"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "plank-deadman"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Non-secret configuration. Replace placeholders before deploy.
+# Secrets (wrangler secret put): TOKEN_SHA256_PVE_MINI,
+# TOKEN_SHA256_PVE_HP_RYZEN, TOKEN_SHA256_PVE_LENOVO_M920Q.
+# CF_API_TOKEN is only needed for the REST fallback when no send_email
+# binding is present; the binding below is the primary send path.
+# ALERT_TO is passed at deploy time (--var), never committed here.
+[vars]
+NODE_NAMES = "pve-mini,pve-hp-ryzen,pve-lenovo-m920q"
+ALERT_AFTER_MINUTES = "15"
+ALERT_REPEAT_MINUTES = "60"
+ALERT_FROM = "deadman@mail.gleworks.io.vn"
+ALERT_TO = ""
+CF_ACCOUNT_ID = "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID"
+
+[[send_email]]
+name = "EMAIL"

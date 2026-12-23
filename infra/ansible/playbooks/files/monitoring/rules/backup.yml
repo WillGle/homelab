@@ -1,0 +1,39 @@
+---
+groups:
+  - name: plank-backup
+    rules:
+      - alert: BackupPointTooOld
+        expr: time() - max(plank_backup_point_timestamp_seconds) > 86400
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "OpenBranch backup is over 24 hours old"
+          action: "Check the backup timer on Ryzen and verify the latest recovery point."
+          recovered: "OpenBranch backup alert cleared"
+      - alert: BackupPointMetricMissing
+        expr: absent(plank_backup_point_timestamp_seconds)
+        for: 2h
+        labels:
+          severity: warning
+        annotations:
+          summary: "OpenBranch backup time is missing"
+          action: "Check the backup timestamp and node exporter on Ryzen."
+          recovered: "OpenBranch backup alert cleared"
+      - alert: OpenBranchCaptureFailed
+        expr: kepler_openbranch_backup_success == 0
+        labels:
+          severity: page
+        annotations:
+          summary: "OpenBranch backup failed"
+          action: "Check the kepler-backup service log on Ryzen. Keep the previous copy until the next restore passes."
+          recovered: "OpenBranch backup alert cleared"
+      - alert: OpenBranchBackupTimerMissing
+        expr: absent(kepler_openbranch_backup_success)
+        for: 2h
+        labels:
+          severity: warning
+        annotations:
+          summary: "The OpenBranch backup status has been missing for two hours."
+          action: "Check the timer and exporter on Ryzen."
+          recovered: "OpenBranch backup alert cleared"

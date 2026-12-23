@@ -1,0 +1,12 @@
+[Unit]
+Description=SMTP submission relay to Cloudflare implicit TLS (loopback)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/socat TCP-LISTEN:1465,bind=127.0.0.1,reuseaddr,fork OPENSSL:smtp.mx.cloudflare.net:465,verify=1,cafile=/etc/ssl/certs/ca-certificates.crt
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

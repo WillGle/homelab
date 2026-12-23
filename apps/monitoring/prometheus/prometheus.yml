@@ -1,0 +1,27 @@
+---
+# Captured from the running monitoring-01 guest on 2026-12-11 (LAN address
+# replaced by the pve-mini name, resolved via extra_hosts host-gateway).
+# Superseded over time by the shared Ansible template in
+# infra/ansible/playbooks/files/monitoring/prometheus.yml.j2.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'pve-mini-node'
+    static_configs:
+      - targets: ['pve-mini:9100']
+        labels:
+          instance: 'pve-mini'
+          role: 'hypervisor'
+
+  - job_name: 'pve-mini-smartctl'
+    static_configs:
+      - targets: ['pve-mini:9633']
+        labels:
+          instance: 'pve-mini'
+          role: 'storage-disks'
