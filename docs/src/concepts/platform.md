@@ -1,6 +1,6 @@
 # Platform architecture
 
-**Purpose and scope.** Owns site roles, system context and the current/target distinction. Current views use the 2026-11-29 [inventory](../reference/discovery-evidence.md). Target capabilities remain **PROPOSED**. See [reliability](reliability.md) and the [ADR catalog](../decisions/README.md).
+**Purpose and scope.** Owns site roles, system context and the current/target distinction. The [discovery evidence](../reference/discovery-evidence.md) includes the 2026-12-23 node refresh and earlier service-path observations. Target capabilities remain **PROPOSED**. See [reliability](reliability.md) and the [ADR catalog](../decisions/index.md).
 
 ## Physical infrastructure topology
 
@@ -13,7 +13,7 @@ flowchart LR
         VL["Shared Ethernet LAN and gateway"]
         M["pve-mini · always-on"]
         R["pve-hp-ryzen · always-on"]
-        G["5600X / RTX 2060 · on-demand, documented"]
+        G["5600X / MI50 · on-demand, documented"]
         M --- VL
         R --- VL
         G -.-|"Attachment unknown"| VL
@@ -32,7 +32,7 @@ The operator administers the Canadian hardware, PVE host, host network configura
 ## Current platform architecture
 
 **Current · verified service and recovery boundaries.** Arrows show an active
-service path, the manual recovery point or a bounded probe, as labeled.
+service path, the scheduled recovery point or a bounded probe, as labeled.
 
 ```mermaid
 flowchart LR
@@ -42,18 +42,23 @@ flowchart LR
             GW["100 · observed Tunnel connector and Caddy"]
             P["OpenBranch production"]
             O["Local metrics"]
-            N["Staging and other workloads"]
+            N["CT 106 rollback copy · stopped"]
+            D["CT 111 · Draw"]
+            A102["CT 102 runner guest · running"]
         end
         subgraph R["Ryzen · single-node cluster"]
             B["Verified production data point"]
+            S106["CT 106 · staging"]
+            V110["VM 110 · platform staging"]
             X["Stopped restore guest"]
         end
     end
     subgraph CA["Canada"]
-        L["Lenovo · standalone PVE<br/>Verified on-demand public probe"]
+        L["Lenovo · standalone PVE, no guests<br/>Previously verified on-demand public probe"]
     end
+    GW -->|"SSH relay"| D
     CF --> GW -->|"Reverse SSH relay"| P
-    P -->|"2026-11-29 capture"| A["Operator receiver"]
+    P -->|"2026-12-22 capture"| A["Operator receiver"]
     A -->|"Checksum-verified copy"| B
     L -->|"Public /blog sample"| CF
 ```
@@ -69,6 +74,7 @@ flowchart TB
     U["Internet users"] --> E["Cloudflare Free-only edge<br/>DNS, TLS, CDN, DDoS and WAF"]
     E --> TV["Vietnam Tunnel"]
     O["Operator management<br/>Terraform (VN) · Ansible · Proxmox Web UI"]
+    CI["GitHub-hosted CI/CD"]
     subgraph VN["Vietnam · primary site"]
         subgraph HA["Local HA · BLOCKED_DEPENDENCY"]
             subgraph M["pve-mini · always on"]
@@ -80,8 +86,9 @@ flowchart TB
             end
             S -.->|"Local replication"| RS
         end
+        ST["Ryzen · staging"]
         Q["Independent quorum vote<br/>Location open"] -.- HA
-        GPU["5600X / RTX 2060 · on demand<br/>Non-critical batch work"]
+        GPU["5600X / MI50 · on demand<br/>Non-critical batch work"]
     end
     subgraph CA["Canada · independent site"]
         subgraph L["pve-lenovo-m920q · always on"]
@@ -90,6 +97,8 @@ flowchart TB
         end
     end
     TV --> GW
+    CI -.->|"Deploy pinned artifact or revision"| ST
+    ST -.->|"Promote after staging checks pass"| P
     TV -.->|"Redundant connector after origin validation"| CG["Candidate VN connector and Caddy on Ryzen"]
     CG -.->|"Same active origin through a private path"| P
     E -.->|"Approved DNS switch after fencing"| TC["Canada Tunnel"]

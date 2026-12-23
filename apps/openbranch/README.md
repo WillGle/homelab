@@ -1,7 +1,7 @@
 # OpenBranch
 
 The [OpenBranch repository](https://github.com/WillGle/open-branch) owns source, build, migrations and release workflow.
-Plank owns placement, runtime configuration and ingress/data-protection
+Kepler owns placement, runtime configuration and ingress/data-protection
 integration. The operator owns the current Proxmox lifecycle of 106 and 108.
 Terraform adoption is held at the failed replacement check. Ansible owns the
 private production capture and has no live reconcile play for either guest.

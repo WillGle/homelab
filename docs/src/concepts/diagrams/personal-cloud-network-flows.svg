@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920">
+<rect x="20" y="14" width="1360" height="58" rx="6" fill="#122945" stroke="none"/>
+<text x="700.0" y="50.82" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#ffffff" text-anchor="middle">KEPLER    /    NET–02      •      Planned access and traffic between hosts</text>
+<rect x="20" y="83" width="1360" height="178" rx="6" fill="#f2f6fb" stroke="none"/>
+<rect x="36" y="86" width="1328" height="33" rx="6" fill="#f2f6fb" stroke="none"/>
+<text x="700.0" y="107.94" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#00796b" text-anchor="middle">01    PUBLIC    /    Published services only</text>
+<rect x="42.0" y="125" width="216" height="120" rx="6" fill="#ffffff" stroke="#00796b"/>
+<g transform="translate(126,133)"><path d="M3 5H45V34H3Z M24 34V42 M12 42H36" stroke="#00796b" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="45.0" y="185" width="210" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="150.0" y="204.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#00796b" text-anchor="middle">Visitors</text>
+<rect x="45.0" y="213" width="210" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="150.0" y="230.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Browser</text>
+<rect x="407.0" y="125" width="216" height="120" rx="6" fill="#ffffff" stroke="#00796b"/>
+<g transform="translate(491,133)"><path d="M12 38C-2 38 0 18 12 18C13 1 37 3 37 20C50 20 49 38 36 38Z" stroke="#00796b" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="410.0" y="185" width="210" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="515.0" y="204.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#00796b" text-anchor="middle">Cloudflare Edge</text>
+<rect x="410.0" y="213" width="210" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="515.0" y="230.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">DNS • TLS • Proxy</text>
+<rect x="772.0" y="125" width="216" height="120" rx="6" fill="#ffffff" stroke="#00796b"/>
+<g transform="translate(856,133)"><path d="M4 5H44V20H4Z M4 27H44V42H4Z M10 12H14 M10 34H14 M24 12H37 M24 34H37" stroke="#00796b" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="775.0" y="185" width="210" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="880.0" y="204.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#00796b" text-anchor="middle">Mini • Gateway</text>
+<rect x="775.0" y="213" width="210" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="880.0" y="230.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">cloudflared → Caddy</text>
+<rect x="1137.0" y="125" width="216" height="120" rx="6" fill="#ffffff" stroke="#00796b"/>
+<g transform="translate(1221,133)"><path d="M4 5H44V20H4Z M4 27H44V42H4Z M10 12H14 M10 34H14 M24 12H37 M24 34H37" stroke="#00796b" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="1140.0" y="185" width="210" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1245.0" y="204.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#00796b" text-anchor="middle">Mini • Production</text>
+<rect x="1140.0" y="213" width="210" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1245.0" y="230.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">OpenBranch</text>
+<polyline points="258,185 407,185" fill="none" stroke="#00796b" stroke-width="2" stroke-dasharray="none"/><polygon fill="#00796b" points="407,185 397,190 397,180"/>
+<rect x="270.0" y="172" width="125" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="332.5" y="189.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#00796b" text-anchor="middle">HTTPS • TCP 443</text>
+<polyline points="623,185 772,185" fill="none" stroke="#00796b" stroke-width="2" stroke-dasharray="none"/><polygon fill="#00796b" points="772,185 762,190 762,180"/>
+<rect x="635.0" y="172" width="125" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="697.5" y="189.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#00796b" text-anchor="middle">CF Tunnel</text>
+<polyline points="988,185 1137,185" fill="none" stroke="#00796b" stroke-width="2" stroke-dasharray="none"/><polygon fill="#00796b" points="1137,185 1127,190 1127,180"/>
+<rect x="1000.0" y="172" width="125" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1062.5" y="189.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#00796b" text-anchor="middle">SSH relay</text>
+<rect x="20" y="268" width="1360" height="178" rx="6" fill="#f2f6fb" stroke="none"/>
+<rect x="36" y="271" width="1328" height="33" rx="6" fill="#f2f6fb" stroke="none"/>
+<text x="700.0" y="292.94" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#225fc0" text-anchor="middle">02    PRIVATE    /    Personal accounts • Approved devices</text>
+<rect x="50.0" y="310" width="250" height="120" rx="6" fill="#ffffff" stroke="#225fc0"/>
+<g transform="translate(151,318)"><path d="M3 5H45V34H3Z M24 34V42 M12 42H36" stroke="#225fc0" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="53.0" y="370" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="175.0" y="389.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#225fc0" text-anchor="middle">Personal device</text>
+<rect x="53.0" y="398" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="175.0" y="415.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Tailscale client</text>
+<rect x="575.0" y="310" width="250" height="120" rx="6" fill="#ffffff" stroke="#225fc0"/>
+<g transform="translate(676,318)"><path d="M4 5H44V20H4Z M4 27H44V42H4Z M10 12H14 M10 34H14 M24 12H37 M24 34H37" stroke="#225fc0" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="578.0" y="370" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="700.0" y="389.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#225fc0" text-anchor="middle">Ryzen • Workspace</text>
+<rect x="578.0" y="398" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="700.0" y="415.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Tailscale endpoint</text>
+<rect x="1100.0" y="310" width="250" height="120" rx="6" fill="#ffffff" stroke="#225fc0"/>
+<g transform="translate(1201,318)"><path d="M4 5H44V20H4Z M4 27H44V42H4Z M10 12H14 M10 34H14 M24 12H37 M24 34H37" stroke="#225fc0" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="1103.0" y="370" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1225.0" y="389.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#225fc0" text-anchor="middle">Station • GPU</text>
+<rect x="1103.0" y="398" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1225.0" y="415.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">On-demand worker</text>
+<polyline points="300,370 575,370" fill="none" stroke="#225fc0" stroke-width="2" stroke-dasharray="none"/><polygon fill="#225fc0" points="575,370 565,375 565,365"/>
+<rect x="327.0" y="357" width="221" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="437.5" y="374.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#225fc0" text-anchor="middle">Tailscale • SSH 22</text>
+<polyline points="825,370 1100,370" fill="none" stroke="#225fc0" stroke-width="2" stroke-dasharray="none"/><polygon fill="#225fc0" points="1100,370 1090,375 1090,365"/>
+<rect x="852.0" y="357" width="221" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="962.5" y="374.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#225fc0" text-anchor="middle">LAN • SSH 22</text>
+<rect x="20" y="453" width="1360" height="178" rx="6" fill="#f2f6fb" stroke="none"/>
+<rect x="36" y="456" width="1328" height="33" rx="6" fill="#f2f6fb" stroke="none"/>
+<text x="700.0" y="477.94" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#7044ac" text-anchor="middle">03    ADMIN    /    Admins only • MFA and Tailscale policy</text>
+<rect x="185.0" y="495" width="250" height="120" rx="6" fill="#ffffff" stroke="#7044ac"/>
+<g transform="translate(286,503)"><path d="M3 5H45V34H3Z M24 34V42 M12 42H36" stroke="#7044ac" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="188.0" y="555" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="310.0" y="574.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#7044ac" text-anchor="middle">Admin device</text>
+<rect x="188.0" y="583" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="310.0" y="600.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Tailscale client</text>
+<rect x="965.0" y="495" width="250" height="120" rx="6" fill="#ffffff" stroke="#7044ac"/>
+<g transform="translate(1066,503)"><path d="M4 5H44V20H4Z M4 27H44V42H4Z M10 12H14 M10 34H14 M24 12H37 M24 34H37" stroke="#7044ac" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="968.0" y="555" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1090.0" y="574.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#7044ac" text-anchor="middle">Mini / Ryzen / Lenovo</text>
+<rect x="968.0" y="583" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1090.0" y="600.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Tailnet IP per host</text>
+<polyline points="435,555 965,555" fill="none" stroke="#7044ac" stroke-width="2" stroke-dasharray="none"/><polygon fill="#7044ac" points="965,555 955,560 955,550"/>
+<rect x="589.5" y="542" width="221" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="700.0" y="559.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#7044ac" text-anchor="middle">Tailscale • TCP 22, 8006</text>
+<rect x="20" y="638" width="1360" height="178" rx="6" fill="#f2f6fb" stroke="none"/>
+<rect x="36" y="641" width="1328" height="33" rx="6" fill="#f2f6fb" stroke="none"/>
+<text x="700.0" y="662.94" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#a5550b" text-anchor="middle">04    BACKUP    /    Local and off-site backups</text>
+<rect x="50.0" y="680" width="250" height="120" rx="6" fill="#ffffff" stroke="#a5550b"/>
+<g transform="translate(151,688)"><path d="M4 5H44V20H4Z M4 27H44V42H4Z M10 12H14 M10 34H14 M24 12H37 M24 34H37" stroke="#a5550b" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="53.0" y="740" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="175.0" y="759.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#a5550b" text-anchor="middle">Mini • VN</text>
+<rect x="53.0" y="768" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="175.0" y="785.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Production data</text>
+<rect x="575.0" y="680" width="250" height="120" rx="6" fill="#ffffff" stroke="#a5550b"/>
+<g transform="translate(676,688)"><path d="M4 5H44V20H4Z M4 27H44V42H4Z M10 12H14 M10 34H14 M24 12H37 M24 34H37" stroke="#a5550b" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="578.0" y="740" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="700.0" y="759.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#a5550b" text-anchor="middle">Ryzen • VN</text>
+<rect x="578.0" y="768" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="700.0" y="785.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Local backups</text>
+<rect x="1100.0" y="680" width="250" height="120" rx="6" fill="#ffffff" stroke="#a5550b"/>
+<g transform="translate(1201,688)"><path d="M4 5H44V20H4Z M4 27H44V42H4Z M10 12H14 M10 34H14 M24 12H37 M24 34H37" stroke="#a5550b" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g>
+<rect x="1103.0" y="740" width="244" height="27" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1225.0" y="759.28" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#a5550b" text-anchor="middle">Lenovo • CA</text>
+<rect x="1103.0" y="768" width="244" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="1225.0" y="785.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#465d75" text-anchor="middle">Selected encrypted files</text>
+<polyline points="300,740 575,740" fill="none" stroke="#a5550b" stroke-width="2" stroke-dasharray="none"/><polygon fill="#a5550b" points="575,740 565,745 565,735"/>
+<rect x="327.0" y="727" width="221" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="437.5" y="744.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#a5550b" text-anchor="middle">LAN • SFTP 22</text>
+<polyline points="825,740 1100,740" fill="none" stroke="#a5550b" stroke-width="2" stroke-dasharray="none"/><polygon fill="#a5550b" points="1100,740 1090,745 1090,735"/>
+<rect x="852.0" y="727" width="221" height="26" rx="6" fill="#ffffff" stroke="none"/>
+<text x="962.5" y="744.76" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#a5550b" text-anchor="middle">Tailscale • SFTP 22</text>
+<rect x="20" y="825" width="1360" height="37" rx="6" fill="#ffffff" stroke="none"/>
+<text x="700.0" y="848.94" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#465d75" text-anchor="middle">Arrows show the direction of requests or data transfers. Mini opens an outbound Cloudflare Tunnel over UDP or TCP 7844.</text>
+<rect x="20" y="866" width="1360" height="35" rx="6" fill="#ffffff" stroke="none"/>
+<text x="700.0" y="888.94" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#465d75" text-anchor="middle">Tailscale connects devices directly or through DERP. Each device has its own tailnet IP. This design assumes no subnet routes.</text>
+</svg>

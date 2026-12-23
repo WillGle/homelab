@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="995" viewBox="0 0 1760 995">
+<text x="30" y="51.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#202e3e">Kepler — Private Cloud</text>
+<text x="32" y="91.46000000000001" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#475768">Proposed design    •    Numbers identify traffic flows. Arrows show the direction of requests or data transfers. Dashed lines show backups.</text>
+<rect x="320" y="122" width="1410" height="678" stroke-width="2" stroke-dasharray="none" fill="none" stroke="#202e3e"/>
+<text x="338" y="151.12" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#202e3e">KEPLER    /    System architecture</text>
+<rect x="765" y="177" width="936" height="420" stroke-width="2" stroke-dasharray="12 8" fill="none" stroke="#00796b"/>
+<text x="783" y="206.12" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#00796b">VIETNAM    /    LAN IPv4   •   1 GbE</text>
+<rect x="765" y="622" width="936" height="155" stroke-width="2" stroke-dasharray="12 8" fill="none" stroke="#7044ac"/>
+<text x="783" y="651.12" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#7044ac">CANADA    /    IPv6   •   1 GbE</text>
+<text x="354" y="204.12" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#475768">Access services</text>
+<rect x="24" y="238" width="250" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="37" y="256" width="70" height="70" rx="6" fill="#202e3e" stroke="none"/>
+<text x="72.0" y="297.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">WEB</text>
+<text x="120" y="271.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Visitors</text>
+<text x="120" y="298.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Browser</text>
+<text x="120" y="321.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">TCP 443</text>
+<rect x="364" y="238" width="267" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="377" y="256" width="70" height="70" rx="6" fill="#df6800" stroke="none"/>
+<text x="412.0" y="297.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">CF</text>
+<text x="460" y="271.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Cloudflare</text>
+<text x="460" y="298.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">DNS • TLS • Proxy</text>
+<text x="460" y="321.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Public edge</text>
+<rect x="792" y="238" width="315" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="805" y="256" width="70" height="70" rx="6" fill="#225fc0" stroke="none"/>
+<text x="840.0" y="297.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">PVE</text>
+<text x="888" y="271.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Mini   /   i5-6500T</text>
+<text x="888" y="298.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Gateway • Caddy</text>
+<text x="888" y="321.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">OpenBranch • Media</text>
+<rect x="1315" y="238" width="345" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="1328" y="256" width="70" height="70" rx="6" fill="#00877a" stroke="none"/>
+<text x="1363.0" y="297.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">APP</text>
+<text x="1411" y="271.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Public services</text>
+<text x="1411" y="298.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">OpenBranch production</text>
+<text x="1411" y="321.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Runs on Mini</text>
+<rect x="24" y="456" width="250" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="37" y="474" width="70" height="70" rx="6" fill="#202e3e" stroke="none"/>
+<text x="72.0" y="515.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">DEV</text>
+<text x="120" y="489.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Personal</text>
+<text x="120" y="516.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Approved devices</text>
+<text x="120" y="539.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">MFA</text>
+<rect x="364" y="456" width="267" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="377" y="474" width="70" height="70" rx="6" fill="#5344ae" stroke="none"/>
+<text x="412.0" y="515.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">VPN</text>
+<text x="460" y="489.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Tailscale</text>
+<text x="460" y="516.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">WireGuard mesh</text>
+<text x="460" y="539.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Role-based access</text>
+<rect x="792" y="456" width="315" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="805" y="474" width="70" height="70" rx="6" fill="#225fc0" stroke="none"/>
+<text x="840.0" y="515.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">PVE</text>
+<text x="888" y="489.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Ryzen   /   2400GE</text>
+<text x="888" y="516.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Workspace • Dev • DB</text>
+<text x="888" y="539.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Staging • Local backup</text>
+<rect x="1315" y="456" width="345" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="1328" y="474" width="70" height="70" rx="6" fill="#00877a" stroke="none"/>
+<text x="1363.0" y="515.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">GPU</text>
+<text x="1411" y="489.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Station   /   5600X</text>
+<text x="1411" y="516.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">MI50 32 GB • AI • Batch</text>
+<text x="1411" y="539.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">On demand</text>
+<rect x="364" y="658" width="305" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="377" y="676" width="70" height="70" rx="6" fill="#5344ae" stroke="none"/>
+<text x="412.0" y="717.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">OPS</text>
+<text x="460" y="691.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Admin access</text>
+<text x="460" y="718.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Mini • Ryzen • Lenovo</text>
+<text x="460" y="741.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">SSH and Proxmox UI</text>
+<rect x="792" y="658" width="315" height="106" rx="6" fill="#ffffff" stroke="#a8b2bc"/>
+<rect x="805" y="676" width="70" height="70" rx="6" fill="#225fc0" stroke="none"/>
+<text x="840.0" y="717.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">PVE</text>
+<text x="888" y="691.46" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#202e3e">Lenovo   /   i5-8500T</text>
+<text x="888" y="718.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">CI/CD • Remote monitoring</text>
+<text x="888" y="741.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Off-site backup • DR</text>
+<polyline points="274,291 364,291" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="none"/><polygon fill="#202e3e" points="364,291 354,296 354,286"/>
+<rect x="301" y="274" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="318.0" y="296.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="292" y="262.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768">HTTPS</text>
+<polyline points="631,291 792,291" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="none"/><polygon fill="#202e3e" points="792,291 782,296 782,286"/>
+<rect x="694" y="274" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="711.0" y="296.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="662" y="262.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768">CF Tunnel</text>
+<polyline points="1107,291 1315,291" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="none"/><polygon fill="#202e3e" points="1315,291 1305,296 1305,286"/>
+<rect x="1194" y="274" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="1211.0" y="296.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1141" y="262.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768">Reverse SSH relay</text>
+<polyline points="274,509 364,509" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="none"/><polygon fill="#202e3e" points="364,509 354,514 354,504"/>
+<rect x="301" y="492" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="318.0" y="514.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="283" y="480.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768">Sign-in</text>
+<polyline points="631,509 792,509" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="none"/><polygon fill="#202e3e" points="792,509 782,514 782,504"/>
+<rect x="694" y="492" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="711.0" y="514.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="650" y="480.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768">SSH • TCP 22</text>
+<polyline points="1107,509 1315,509" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="none"/><polygon fill="#202e3e" points="1315,509 1305,514 1305,504"/>
+<rect x="1194" y="492" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="1211.0" y="514.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="1159" y="480.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768">LAN • SSH 22</text>
+<polyline points="497,562 497,658" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="none"/><polygon fill="#202e3e" points="497,658 502,648 492,648"/>
+<rect x="480" y="593" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="497.0" y="615.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="525" y="614.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768">TCP 22 / 8006</text>
+<polyline points="949,344 949,456" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="7 5"/><polygon fill="#202e3e" points="949,456 954,446 944,446"/>
+<rect x="932" y="383" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="949.0" y="405.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="977" y="404.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768">LAN • SFTP 22</text>
+<polyline points="1080,562 1080,658" fill="none" stroke="#202e3e" stroke-width="2" stroke-dasharray="7 5"/><polygon fill="#202e3e" points="1080,658 1085,648 1075,648"/>
+<rect x="1063" y="593" width="34" height="34" rx="17" fill="#202e3e" stroke="none"/>
+<text x="1080.0" y="615.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+<text x="1100" y="616.1" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475768"></text>
+<text x="1135" y="709.78" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#7044ac">Flow 9 • Tailscale • SFTP 22 • Selected encrypted backups</text>
+<text x="1135" y="739.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475768">Direct connection or DERP relay</text>
+<rect x="580" y="224" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="601.5" y="242.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C1</text>
+<rect x="25" y="820" width="556" height="75" rx="6" fill="#f6f8fa" stroke="#ced5dc"/>
+<rect x="37" y="834" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="58.5" y="852.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C1</text>
+<text x="92" y="850.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Mini opens a tunnel to Cloudflare</text>
+<text x="92" y="876.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">over UDP or TCP 7844 for public apps only.</text>
+<rect x="578" y="442" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="599.5" y="460.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C2</text>
+<rect x="602" y="820" width="556" height="75" rx="6" fill="#f6f8fa" stroke="#ced5dc"/>
+<rect x="614" y="834" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="635.5" y="852.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C2</text>
+<text x="669" y="850.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Tailscale connects the devices.</text>
+<text x="669" y="876.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">The workspace has its own tailnet IP.</text>
+<rect x="1600" y="442" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="1621.5" y="460.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C3</text>
+<rect x="1179" y="820" width="556" height="75" rx="6" fill="#f6f8fa" stroke="#ced5dc"/>
+<rect x="1191" y="834" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="1212.5" y="852.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C3</text>
+<text x="1246" y="850.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">The Station LAN link is unverified.</text>
+<text x="1246" y="876.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Only the workspace can submit GPU jobs.</text>
+<rect x="618" y="644" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="639.5" y="662.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C4</text>
+<rect x="25" y="905" width="556" height="75" rx="6" fill="#f6f8fa" stroke="#ced5dc"/>
+<rect x="37" y="919" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="58.5" y="937.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C4</text>
+<text x="92" y="935.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Only admins can access the hosts.</text>
+<text x="92" y="961.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Block public admin access over IPv4 and IPv6.</text>
+<rect x="1045" y="442" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="1066.5" y="460.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C5</text>
+<rect x="602" y="905" width="556" height="75" rx="6" fill="#f6f8fa" stroke="#ced5dc"/>
+<rect x="614" y="919" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="635.5" y="937.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C5</text>
+<text x="669" y="935.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Check disks and mounts before scheduling backups.</text>
+<text x="669" y="961.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Test restores on Ryzen regularly.</text>
+<rect x="1020" y="644" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="1041.5" y="662.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C6</text>
+<rect x="1179" y="905" width="556" height="75" rx="6" fill="#f6f8fa" stroke="#ced5dc"/>
+<rect x="1191" y="919" width="43" height="26" rx="6" fill="#ffab21" stroke="none"/>
+<text x="1212.5" y="937.1" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#202e3e" text-anchor="middle">C6</text>
+<text x="1246" y="935.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Copy only approved data to Canada.</text>
+<text x="1246" y="961.44" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#202e3e">Allow for other uses of the 256 GB SSD.</text>
+</svg>

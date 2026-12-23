@@ -4,7 +4,7 @@
 
 ## Compute and workload placement
 
-**VERIFIED · physical placement of running guests on 2026-11-29.**
+**VERIFIED · physical placement of guests on 2026-12-10** (placement unchanged from 2026-11-29; running/stopped labels refreshed).
 Containment indicates placement. The GPU node's configured workload is UNKNOWN.
 
 ```mermaid
@@ -12,9 +12,9 @@ flowchart LR
     subgraph VN["Vietnam"]
         subgraph M["Mini · general-purpose compute"]
             G["100 · gateway"] --> P["108 · OpenBranch production"]
-            S["106 · staging"]
+            S["106 · staging, stopped"]
             A["102 · CI and 103 · metrics"]
-            C["104 · media, stopped"]
+            C["104 · media"]
         end
         subgraph R["Ryzen · recovery compute"]
             T["107 · stopped restore check"]
@@ -72,10 +72,15 @@ The two guests
 peaked at roughly 69 and 376 MiB in available day samples, which do not
 bound a cold start or production peaks. Production disk writes reached
 105 MiB/s in an individual retained minute average. Test cold-start disk
-latency, IOPS and headroom on the actual future storage.
+latency, IOPS and headroom on the actual future storage. **2026-12-10:**
+Ryzen still exposes 6.70 GiB usable RAM with 4.71 GiB available at the
+snapshot (day minimum available 4.72 GiB, day peak CPU 2.41%) and 107
+remains stopped, so the Nov29 sizing caveats still apply; gateway plus
+production still allocate 8 GiB. See the
+[allocation refresh](../reference/workloads.md).
 
-Target at least 16 GiB installed on Ryzen before an N+1 drill. It would
-provide room for the 8 GiB guest allocation, the hypervisor, a bounded
-restore process and margin. Keep staging and CI outside the initial N+1
-budget, and verify memory pressure under concurrent recovery and load.
+On 2026-12-11 after the upgrade, Ryzen reports 24 GB installed, 22.4 GiB
+usable and 20.4 GiB available after boot. This meets the 16 GiB installed
+memory target for an N+1 drill. Keep staging and CI outside the initial
+N+1 budget, and verify memory pressure under concurrent recovery and load.
 Keep the on-demand GPU node outside voting and guaranteed spare capacity.

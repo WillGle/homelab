@@ -1,0 +1,18 @@
+[Unit]
+Description=Pull verified Kepler documentation
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=kepler-docs
+Group=kepler-docs
+ExecStart=/usr/local/libexec/kepler-docs
+TimeoutStartSec=120
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/www/kepler-docs
+MemoryMax=192M
+CPUQuota=40%

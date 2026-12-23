@@ -1,0 +1,11 @@
+http://homelab.gleworks.io.vn {
+    root * /var/www/kepler-docs/current
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        Cache-Control "public, max-age=0, must-revalidate"
+    }
+    file_server
+}
