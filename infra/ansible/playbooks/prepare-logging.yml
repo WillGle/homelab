@@ -1,0 +1,129 @@
+---
+- name: Prepare the private Loki and Alloy guest
+  hosts: kepler_loki
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Check the dedicated private target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['kepler-loki']
+          - ansible_connection | default('ssh') == 'ssh'
+          - kepler_node == 'pve-hp-ryzen'
+          - kepler_vmid == 123
+
+    - name: Verify guest identity and local Docker before writing
+      ansible.builtin.shell: |
+        set -euo pipefail
+        test "$(hostname -s)" = kepler-loki
+        test "$(systemd-detect-virt --container)" = lxc
+        test "$(id -u)" = 0
+        test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+        active=$(docker context ls --format '{{ "{{if .Current}}{{.Name}}{{end}}" }}')
+        test "$(printf '%s\n' "$active" | sed '/^$/d')" = default
+        test "$(docker context inspect default --format '{{ "{{.Endpoints.docker.Host}}" }}')" = unix:///var/run/docker.sock
+        docker compose version >/dev/null
+        owned=$(docker ps -aq --filter label=com.docker.compose.project=kepler-logging | wc -l)
+        test "$(docker ps -aq | wc -l)" = "$owned"
+        owned=$(docker volume ls -q --filter label=com.docker.compose.project=kepler-logging | wc -l)
+        test "$(docker volume ls -q | wc -l)" = "$owned"
+        test "$(df -Pk /var/lib/docker | awk 'END {print $4}')" -ge 4194304
+      args:
+        executable: /bin/bash
+      changed_when: false
+      check_mode: false
+
+    - name: Install logging verification tools
+      ansible.builtin.apt:
+        name: [jq]
+        state: present
+
+    - name: Create the private release directory
+      ansible.builtin.file:
+        path: /opt/kepler/logging
+        state: directory
+        mode: "0700"
+
+    - name: Create the approved health event directory
+      ansible.builtin.file:
+        path: /opt/kepler/logging/events
+        state: directory
+        mode: "0755"
+
+    - name: Create the empty health event file
+      ansible.builtin.copy:
+        content: ""
+        dest: /opt/kepler/logging/events/health.log
+        mode: "0644"
+        force: false
+
+    - name: Install the reviewed logging files
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../../platform/logging/{{ item }}"
+        dest: "/opt/kepler/logging/{{ item }}"
+        mode: "0644"
+      loop: [compose.yml, loki.yml, config.alloy]
+
+    - name: Validate the logging Compose project
+      ansible.builtin.command:
+        argv: [docker, compose, -f, compose.yml, config, --quiet]
+        chdir: /opt/kepler/logging
+      changed_when: false
+
+    - name: Start and verify the local logging service
+      block:
+        - name: Start or update Loki and Alloy
+          ansible.builtin.command:
+            argv: [docker, compose, -p, kepler-logging, up, -d]
+            chdir: /opt/kepler/logging
+          register: logging_compose
+          changed_when: logging_compose.stderr is search('Created|Started|Recreated')
+
+        - name: Verify bounded logs and loopback-only listeners
+          ansible.builtin.shell: |
+            set -euo pipefail
+            for service in loki alloy; do
+                container=$(docker compose -p kepler-logging ps -q "$service")
+                test -n "$container"
+                test "$(printf '%s\n' "$container" | wc -l)" -eq 1
+                docker inspect "$container" | jq -e '
+                  length == 1 and (.[0].HostConfig.Privileged == false) and
+                  (.[0].HostConfig.LogConfig.Type == "local") and
+                  (.[0].HostConfig.LogConfig.Config["max-size"] == "10m") and
+                  (.[0].HostConfig.LogConfig.Config["max-file"] == "3")
+                ' >/dev/null
+            done
+            loki=$(docker compose -p kepler-logging ps -q loki)
+            docker inspect "$loki" | jq -e '
+              .[0].HostConfig.PortBindings == {"3100/tcp":[{"HostIp":"127.0.0.1","HostPort":"3100"}]}
+            ' >/dev/null
+            alloy=$(docker compose -p kepler-logging ps -q alloy)
+            docker inspect "$alloy" | jq -e '
+              (.[0].HostConfig.PortBindings // {}) == {}
+            ' >/dev/null
+          args:
+            chdir: /opt/kepler/logging
+            executable: /bin/bash
+          changed_when: false
+
+        - name: Verify Loki readiness
+          ansible.builtin.uri:
+            url: http://127.0.0.1:3100/ready
+            use_proxy: false
+            return_content: true
+            status_code: 200
+            timeout: 3
+          register: loki_ready
+          until: loki_ready.status == 200 and 'ready' in loki_ready.content
+          retries: 20
+          delay: 1
+      rescue:
+        - name: Stop the failed logging project without deleting its data
+          ansible.builtin.command:
+            argv: [docker, compose, -p, kepler-logging, stop]
+            chdir: /opt/kepler/logging
+          changed_when: true
+
+        - name: Report failed preparation
+          ansible.builtin.fail:
+            msg: Check the guest before retrying. Keep the logging volumes.

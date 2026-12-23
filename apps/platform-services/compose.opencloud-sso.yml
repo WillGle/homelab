@@ -1,0 +1,42 @@
+---
+services:
+  opencloud-sso:
+    image: opencloudeu/opencloud-rolling:9.3.0
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        if [ ! -s /etc/opencloud/opencloud.yaml ]; then opencloud init; fi
+        exec opencloud server
+    environment:
+      OC_URL: https://localhost:9441
+      PROXY_HTTP_ADDR: 0.0.0.0:9441
+      PROXY_TLS: 'true'
+      OC_INSECURE: 'true'
+      OC_EXCLUDE_RUN_SERVICES: idp
+      OC_OIDC_ISSUER: https://idm.stage.test:8443/oauth2/openid/opencloud
+      WEB_OIDC_AUTHORITY: https://idm.stage.test:8443/oauth2/openid/opencloud
+      WEB_OIDC_CLIENT_ID: opencloud
+      WEB_OIDC_SCOPE: openid profile email
+      PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud/kanidm-csp.yml
+      PROXY_OIDC_REWRITE_WELLKNOWN: 'true'
+      PROXY_AUTOPROVISION_ACCOUNTS: 'true'
+      PROXY_USER_OIDC_CLAIM: sub
+      PROXY_USER_CS3_CLAIM: username
+      PROXY_AUTOPROVISION_CLAIM_USERNAME: sub
+      PROXY_ROLE_ASSIGNMENT_DRIVER: default
+      OC_LDAP_SERVER_WRITE_ENABLED: 'true'
+      FRONTEND_CHECK_FOR_UPDATES: 'false'
+      IDM_CREATE_DEMO_USERS: 'false'
+      IDM_ADMIN_PASSWORD: ${OPENCLOUD_ADMIN_PASSWORD:?Set OPENCLOUD_ADMIN_PASSWORD}
+    ports:
+      - 127.0.0.1:9441:9441
+    volumes:
+      - opencloud-sso-config:/etc/opencloud
+      - opencloud-sso-data:/var/lib/opencloud
+      - ./kanidm/tls/ca.pem:/etc/ssl/certs/plank-stage-ca.pem:ro
+      - ./kanidm/opencloud-csp.yml:/etc/opencloud/kanidm-csp.yml:ro
+    restart: unless-stopped
+
+volumes:
+  opencloud-sso-config:
+  opencloud-sso-data:

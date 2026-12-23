@@ -1,0 +1,6 @@
+---
+directives:
+  connect-src:
+    - https://idm.stage.test:8443
+  frame-src:
+    - https://idm.stage.test:8443

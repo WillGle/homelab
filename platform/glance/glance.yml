@@ -1,0 +1,32 @@
+---
+branding:
+  app-name: Kepler
+pages:
+  - name: Kepler
+    columns:
+      - size: full
+        widgets:
+          - type: monitor
+            title: Public services
+            sites:
+              - title: OpenBranch
+                url: https://openbranch.link/blog
+              - title: Draw
+                url: https://draw.gleworks.io.vn
+              - title: Gleworks
+                url: https://gleworks.io.vn
+          - type: custom-api
+            title: OpenBranch backup
+            cache: 1m
+            url: ${KEPLER_METRICS_URL}/api/v1/query
+            parameters:
+              query: scalar(floor(time() - max(plank_backup_point_timestamp_seconds)) or vector(-1))
+            template: |
+              {{ $age := .JSON.Int "data.result.1" }}
+              {{ if or (ne (.JSON.String "status") "success") (ne (.JSON.String "data.resultType") "scalar") (lt $age 0) (ne (printf "%d" $age) (.JSON.String "data.result.1")) }}
+                <span class="color-negative">Backup age unavailable</span>
+              {{ else if gt $age 86400 }}
+                <span class="color-negative">Overdue · {{ div $age 3600 }} hours old</span>
+              {{ else }}
+                <span>Latest backup · {{ div $age 60 }} minutes old</span>
+              {{ end }}

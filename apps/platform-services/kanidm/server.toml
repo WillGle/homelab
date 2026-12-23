@@ -1,0 +1,7 @@
+version = "2"
+bindaddress = "0.0.0.0:8443"
+db_path = "/data/kanidm.db"
+tls_chain = "/data/chain.pem"
+tls_key = "/data/key.pem"
+domain = "idm.stage.test"
+origin = "https://idm.stage.test:8443"

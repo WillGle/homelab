@@ -1,0 +1,103 @@
+---
+- name: Prepare the sealed OpenBao guest
+  hosts: kepler_bao
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Check the dedicated private target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['kepler-bao']
+          - ansible_connection | default('ssh') == 'ssh'
+          - kepler_node == 'pve-hp-ryzen'
+          - kepler_vmid == 120
+
+    - name: Verify guest identity and local Docker before writing
+      ansible.builtin.shell: |
+        set -euo pipefail
+        test "$(hostname -s)" = kepler-bao
+        test "$(systemd-detect-virt --container)" = lxc
+        test "$(id -u)" = 0
+        test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+        active=$(docker context ls --format '{{ "{{if .Current}}{{.Name}}{{end}}" }}')
+        test "$(printf '%s\n' "$active" | sed '/^$/d')" = default
+        test "$(docker context inspect default --format '{{ "{{.Endpoints.docker.Host}}" }}')" = unix:///var/run/docker.sock
+        docker compose version >/dev/null
+        containers=$(docker ps -aq)
+        volumes=$(docker volume ls -q)
+        test -z "$containers$volumes"
+        test "$(df -Pk /var/lib/docker | awk 'END {print $4}')" -ge 2097152
+      args:
+        executable: /bin/bash
+      changed_when: false
+      check_mode: false
+
+    - name: Install TLS and permission tools
+      ansible.builtin.apt:
+        name: [acl, openssl, jq]
+        state: present
+
+    - name: Create the private release directory
+      ansible.builtin.file:
+        path: /opt/kepler/openbao
+        state: directory
+        mode: "0700"
+
+    - name: Install the reviewed server files
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../../platform/openbao/{{ item }}"
+        dest: "/opt/kepler/openbao/{{ item }}"
+        mode: "{{ '0644' if item == 'bao.hcl' else '0600' }}"
+      loop: [bao.hcl, compose.yml, prepare.sh, check-isolation.sh]
+
+    - name: Prepare the private loopback certificate
+      ansible.builtin.command:
+        cmd: bash prepare.sh
+        chdir: /opt/kepler/openbao
+      changed_when: true
+
+    - name: Start once and verify the sealed server
+      block:
+        - name: Start the isolated service
+          ansible.builtin.command:
+            cmd: docker compose -p kepler-bao up -d
+            chdir: /opt/kepler/openbao
+          changed_when: true
+
+        - name: Verify network isolation and volume permissions
+          ansible.builtin.shell: |
+            set -euo pipefail
+            container=$(docker compose -p kepler-bao ps -q bao)
+            bash check-isolation.sh "$container"
+          args:
+            chdir: /opt/kepler/openbao
+            executable: /bin/bash
+          changed_when: false
+
+        - name: Confirm TLS and uninitialized Raft status
+          ansible.builtin.command:
+            cmd: docker compose -p kepler-bao exec -T bao bao status -format=json
+            chdir: /opt/kepler/openbao
+          register: bao_status
+          retries: 10
+          delay: 2
+          until: bao_status.rc == 2
+          changed_when: false
+          failed_when: bao_status.rc != 2
+
+        - name: Require an uninitialized and sealed server
+          ansible.builtin.assert:
+            that:
+              - (bao_status.stdout | from_json).initialized == false
+              - (bao_status.stdout | from_json).sealed == true
+              - (bao_status.stdout | from_json).storage_type == 'raft'
+      rescue:
+        - name: Stop the new project without deleting its data
+          ansible.builtin.command:
+            cmd: docker compose -p kepler-bao stop
+            chdir: /opt/kepler/openbao
+          changed_when: true
+
+        - name: Report failed preparation
+          ansible.builtin.fail:
+            msg: Check the guest before retrying. Keep the Raft volume.

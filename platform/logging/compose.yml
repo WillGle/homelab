@@ -1,0 +1,31 @@
+x-log-policy: &log-policy
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  loki:
+    image: grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
+    command: ["-config.file=/etc/kepler/loki.yml"]
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - ./loki.yml:/etc/kepler/loki.yml:ro
+      - logs:/loki
+    logging: *log-policy
+    restart: unless-stopped
+    mem_limit: 1280m
+  alloy:
+    image: grafana/alloy@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
+    command: ["run", "--storage.path=/var/lib/alloy", "/etc/alloy/config.alloy"]
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - ./events:/events:ro
+      - positions:/var/lib/alloy
+    logging: *log-policy
+    restart: unless-stopped
+    mem_limit: 384m
+volumes:
+  logs:
+  positions:

@@ -1,14 +1,46 @@
 ---
-- name: Cài đặt Docker Engine và Docker Compose cho các App Nodes
+- name: Install Docker Engine and Compose on a Debian application guest
   hosts: docker_hosts
   gather_facts: false
   pre_tasks:
     - name: Require a private endpoint
       ansible.builtin.assert:
         that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname not in ['openbranch-prod', 'app-gateway-01']
           - hostvars[inventory_hostname].ansible_host is defined
           - hostvars[inventory_hostname].ansible_host is string
           - hostvars[inventory_hostname].ansible_host | trim | length > 0
+
+    - name: Check the OpenBao placement before connecting
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'kepler-bao'
+          - "'kepler_bao' in group_names"
+          - ansible_connection | default('ssh') == 'ssh'
+          - kepler_node == 'pve-hp-ryzen'
+          - kepler_vmid == 120
+      when: inventory_hostname == 'kepler-bao' or 'kepler_bao' in group_names
+
+    - name: Check the Glance placement before connecting
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'kepler-glance'
+          - "'kepler_glance' in group_names"
+          - ansible_connection | default('ssh') == 'ssh'
+          - kepler_node == 'pve-hp-ryzen'
+          - kepler_vmid == 122
+      when: inventory_hostname == 'kepler-glance' or 'kepler_glance' in group_names
+
+    - name: Check the logging placement before connecting
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'kepler-loki'
+          - "'kepler_loki' in group_names"
+          - ansible_connection | default('ssh') == 'ssh'
+          - kepler_node == 'pve-hp-ryzen'
+          - kepler_vmid == 123
+      when: inventory_hostname == 'kepler-loki' or 'kepler_loki' in group_names
 
     - name: Verify the connected guest identity
       ansible.builtin.raw: test "$(hostname -s)" = {{ inventory_hostname | quote }}
@@ -18,26 +50,35 @@
     - name: Gather guest facts
       ansible.builtin.setup:
 
+    - name: Require the supported Debian release and architecture
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Debian'
+          - ansible_facts.distribution_release == 'bookworm'
+          - ansible_facts.architecture == 'x86_64'
+
   tasks:
-    - name: 1. Tạo thư mục chứa keyring apt
+    - name: Create the APT key directory
       ansible.builtin.file:
         path: /etc/apt/keyrings
         state: directory
         mode: '0755'
 
-    - name: 2. Tải Docker GPG Key chính thức
+    - name: Verify the Docker signing key before installing it
       ansible.builtin.get_url:
         url: https://download.docker.com/linux/debian/gpg
+        # Docker primary fingerprint 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+        checksum: sha256:1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
         dest: /etc/apt/keyrings/docker.asc
         mode: '0644'
 
-    - name: 3. Thêm Docker APT Repository
+    - name: Configure the signed Docker repository
       ansible.builtin.apt_repository:
         repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable"
         state: present
         filename: docker
 
-    - name: 4. Cài đặt Docker Engine và Docker Compose Plugin
+    - name: Install Docker Engine and the Compose plugin
       ansible.builtin.apt:
         name:
           - docker-ce
@@ -48,7 +89,7 @@
         state: present
         update_cache: true
 
-    - name: 5. Kích hoạt và bật dịch vụ Docker khởi động cùng hệ thống
+    - name: Enable Docker at boot
       ansible.builtin.systemd:
         name: docker
         state: started

@@ -1,0 +1,56 @@
+---
+services:
+  opencloud:
+    image: opencloudeu/opencloud-rolling:9.3.0
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        if [ ! -s /etc/opencloud/opencloud.yaml ]; then opencloud init; fi
+        exec opencloud server
+    environment:
+      OC_URL: https://localhost:9431
+      PROXY_HTTP_ADDR: 0.0.0.0:9431
+      PROXY_TLS: 'true'
+      OC_INSECURE: 'true'
+      PROXY_ENABLE_BASIC_AUTH: 'true'
+      FRONTEND_CHECK_FOR_UPDATES: 'false'
+      IDM_CREATE_DEMO_USERS: 'false'
+      IDM_ADMIN_PASSWORD: ${OPENCLOUD_ADMIN_PASSWORD:?Set OPENCLOUD_ADMIN_PASSWORD}
+    ports:
+      - 127.0.0.1:9431:9431
+    volumes:
+      - opencloud-config:/etc/opencloud
+      - opencloud-data:/var/lib/opencloud
+    restart: unless-stopped
+  zot:
+    image: ghcr.io/project-zot/zot-linux-amd64:v2.1.24
+    ports:
+      - 127.0.0.1:5050:5000
+    volumes:
+      - ./zot.json:/etc/zot/config.json:ro
+      - ./zot.htpasswd:/etc/zot/htpasswd:ro
+      - zot-data:/var/lib/registry
+    restart: unless-stopped
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17.0.3-rootless
+    environment:
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__server__ROOT_URL: http://localhost:3300/
+      FORGEJO__server__DISABLE_SSH: 'true'
+      FORGEJO__security__INSTALL_LOCK: 'true'
+      FORGEJO__service__DISABLE_REGISTRATION: 'true'
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: 'true'
+      FORGEJO__actions__ENABLED: 'false'
+    ports:
+      - 127.0.0.1:3300:3000
+    volumes:
+      - forgejo-data:/var/lib/gitea
+      - forgejo-config:/etc/gitea
+    restart: unless-stopped
+
+volumes:
+  opencloud-config:
+  opencloud-data:
+  zot-data:
+  forgejo-data:
+  forgejo-config:

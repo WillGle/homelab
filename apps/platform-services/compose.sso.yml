@@ -1,0 +1,21 @@
+---
+services:
+  kanidm:
+    image: kanidm/server:1.12.3
+    ports:
+      - 127.0.0.1:8443:8443
+    volumes:
+      - kanidm-data:/data
+      - ./kanidm/server.toml:/data/server.toml:ro
+      - ./kanidm/tls/chain.pem:/data/chain.pem:ro
+      - ./kanidm/tls/key.pem:/data/key.pem:ro
+    networks:
+      default:
+        aliases: [idm.stage.test]
+    restart: unless-stopped
+  forgejo:
+    volumes:
+      - ./kanidm/tls/ca.pem:/etc/ssl/certs/plank-stage-ca.pem:ro
+
+volumes:
+  kanidm-data:

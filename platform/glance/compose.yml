@@ -1,0 +1,11 @@
+services:
+  glance:
+    image: glanceapp/glance@sha256:4d7445bc7971836858ffddee5d7501f1efbabb6e694a45b1dde1a789bb1943bb
+    environment:
+      KEPLER_METRICS_URL: ${KEPLER_METRICS_URL:-http://127.0.0.1:9090}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./glance.yml:/app/config/glance.yml:ro
+    restart: unless-stopped
+    mem_limit: 320m

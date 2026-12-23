@@ -1,0 +1,119 @@
+---
+- name: Prepare the private Glance dashboard guest
+  hosts: kepler_glance
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Check the dedicated private target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['kepler-glance']
+          - ansible_connection | default('ssh') == 'ssh'
+          - kepler_node == 'pve-hp-ryzen'
+          - kepler_vmid == 122
+          - kepler_metrics_url is defined
+          - kepler_metrics_url is string
+          - kepler_metrics_url is match('^https?://[^/@?#\s]+$')
+          - not kepler_metrics_url.endswith('/')
+
+    - name: Verify guest identity and local Docker before writing
+      ansible.builtin.shell: |
+        set -euo pipefail
+        test "$(hostname -s)" = kepler-glance
+        test "$(systemd-detect-virt --container)" = lxc
+        test "$(id -u)" = 0
+        test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+        active=$(docker context ls --format '{{ "{{if .Current}}{{.Name}}{{end}}" }}')
+        test "$(printf '%s\n' "$active" | sed '/^$/d')" = default
+        test "$(docker context inspect default --format '{{ "{{.Endpoints.docker.Host}}" }}')" = unix:///var/run/docker.sock
+        docker compose version >/dev/null
+        owned=$(docker ps -aq --filter label=com.docker.compose.project=kepler-glance | wc -l)
+        test "$(docker ps -aq | wc -l)" = "$owned"
+        owned=$(docker volume ls -q --filter label=com.docker.compose.project=kepler-glance | wc -l)
+        test "$(docker volume ls -q | wc -l)" = "$owned"
+        test "$(df -Pk /var/lib/docker | awk 'END {print $4}')" -ge 2097152
+      args:
+        executable: /bin/bash
+      changed_when: false
+      check_mode: false
+
+    - name: Install dashboard verification tools
+      ansible.builtin.apt:
+        name: [jq]
+        state: present
+
+    - name: Create the private release directory
+      ansible.builtin.file:
+        path: /opt/kepler/glance
+        state: directory
+        mode: "0700"
+
+    - name: Install the reviewed dashboard files
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../../platform/glance/{{ item }}"
+        dest: "/opt/kepler/glance/{{ item }}"
+        mode: "0644"
+      loop: [compose.yml, glance.yml]
+
+    - name: Write the private metrics endpoint
+      ansible.builtin.copy:
+        content: "KEPLER_METRICS_URL={{ kepler_metrics_url }}\n"
+        dest: /opt/kepler/glance/.env
+        mode: "0600"
+      no_log: true
+
+    - name: Validate the dashboard Compose project
+      ansible.builtin.command:
+        argv: [docker, compose, -f, compose.yml, config, --quiet]
+        chdir: /opt/kepler/glance
+      changed_when: false
+
+    - name: Start and verify the private dashboard
+      block:
+        - name: Start or update Glance
+          ansible.builtin.command:
+            argv: [docker, compose, -p, kepler-glance, up, -d]
+            chdir: /opt/kepler/glance
+          register: glance_compose
+          changed_when: glance_compose.stderr is search('Created|Started|Recreated')
+
+        - name: Verify the loopback-only dashboard boundary
+          ansible.builtin.shell: |
+            set -euo pipefail
+            container=$(docker compose -p kepler-glance ps -q glance)
+            test -n "$container"
+            test "$(printf '%s\n' "$container" | wc -l)" -eq 1
+            docker inspect "$container" | jq -e '
+              length == 1 and (.[0].HostConfig.Privileged == false) and
+              (.[0].HostConfig.PortBindings == {"8080/tcp":[{"HostIp":"127.0.0.1","HostPort":"8080"}]})
+            ' >/dev/null
+          args:
+            chdir: /opt/kepler/glance
+            executable: /bin/bash
+          changed_when: false
+
+        - name: Verify the local dashboard and service links
+          ansible.builtin.uri:
+            url: http://127.0.0.1:8080/api/pages/kepler/content/
+            use_proxy: false
+            return_content: true
+            status_code: 200
+            timeout: 3
+          register: glance_page
+          until: >-
+            glance_page.status == 200 and
+            'OpenBranch' in glance_page.content and
+            'Draw' in glance_page.content and
+            'Gleworks' in glance_page.content
+          retries: 10
+          delay: 1
+      rescue:
+        - name: Stop the failed dashboard without deleting its data
+          ansible.builtin.command:
+            argv: [docker, compose, -p, kepler-glance, stop]
+            chdir: /opt/kepler/glance
+          changed_when: true
+
+        - name: Report failed preparation
+          ansible.builtin.fail:
+            msg: Check the guest before retrying. Keep the release directory.
