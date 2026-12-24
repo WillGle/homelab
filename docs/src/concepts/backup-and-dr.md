@@ -60,6 +60,27 @@ systemd timer and a restricted key to capture at 02:15 Vietnam time.
 The first successful run on 23 December passed an isolated restore.
 Gateway archive restore and Canada version history remain untested.
 
+### Scheduled restore checkpoint · 2026-12-24
+
+**FAILED checkpoint · preserved for follow-up.** Ryzen's 02:15 Vietnam time
+capture on 2026-12-24 produced and verified
+`openbranch-prod-20261223T191514213779327Z` (nine artifacts, nine active
+file references, nine originals; 14.08 hours old when checked). CT 107
+remained stopped. The operator workstation's local `backups/current` still
+points to the 2026-12-22 point: the restore timer caught up on wake at 16:19
+Vietnam time, SSH to Ryzen returned exit status 255, and local verification
+then rejected the old point at 35.71 hours old. The failed service and logs
+were preserved without changing shared production infrastructure or
+promoting a point.
+
+The P0 journal has a 57,453-second gap between 2026-12-23 17:22:22 UTC and
+2026-12-24 09:19:55 UTC. Sampling resumed healthy on all three nodes at the
+end of that gap; the new continuous window starts there, with the earliest
+24-hour window ending 2026-12-25 09:19:55 UTC. A separately approved
+follow-up must verify and promote the Ryzen point locally while the network
+is ready, rerun the scheduled checker, and review the timer and SSH retry
+behavior.
+
 **Operator decision · 2026-12-11.** Periodic off-site backups will be
 received on the Lenovo node in Canada, which is designated the monitoring
 and disaster-recovery node. The node was rebuilt from scratch (packages and
