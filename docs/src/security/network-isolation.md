@@ -54,6 +54,8 @@ so use separate bridges or guest firewall rules where isolation is needed.
    those original settings via the Proxmox console if a check fails.
    Production changes require administrator approval.
 
+### Remove the test bridge
+
 To remove the test bridge, detach its guests, run `ifdown vmbr20`, then
 remove `/etc/network/interfaces.d/plank-isolation`.
 

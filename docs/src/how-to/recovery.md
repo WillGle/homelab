@@ -1,7 +1,7 @@
 # Incident response and recovery
 
-**Purpose and scope.** Owns triage, local recovery, geographic failover and
-failback. The capture and disposable restore commands are implemented. The
+For an outage, go to the [incident procedure](#incident-procedure).
+For a drill, use the capture and isolated restore commands below. The
 site recovery procedure is **PROPOSED**. Execute mutating recovery steps only
 during an authorized incident or rehearsal. See [failure matrix](../concepts/reliability.md#failure-scenario-matrix)
 and [backup contract](../concepts/backup-and-dr.md).
@@ -13,6 +13,8 @@ Run `python3 infra/rollout/backup_status.py` from the operator checkout.
 Check the last successful dump timestamp and the next timer run.
 Use the [operator checklist](https://github.com/WillGle/homelab/blob/main/infra/rollout/README.md) to verify a
 scheduled point, restore it in isolation or revert to manual captures.
+
+### Capture a backup manually
 
 For a manual capture on an operator-controlled receiver, create a private mode 0700 directory on
 an approved filesystem. Check the mount source with `findmnt -T`. Pass the
@@ -36,6 +38,8 @@ remove their partial files. Review retention at the 30-point limit and
 keep a known-good point before pruning. The private receiver stores
 production credentials and user data.
 
+### Set up a scheduled receiver
+
 For a scheduled receiver, use a newly generated dedicated Ed25519 key.
 After approval, run `install-openbranch-capture-key.yml` on Mini, passing
 `openbranch_capture_public_key` as the absolute path to its public key.
@@ -45,6 +49,8 @@ Set `OPENBRANCH_CAPTURE_IDENTITY` to
 the receiver's private key path (0600). Verify the expected read streams
 and rejection of arbitrary commands with that key. Require a delivered
 failure notification before scheduling.
+
+### Test a restore in isolation
 
 For an isolated operator rehearsal, verify the private image archive
 checksums. Run the restore with the archive directory. It resolves the
@@ -71,6 +77,8 @@ unused and removes disposable containers and scratch data.
 For an actual recovery, recover the environment, ingress token and origin
 credentials from the sealed config archives. Reset role passwords by the
 approved credential procedure before permitting application traffic.
+
+### November 2026 test results
 
 **VERIFIED · 2026-11-29 lab run.** The 14:07:58 UTC point was 17m36s old
 when verification began. It took 7 seconds including the preflight and 4
@@ -138,6 +146,8 @@ uses an atomic hard link after verifying the staged digest. Any existing
 point must match the expected digest. Retention and deletions are
 operator-owned.
 
+#### Restore the encrypted copy
+
 For an approved isolated recovery guest, copy the ciphertext out of the
 Lenovo host-only directory. Compare its SHA-256 to the independently
 stored one before decryption. In an owner-only scratch directory in that
@@ -160,17 +170,34 @@ restore remain gated.
 
 ## Incident procedure
 
-1. Record the first bad external sample in UTC. Check public HTTPS from an independent network, then UI/API reachability, the reverse forward, app readiness, PostgreSQL and storage. Establish the affected layer and identify which origin can write.
-2. Choose in-place repair when data is intact and the outage permits it. Before restoring or changing ingress, fence the previous writer using independently verified isolation. If control or fencing cannot be confirmed, keep the candidate isolated and escalate.
-3. Select a checksum-verified consistent point. Calculate its age at the failure timestamp. Confirm destination capacity, host credentials, archived configuration and access to secrets. Use Ryzen for the local path if capacity is confirmed. Use Canada only with an approved usable copy and independent edge access.
-4. Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, worker state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.
-5. After verification, fencing and approval, switch the reviewed proxied
-   DNS record to the separate Canada tunnel. Keep the previous record.
-   Test DNS, TLS and expected application behavior from outside the
-   affected site. Confirm a single write-capable origin, observe errors
-   and record elapsed service recovery and recovered point.
-   [Edge policy](../decisions/ADR-008-edge-free-only.md)
-6. For rollback before new writes, retain isolation and restore the previous route only to a healthy, verified sole writer. Once the recovery site has accepted writes, freeze or fence it, capture a final consistent transfer, restore and validate Vietnam, then return ingress and check single-writer operation again.
+### 1. Identify the outage
+
+Record the first bad external sample in UTC. Check public HTTPS from an independent network, then UI/API reachability, the reverse forward, app readiness, PostgreSQL and storage. Establish the affected layer and identify which origin can write.
+
+### 2. Isolate the old writer
+
+Choose in-place repair when data is intact and the outage permits it. Before restoring or changing ingress, fence the previous writer using independently verified isolation. If control or fencing cannot be confirmed, keep the candidate isolated and escalate.
+
+### 3. Choose a recovery point
+
+Select a checksum-verified consistent point. Calculate its age at the failure timestamp. Confirm destination capacity, host credentials, archived configuration and access to secrets. Use Ryzen for the local path if capacity is confirmed. Use Canada only with an approved usable copy and independent edge access.
+
+### 4. Test the restored guest
+
+Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, worker state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.
+
+### 5. Switch traffic to Canada if approved
+
+After verification, fencing and approval, switch the reviewed proxied
+DNS record to the separate Canada tunnel. Keep the previous record.
+Test DNS, TLS and expected application behavior from outside the
+affected site. Confirm a single write-capable origin, observe errors
+and record elapsed service recovery and recovered point.
+[Edge policy](../decisions/ADR-008-edge-free-only.md)
+
+### 6. Roll back or return to Vietnam
+
+For rollback before new writes, retain isolation and restore the previous route only to a healthy, verified sole writer. Once the recovery site has accepted writes, freeze or fence it, capture a final consistent transfer, restore and validate Vietnam, then return ingress and check single-writer operation again.
 
 ## Production failure and recovery flow
 
@@ -223,6 +250,8 @@ flowchart LR
     External["Registrar, Cloudflare, Tailscale and package services"] -.-> Activate
 ```
 
+### Assemble the kit
+
 In a mode-0700 kit directory, create a mode-0600 `manifest.json` keyed
 by the component names below. Use `{"file":"filename","sha256":"digest"}`
 entries where `digest` is the independently checked lowercase SHA-256.
@@ -242,6 +271,8 @@ with no previous deployment can use `{"status":"not-created"}` for
 | `openbranch_recovery` | Encrypted PostgreSQL, originals, image archives and manifests from one usable checked point |
 | `gateway_and_edge_recovery` | Encrypted site gateway configuration and authenticated, reviewed edge export when available |
 | `independent_credential_instructions` | Offline retrieval instructions and independent verification contacts, without credential material |
+
+### Validate the kit
 
 Run `just validate-kit /private/kit`. This checks coverage, protected file
 modes, the ISO pin, recorded hashes and age headers. Independently validate

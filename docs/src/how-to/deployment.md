@@ -1,12 +1,48 @@
 # Deployment procedure
 
-**Purpose and scope.** Owns review, staging promotion, validation and rollback steps for application and configuration changes. **PROPOSED** release workflow. Check [current service path](../concepts/services.md), [backup requirements](../concepts/backup-and-dr.md) and [architecture decision on ingress](../decisions/ADR-005-ingress.md).
+**Proposed release process.** Check the [current workflows](#current-workflows)
+before starting. The December review found failing tests on OpenBranch main
+and no automated production deployment.
 
-1. Name the workload, expected image digest or configuration revision, and affected data. Run tests, builds and scans on GitHub-hosted runners for first-party applications. For upstream applications, validate the pinned image and config. Scope ingress changes and infrastructure plans independently.
-2. Deploy the exact artifact or configuration revision to staging on `pve-hp-ryzen` through the approved deployment mechanism. Use separate credentials, endpoints and fixture or anonymized data. For infrastructure changes, exercise the equivalent configuration against isolated staging targets and review the environment-specific production plan separately.
-3. Verify service health, critical user flows, dependency behavior, and applicable schema migration and rollback. Record the digest or revision and the staging results. A failing or missing check blocks production promotion. Verify the production backup and recovery point before schema or persistent-data changes.
-4. Require a production approval from an administrator account before the deploy job runs. Configure the production environment to enforce this rule. Deploy the approved revision, then check external HTTPS, key user flows, the worker and the database. Record the revision and any downtime.
-5. If checks fail, isolate harmful writers, roll back to a known digest/config if compatible, and use the [recovery procedure](recovery.md) for data rollback. Preserve post-change writes before selecting a recovery point. Track outage duration and reconcile access or configuration changes in Git.
+Review [traffic routing](../concepts/services.md), [backup requirements](../concepts/backup-and-dr.md)
+and the [ingress decision](../decisions/ADR-005-ingress.md).
+
+## 1. Identify the release
+
+Record the workload, image digest or configuration revision, and affected data.
+
+- For your own apps, run tests, builds and scans on GitHub-hosted runners.
+- For upstream apps, validate the pinned image and configuration.
+- Review ingress and infrastructure changes separately.
+
+## 2. Stage the exact revision
+
+Use the approved deployment method on `pve-hp-ryzen`. Keep credentials and
+endpoints separate from production. Use fixtures or anonymized data.
+
+Test infrastructure changes in isolation. Review the production plan separately.
+
+## 3. Decide whether to proceed
+
+Check service health, key user journeys, dependencies and any schema migration
+and rollback. Record the tested revision and results.
+
+**Stop if a check fails or is missing.** Verify the production backup and
+recovery point before changing the schema or stored data.
+
+## 4. Deploy with approval
+
+Configure the production environment to require administrator approval before
+the job runs. Deploy the approved revision. Check external HTTPS, key user
+journeys, the worker and the database. Record the revision and downtime.
+
+## 5. Roll back a failed release
+
+Isolate any process making harmful writes. Roll back to a known image or
+configuration if compatible. Preserve new writes before choosing a recovery
+point. Follow the [recovery procedure](recovery.md) for data rollback.
+
+Record outage duration and reconcile access or configuration changes in Git.
 
 ## Current workflows
 

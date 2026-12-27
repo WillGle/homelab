@@ -1,6 +1,8 @@
 # Relocate the VN Terraform root
 
-**BLOCKED_APPROVAL** for the production state cutover. The configuration
+**Production cutover requires approval.** See the [December plan review](../reference/configuration-drift.md#december-plan-review) for the later DNS fix.
+
+The configuration
 relocation and serial 50 plan comparison are **VERIFIED** on 2026-11-29.
 The legacy directory still holds the authoritative local state and private
 variables. No backend or provider change has been made.
@@ -101,6 +103,8 @@ and after failback using an expendable cluster before approving an upgrade.
 
 ## OpenBranch adoption rehearsal
 
+### Original provider
+
 **FAILED_VALIDATION** with bpg/proxmox 0.70.1. Both IDs imported into a cloned
 serial 50 state with `pve-mini/106` and `pve-mini/108`. The refreshed plan
 proposed replacement for both. In addition to the two pre-existing changes, it
@@ -112,6 +116,8 @@ showed 2 adds and 2 destroys.
 | `operating_system` | Import returned Debian with an empty original template ID. Removing the block triggers replacement, and the schema requires a valid template ID when the block is supplied |
 | `features`, `start_on_boot` | Import left empty/null where Proxmox reports nesting and keyctl, with boot disabled for 106 and enabled for 108 |
 | `console`, `initialization`, `network_interface` | Imported console defaults, empty DHCP gateway and assigned MAC need representation if the provider also plans a change after the replacement causes are resolved |
+
+### Candidate provider
 
 **VERIFIED · bpg/proxmox 0.124.0 copied-state rehearsal, 2026-11-29
 16:00 UTC.** The provider populated unprivileged mode, boot policy and
@@ -140,6 +146,8 @@ data-source object from a separate scratch copy. That cached object still
 held an `active` field incompatible with the candidate schema. The
 operational state remained byte-identical to the protected serial 50 copy.
 
+### Repeat the rehearsal
+
 To repeat, copy the VN root, inventory, state and private inputs to protected
 scratch storage. Set the scratch provider constraint to `= 0.124.0` and
 initialize a separate lockfile. Save a refreshed baseline plan before
@@ -148,6 +156,8 @@ compare the managed actions and before/after values from `terraform show
 -json`. Check each import ID, require both guest actions to be `no-op`, and
 confirm the baseline changes match. Keep saved plans and private inputs out
 of Git.
+
+### Production ownership
 
 **BLOCKED_APPROVAL · production ownership.** Review a provider transition
 before switching the VN provider. Once the operational root is approved
