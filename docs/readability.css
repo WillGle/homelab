@@ -1,0 +1,36 @@
+/* Keep wide inventory tables scrollable without squeezing each column. */
+.content main table {
+    font-size: 0.95em;
+    line-height: 1.45;
+}
+.content main table :is(td, th) {
+    vertical-align: top;
+    padding: 0.5em 0.75em;
+}
+.content main table th {
+    text-align: left;
+}
+.content main table td {
+    min-width: 5ch;
+}
+.content main table td:has(code) code {
+    overflow-wrap: anywhere;
+}
+.content main li + li {
+    margin-top: 0.35em;
+}
+.content main :is(h2, h3, h4) {
+    margin-top: 1.6em;
+    margin-bottom: 0.5em;
+}
+@media screen and (max-width: 700px) {
+    .content main table {
+        min-width: 34rem;
+    }
+    .content main table:has(th:nth-child(4)) {
+        min-width: 56rem;
+    }
+    .content main table:has(th:nth-child(6)) {
+        min-width: 76rem;
+    }
+}
