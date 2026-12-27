@@ -5,6 +5,16 @@ on Ryzen, test with disposable data and switch one application at a time.
 The existing hosts share a site. A host or network failure can still cause
 an outage. This plan covers planned changes.
 
+## Rollout stages
+
+1. [Protect OpenBranch](#p0-protect-the-current-service-and-define-the-application-format)
+2. [Prepare OpenBao](#p1-deploy-openbao-privately)
+3. [Test sign-in and file access](#p2-deploy-kanidm-and-test-private-file-access)
+4. [Automate releases](#p3-automate-docker-compose-releases)
+5. [Automate routing, monitoring and backups](#p4-automate-routing-monitoring-and-backup)
+6. [Publish the dashboard](#p5-publish-the-private-glance-dashboard)
+7. [Move applications individually](#p6-move-existing-applications-one-at-a-time)
+
 ## Recovery point verified on 23 December 2026
 
 Ryzen captured CT 108 from 04:37:32 to 04:37:42 Vietnam time.
@@ -96,6 +106,7 @@ capacity can run the gateway and production together.
 
 **Pass when** a scheduled capture, a restore and a failure notification
 have all been demonstrated. The first timer capture and restore passed on 23 December. The operator confirmed receipt of the failure and recovery test emails.
+
 **Rollback** disables the new schedule and returns to verified manual capture.
 
 ### P0 change record
@@ -233,6 +244,7 @@ customer details out of public responses. Verify private access from an
 approved device and denial from outside the tailnet.
 
 **Pass when** links work and a dashboard outage leaves applications usable.
+
 **Rollback** removes only the dashboard route.
 
 ## P6. Move existing applications one at a time

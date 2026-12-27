@@ -2,7 +2,9 @@
 
 See the [inventory of guest allocations](../inventory/compute.md) for a summary. The checks below have separate dates.
 
-**Purpose and scope.** Owns guest identity, runtime allocation, observed use, environment, placement and operational ownership. **OBSERVED** on 2026-11-29 at 05:04–05:06 UTC via Proxmox API guest list/config/status/day RRD and read-only discovery inside running LXCs; status, allocation, current use and day peaks refreshed 2026-12-10 at 16:05 UTC via the same API GETs (no guest-internal discovery in the refresh). **VERIFIED** ownership scope against checked-out IaC and local Terraform state. See [storage mappings](storage.md#storage-inventory), [service dependencies](../concepts/services.md) and [drift](configuration-drift.md).
+## Guest snapshot on 10 December 2026
+
+**OBSERVED** on 2026-11-29 at 05:04–05:06 UTC via Proxmox API guest list/config/status/day RRD and read-only discovery inside running LXCs; status, allocation, current use and day peaks refreshed 2026-12-10 at 16:05 UTC via the same API GETs (no guest-internal discovery in the refresh). **VERIFIED** ownership scope against checked-out IaC and local Terraform state. See [storage mappings](storage.md#storage-inventory), [service dependencies](../concepts/services.md) and [drift](configuration-drift.md).
 
 | VMID / guest | Physical host / status | Environment and purpose | vCPU / RAM GiB / root GiB | Current CPU% / RAM MiB / root used GiB | Day RRD peak CPU% / RAM MiB | IPv4 assignment |
 |---|---|---|---|---|---|---|
@@ -19,6 +21,8 @@ The table is the 2026-12-10 16:05 UTC snapshot. Against the 2026-11-29 baseline,
 CPU is the PVE reported fraction ×100. Day peaks are maxima of retained RRD samples, which may represent interval averages. Stopped guests have no current filesystem measurement. Extra volumes and thin block usage belong to [storage inventory](storage.md). Mini guest interfaces use `eth0` on `vmbr0`, with no VLAN tags in guest configuration. DHCP reservations are UNKNOWN. No guests on Lenovo and no QEMU VMs on the three queried hosts; both were re-verified on 2026-12-10, when every guest was LXC.
 
 **Allocation against host capacity · 2026-12-10.** Mini's six guests allocate 13 vCPU, 18,944 MiB (18.5 GiB) RAM and 218 GiB of `mini-sata` root/`/music` volume (including 104's 4 GiB `/music`) against 4 host threads, 15.50 GiB usable RAM and 218.97 GiB usable `mini-sata`: RAM allocation is 119% of usable RAM and vCPU allocation 325% of threads, while the five running guests alone allocate 14,848 MiB (14.5 GiB, 93% of usable RAM). Actual use is far below allocation (host 2.44 GiB used / 13.05 GiB available at snapshot; day peak memory used 2.47 GiB), and thin `mini-sata` usage was 19.66 GiB against 218 GiB provisioned, so reallocation headroom depends on measured peaks and allocated blocks, not virtual sizes. Gateway plus production (100 + 108) allocate 5 vCPU, 8 GiB RAM and 144 GiB root disk. Ryzen allocates 3 vCPU, 4 GiB RAM and 20 GiB `local-lvm` to the stopped 107 against 6.70 GiB usable RAM (4.71 GiB available at snapshot). Lenovo allocates nothing and had 13.63 GiB available of 15.46 GiB usable. Starting a stopped guest does not change its allocation totals above; it changes only runtime use.
+
+## Ownership and recovery order
 
 | VMID | Terraform config/state | Ansible scope in this repo | Recovery priority (PROPOSED) and evidence |
 |---|---|---|---|
@@ -85,6 +89,8 @@ for the live listeners and SSH tunnel ports.
 | OpenCloud production | Mini is the proposed host | Start with 2 / 2 GiB | SSD for the app and metadata. The two 500 GB disks are assigned to RAID 1 for file data |
 | Zot and Forgejo production | To be decided | Size after staging tests | Keep registry blobs, Git repositories and Forgejo's database on SSD with enough room for growth and backups |
 | GPU jobs | On-demand GPU node | Size after live inventory | Run only when needed. Keep outside the always-on and recovery budgets |
+
+### Capacity limits
 
 Including Draw, Mini's running guests have limits of 15.5 GiB and 11 vCPU.
 Stopping CT 102 would reduce the limits to 12.5 GiB and 9 vCPU across

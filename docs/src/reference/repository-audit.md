@@ -14,8 +14,10 @@ has learning, concept, task and reference sections. Static checks and
 explicitly targeted live suites share operator entrypoints. A locked tool
 environment and Renovate reduce dependency drift.
 
-Kepler adopts the domain and execution boundaries, independently targeted scope,
-small shared inputs, structured documentation and offline/live test distinction.
+## What Kepler adopted
+
+Kepler separates infrastructure, applications, documentation and tests.
+Each command targets an explicit scope. Local checks and live tests run separately.
 The stack remains Proxmox, Terraform, Ansible, Tailscale, Cloudflare Tunnel and
 existing release mechanisms. Scope selection is explicit and the default
 command lists workflows.

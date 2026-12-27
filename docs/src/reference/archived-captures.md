@@ -1,13 +1,19 @@
 # Archived operator captures (summary)
 
-This page is the retained record of a private working directory that an
-agent created during implementation work on 2026-11-29, first in a temp
-folder and then copied into the repo as `plank-private/` for review. The working copy was removed after review. The operator archive outside this checkout still held the November images and points on 23 December. This
-summary keeps the durable facts in plain language. Raw private data was
-deliberately not copied here: passwords, tokens, raw IP/MAC addresses,
-database contents, original files, and container image binaries. For
-current state, the linked reference pages are authoritative, not this
-archive.
+This archive summarizes the private files collected on 29 November 2026.
+The temporary copy in `plank-private/` was removed after review. The operator
+still had the images and recovery points outside this checkout on 23 December.
+
+The tables omit credentials, raw network addresses, database contents,
+original files and image binaries. Check the [service catalog](../inventory/services.md)
+and [discovery records](discovery-evidence.md) for newer information.
+
+
+
+
+
+
+
 
 ## OpenBranch backup points
 
