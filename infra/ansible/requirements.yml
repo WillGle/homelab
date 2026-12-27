@@ -1,6 +1,10 @@
 ---
 collections:
-  - name: community.general
-    version: 12.4.0
-  - name: community.proxmox
-    version: 2.1.0
+  # Install directly from pinned upstream commits so static checks do not depend
+  # on Ansible Galaxy availability.
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: f88b8c85d78fdf5d0dcd62dadb107bbf62242296  # 12.4.0
+  - name: https://github.com/ansible-collections/community.proxmox.git
+    type: git
+    version: db51fb20d0188635f8a411e28acbdf87d08d0def  # 2.1.0
