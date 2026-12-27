@@ -1,10 +1,8 @@
 # Kepler — Private Cloud
 
-Find [services and hardware](docs/src/inventory/overview.md) or [look up a service](docs/src/inventory/services.md).
+Kepler is my Proxmox homelab. I host applications in Vietnam and plan to use a third machine in Canada for off-site backups.
 
-Kepler runs on Proxmox hosts in Vietnam and Canada. The goal is to keep workspaces and data on the servers so you can work from any approved device.
-Start with the [platform diagrams](docs/src/concepts/platform.md) or the
-[documentation index](docs/src/SUMMARY.md).
+[Tour the lab](docs/src/overview.md) · [Owner handbook](docs/src/operations.md) · [Service catalog](docs/src/inventory/services.md)
 
 | Domain | Responsibility |
 | --- | --- |
