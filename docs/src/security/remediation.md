@@ -45,14 +45,14 @@ private password file in the same directory. Never put either file in Git.
 1. Replace the Cloudflare Tunnel token and Gmail app passwords at their
    providers. Install each replacement, verify tunnel health or mail
    delivery, and revoke the previous credential.
-   Coordinate password resets for the six production and seven staging
+2. Coordinate password resets for the six production and seven staging
    OpenBranch user accounts through the account recovery flow.
-2. Limit SSH and Proxmox access to approved admin devices in Tailscale.
+3. Limit SSH and Proxmox access to approved admin devices in Tailscale.
    Verify access from an approved device before tightening the policy.
-3. Test a Grafana upgrade from a private copy of its data. Set up MFA
+4. Test a Grafana upgrade from a private copy of its data. Set up MFA
    with account recovery and verify access before promotion.
-4. Address OpenBranch session expiry, admin MFA and the authorization
+5. Address OpenBranch session expiry, admin MFA and the authorization
    items in the remediation guide. Verify fixes on Ryzen staging before
    production deployment.
-5. Review DNS, security headers, unused routes and network separation.
-   Alert delivery and an isolated OpenBranch restore passed on December 23. Test Grafana recovery separately.
+6. Review DNS, security headers, unused routes and network separation.
+7. Test Grafana recovery separately. The December 23 checks covered alert delivery and an isolated OpenBranch restore.

@@ -1,10 +1,12 @@
 # Service architecture
 
-**Purpose and scope.** Owns service dependencies, ingress routing and application persistence boundaries. **VERIFIED** OpenBranch route at 2026-11-29 05:06 UTC via public IPv6 HTTPS from Lenovo (200, TLS validation passed), local HTTP on 108 and gateway relay (both 200), Caddy configuration and the active origin unit. See [workload inventory](../reference/workloads.md) and [network topology](networking.md).
+OpenBranch runs in container 108. Its public requests pass through the gateway in container 100.
+
+**VERIFIED** OpenBranch route at 2026-11-29 05:06 UTC via public IPv6 HTTPS from Lenovo (200, TLS validation passed), local HTTP on 108 and gateway relay (both 200), Caddy configuration and the active origin unit. See [workload inventory](../reference/workloads.md) and [network topology](networking.md).
 
 ## Service traffic flow
 
-**Current · OpenBranch request and persistence dependencies.** Solid arrows show verified configuration and live processes. The external check covered public HTTP reachability.
+**November 2026 snapshot.** Solid arrows show verified configuration and live processes. The external check covered public HTTP reachability.
 
 ```mermaid
 flowchart LR
@@ -41,15 +43,23 @@ flowchart LR
 
 See the [discovery evidence](../reference/discovery-evidence.md) for the later public HTTPS retest.
 
-The SSH session is initiated by 108 toward 100. Request traffic traverses that reverse connection in the opposite direction. Production and staging run separate web/database deployments. The production web and worker images carry candidate tag `32552e1` with `latest`. The 14:03 UTC inspection resolved the exact running image IDs and recorded them in the private recovery manifest. Staging and production had matching IDs and separate projects and volumes. The application pipeline has no production promotion workflow at the inspected revision.
+## How the relay works
+
+Container 108 opens an SSH session to gateway 100. Request traffic traverses that reverse connection in the opposite direction.
+
+## Release checks
+
+Production and staging run separate web/database deployments. The production web and worker images carry candidate tag `32552e1` with `latest`. The 14:03 UTC inspection resolved the exact running image IDs and recorded them in the private recovery manifest. Staging and production had matching IDs and separate projects and volumes. The application pipeline has no production promotion workflow at the inspected revision.
 
 OpenBranch implements sign-in at `/?signin=1`. The gateway and native IPv6
 public `/blog` checks exercise the PostgreSQL-backed view. Authenticated
 transactions, job replay and outbound providers remain unverified.
 
-The connector still publishes the retired Home Assistant hostname. Caddy
+## Other routes at the November check
+
+The connector published the retired Home Assistant hostname. Caddy
 has no named Home Assistant route and returns an empty 200 for unmatched
 hosts. Both media paths returned 502. Review the live origin identities
 before deciding whether to restore or remove those routes. Grafana login
-and health are publicly reachable. Account-level Worker bindings are
+and health were public. The [later security review](../security/remediation.md) confirmed a 404 on the former public route. Account-level Worker bindings are
 UNKNOWN. [Hostname inventory](../reference/network.md#edge-and-management-exposure) · [Edge policy](../decisions/ADR-008-edge-free-only.md)

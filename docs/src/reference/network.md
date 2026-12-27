@@ -2,7 +2,9 @@
 
 See the [inventory of network access](../inventory/network.md) for a summary. The checks below have separate dates.
 
-**Purpose and scope.** Owns observed interfaces, addressing, routes, listeners, firewall and path measurements. **OBSERVED** on 2026-11-29 at 05:04–05:06 and 05:15 UTC via SSH, `ip`, `bridge`, `ethtool`, `ss`, Tailscale status/preferences and bounded probes. This refreshes the historical 2026-11-29 baseline in commit `08c098d`. See [network topology](../concepts/networking.md) and [workload network assignments](workloads.md).
+## Host addresses and links
+
+**OBSERVED** on 2026-11-29 at 05:04–05:06 and 05:15 UTC via SSH, `ip`, `bridge`, `ethtool`, `ss`, Tailscale status/preferences and bounded probes. This refreshes the historical 2026-11-29 baseline in commit `08c098d`. See [network topology](../concepts/networking.md) and [workload network assignments](workloads.md).
 
 | Host | Native addressing and route | DNS source | Ethernet negotiation |
 |---|---|---|---|
@@ -14,6 +16,8 @@ See the [inventory of network access](../inventory/network.md) for a summary. Th
 **VERIFIED** by Ansible refresh at 12:50 UTC. The three hypervisors also had
 tailnet IPv4. Raw management addresses stay in the private connection overlay
 and discovery capture.
+
+## Bridges and private access
 
 On the three always-on hosts, `vmbr0` has `nic0` as its physical port, MTU 1500, STP off, VLAN filtering off and default VLAN 1 untagged. Mini also bridges active LXC veths. Spare `nic1` stanzas on Mini/Ryzen have no matching interface. Wi-Fi on those hosts is down. Switch VLAN support, available physical ports, upstream NAT and forwarding are UNKNOWN. Running Vietnam LXCs have global IPv6 on their bridged interfaces even though their host bridge addresses are IPv4 plus link-local IPv6.
 
@@ -66,6 +70,8 @@ listener on either node. VM 110's service ports are available on the
 operator machine through its SSH tunnel. See [staging access](https://github.com/WillGle/homelab/blob/main/apps/platform-services/README.md)
 and the [service map](workloads.md#service-map).
 
+## Latency and throughput samples
+
 | Path | 12:50 UTC refresh |
 |---|---|
 | Mini → Ryzen LAN | 0.165 / 0.674 / 1.007 ms (min/mean/max), 8/8 replies |
@@ -91,6 +97,8 @@ at 261 ms. Each of Mini→Lenovo, Ryzen→Lenovo and Lenovo→Mini completed one
 Three success samples establish the tested rate. Transfer failure rates,
 incremental volume and a daily backup completion window require longer
 measurement.
+
+## Ryzen Ethernet history
 
 **BLOCKED_PHYSICAL_ACCESS · Ryzen Ethernet.** The NIC again negotiated
 100 Mb/s full-duplex. RX and TX errors were zero at the sample, with four
@@ -122,6 +130,8 @@ account-wide connector count require the authenticated API.
 | `gleworks.io.vn` | `yadiel.ns.cloudflare.com`, `zita.ns.cloudflare.com` | Cloudflare Email Routing MX and one apex TXT. No DS or CAA observed | Kepler VN gateway serves static and service routes. Cloudflare account and registrar ownership UNKNOWN |
 | `openbranch.link` | `connie.ns.cloudflare.com`, `hayes.ns.cloudflare.com` | No apex MX, TXT, DS or CAA observed | OpenBranch owns the application. Kepler VN gateway serves its production route. Cloudflare account and registrar ownership UNKNOWN |
 
+### Public hostnames
+
 | Hostname | Public DNS and HTTPS | Connector and Caddy on Mini / 100 | Workload or result |
 |---|---|---|---|
 | `openbranch.link` | Cloudflare IPv4/IPv6, `/blog` and `/?signin=1` 200 | Published hostname to loopback Caddy :80, then reverse proxy to SSH relay :13080 | 108 OpenBranch web :3000 on loopback, backed by PostgreSQL and originals |
@@ -143,6 +153,8 @@ share one connector guest and Mini. Other connectors, tunnel IDs,
 private routes and remote configuration beyond this snapshot are UNKNOWN.
 Staging 106 was running with no route in the observed gateway configuration.
 
+### Account access and Grafana
+
 **BLOCKED_DEPENDENCY · account inventory.** The discovery token was absent
 from the execution environment and the local credential locations checked.
 The API endpoint was reachable. Authenticated zone/tunnel access, record
@@ -152,11 +164,12 @@ plans, products and billing are UNKNOWN. Public TLS samples apply to the
 client-to-edge hop. The observed tunnel-to-Caddy hop uses HTTP on
 loopback. See the [account audit scope](../decisions/ADR-008-edge-free-only.md).
 
-**BLOCKED_APPROVAL · Grafana closure.** Private health on guest 103 returned
-200 and a Caddy closure is prepared. Public access should close before
-stale-route cleanup or adding a connector. On 2026-11-30 the public Grafana login and
-OpenBranch Blog still returned HTTP 200. DNS and Tunnel cleanup remain
-separate changes. [Ingress decision](../decisions/ADR-005-ingress.md)
+On 30 November 2026, the public Grafana login and OpenBranch Blog both returned 200.
+The private Grafana health check on guest 103 also returned 200.
+The [later Caddy change](../security/remediation.md) closed public Grafana access with a 404.
+DNS and Tunnel cleanup remain separate changes. [Ingress decision](../decisions/ADR-005-ingress.md)
+
+### Management listeners
 
 Lenovo's global IPv6 bridge address was present and IPv6 or wildcard
 listeners covered SSH, rpcbind, Proxmox proxy and Web UI. The native
@@ -175,5 +188,4 @@ single network. Effective upstream and host filtering still need a review.
 connection refused from the sampled global guest addresses on 100
 (80, 2019, 13080), 103 (3000, 9090) and 108 (3000). This is a bounded
 test of known ports. IPv4 NAT/forwarding, other IPv6 addresses or listeners
-and effective upstream filtering remain UNKNOWN. The public Grafana
-exposure is through the edge path documented above.
+and effective upstream filtering remain UNKNOWN. Grafana was publicly reachable through the edge at the time of this test.
