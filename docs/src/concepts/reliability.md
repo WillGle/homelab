@@ -56,21 +56,18 @@ links show the free replica and controlled site recovery after prerequisite
 checks. Account-wide connector placement is **UNKNOWN**.
 
 ```mermaid
-flowchart LR
-    CF["Cloudflare edge · shared dependency"] --> CT
-    subgraph VN["Vietnam · shared LAN and uplink"]
-        subgraph M["Mini · common host failure domain"]
-            CT["One observed connector<br/>Four active sessions"] --> C["Caddy and SSH relay · 100"]
-            C --> P["Single active OpenBranch origin · 108"]
-        end
-        subgraph R["Ryzen · PROPOSED"]
-            CT2["Same Tunnel replica"] -.-> C2["Caddy with verified private origin path"]
-        end
-        C2 -.->|"Same writer"| P
-    end
-    CF -.->|"Same Tunnel replica after isolated tests"| CT2
-    CF -.->|"Approved and fenced DNS switch"| CA["Separate Canada Tunnel and restored origin · PROPOSED"]
+flowchart TB
+    CF[Cloudflare] --> CT[Mini connector · four sessions]
+    CT --> C[Caddy and SSH relay · CT 100]
+    C --> P[OpenBranch · CT 108 on Mini]
+    CF -.-> CT2[Ryzen connector]
+    CT2 -.-> C2[Private route via Caddy]
+    C2 -.-> P
+    CF -.-> CA[Canada tunnel]
+    CA -.-> Restore[Restored origin on Lenovo]
 ```
+
+The Canada path requires fencing, a verified restore and an approved DNS switch.
 
 Four edge sessions on one connector protect against some edge transport
 failures. A second connector can cover connector process or guest loss

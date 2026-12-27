@@ -34,3 +34,77 @@
         min-width: 76rem;
     }
 }
+
+main pre.mermaid {
+    cursor: zoom-in;
+    text-align: center;
+    margin: 1em 0 0;
+}
+.diagram-expand, .diagram-tools button {
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--table-border-color);
+    border-radius: 6px;
+    padding: 0.5em 0.8em;
+    font: inherit;
+    cursor: pointer;
+}
+.diagram-expand {
+    display: block;
+    margin: 0.5em auto 1.5em;
+    font-size: 0.9em;
+}
+.diagram-expand:hover, .diagram-tools button:hover {
+    background: var(--table-alternate-bg);
+}
+body:has(.diagram-viewer[open]) {
+    overflow: hidden;
+}
+.diagram-viewer[open] {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--fg);
+    border: none;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+}
+.diagram-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--table-border-color);
+}
+.diagram-tools output {
+    text-align: center;
+    min-width: 5ch;
+    font-variant-numeric: tabular-nums;
+}
+.diagram-stage {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+}
+.diagram-stage:active { cursor: grabbing; }
+.diagram-stage pre.mermaid {
+    margin: 0;
+    width: var(--chart-width);
+    overflow: visible;
+}
+.diagram-stage svg {
+    display: block;
+    width: var(--chart-width);
+    height: var(--chart-height);
+}
+@media print {
+    .diagram-expand { display: none; }
+}

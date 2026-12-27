@@ -23,6 +23,43 @@ with sync_playwright() as playwright:
         )
         if page.locator(".mermaid .error-icon, .mermaid .error-text").count():
             raise SystemExit(f"Mermaid parser error in {relative}")
+        if page.locator(".diagram-expand").count() != expected:
+            raise SystemExit(f"Missing diagram controls in {relative}")
+        for index, diagram in enumerate(page.locator("main .mermaid > svg").all(), 1):
+            collision = diagram.evaluate("""svg => {
+                const labels = [...svg.querySelectorAll('.nodeLabel, .edgeLabel p, .cluster-label span')]
+                    .filter(label => label.textContent.trim());
+                for (const [i, first] of labels.entries()) {
+                    const a = first.getBoundingClientRect();
+                    for (const second of labels.slice(i + 1)) {
+                        if (first.contains(second) || second.contains(first)) continue;
+                        const b = second.getBoundingClientRect();
+                        if (Math.min(a.right, b.right) > Math.max(a.left, b.left) + 0.2 &&
+                            Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 0.2) {
+                            return [first.textContent, second.textContent];
+                        }
+                    }
+                }
+            }""")
+            if collision:
+                raise SystemExit(f"Overlapping labels in {relative} diagram {index}: {collision}")
+
+        if not total:
+            page.locator(".diagram-expand").first.click()
+            viewer = page.get_by_role("dialog", name="Expanded diagram")
+            drawing = viewer.locator("svg")
+            initial = drawing.bounding_box()["width"]
+            viewer.get_by_role("button", name="Zoom in").click()
+            if drawing.bounding_box()["width"] <= initial:
+                raise SystemExit("Diagram zoom failed")
+            viewer.get_by_role("button", name="Fit").click()
+            if abs(drawing.bounding_box()["width"] - initial) > 1:
+                raise SystemExit("Diagram fit failed")
+            page.keyboard.press("Escape")
+            page.wait_for_function(
+                "(n) => document.querySelectorAll('main .mermaid > svg').length === n",
+                arg=expected,
+            )
         total += expected
     browser.close()
 if not total:

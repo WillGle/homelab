@@ -9,24 +9,13 @@ See [actual storage](../reference/storage.md), [backup retention and restore](ba
 **Current and proposed · volumes, device failure domains and candidate copies.** Solid edges show current backing. Dotted edges show an unselected future path.
 
 ```mermaid
-flowchart LR
-    subgraph VN["Vietnam"]
-        subgraph M["Mini"]
-            W["108 · database and originals"] --> S["mini-sata · LVM-thin"] --> D["SATA SSD"]
-        end
-        subgraph R["Ryzen"]
-            L["Restore guest · LVM-thin"] --> RD["SATA SSD"]
-            B["Historical archives · host root"] --> RD
-            RR["Candidate replica storage"]
-        end
-    end
-    subgraph CA["Canada"]
-        subgraph H["Lenovo"]
-            C["Candidate independent backup storage"]
-        end
-    end
-    S -.->|"Candidate replicated storage path"| RR
-    W -.->|"Candidate versioned data copies"| C
+flowchart TB
+    W[OpenBranch data · CT 108] --> S[mini-sata · LVM-thin]
+    S --> D[(Mini SATA SSD)]
+    S -.-> RR[Proposed Ryzen replica]
+    W -.-> C[Versioned backups on Lenovo]
+    L[Restore guest · LVM-thin] --> RD[(Ryzen SATA SSD)]
+    B[Archives on host root] --> RD
 ```
 
 A failed Mini SATA SSD affects all Mini guest roots even with its NVMe boot disk intact. A failed Ryzen SATA SSD affects both the available restore guest and archives on Ryzen.

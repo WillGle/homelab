@@ -8,38 +8,34 @@ OpenBranch runs in container 108. Its public requests pass through the gateway i
 
 **November 2026 snapshot.** Solid arrows show verified configuration and live processes. The external check covered public HTTP reachability.
 
+### From the browser to OpenBranch
+
 ```mermaid
-flowchart LR
-    U["Public user"] -->|"Verified HTTPS"| CF["Cloudflare DNS and proxy<br/>OpenBranch and Gleworks zones"]
-    subgraph VN["Vietnam"]
-        subgraph M["Mini · common host failure domain"]
-            subgraph GW["LXC 100 · app gateway"]
-                T["cloudflared · one observed process"] -->|"Seven published hostnames"| C["Caddy · HTTP on :80"]
-                C -->|"openbranch.link"| R["Loopback relay 13080"]
-                C -->|"gleworks.io.vn and keebs"| S["Static files on 100"]
-                C -->|"monitor · public exposure"| G["Grafana on 103"]
-                C -->|"music and drive · 502"| M1["Media host · identity unverified"]
-                C -->|"ha · removed Caddy route"| H["Empty 200"]
-            end
-            subgraph P["LXC 108 · OpenBranch production"]
-                W["Web · loopback 3000"]
-                K["Worker"]
-                PG["PostgreSQL 16 · private Docker network"]
-                D["PostgreSQL and originals volumes"]
-                W --> PG --> D
-                K --> PG
-                K --> D
-                W --> D
-            end
-            R -->|"SSH reverse forward"| W
-        end
-    end
-    CF --> T
-    subgraph CA["Canada"]
-        L["Lenovo · one-off external check"]
-    end
-    L -->|"Native IPv6 HTTPS"| CF
+flowchart TB
+    User[Public user] --> Cloudflare
+    Lenovo[Canada IPv6 probe] --> Cloudflare
+    Cloudflare --> T[cloudflared · CT 100]
+    T --> C[Caddy · port 80]
+    C --> R[Loopback relay · 13080]
+    R -->|Reverse SSH| W[OpenBranch · CT 108 · port 3000]
 ```
+
+One connector on Mini published seven hostnames across the OpenBranch
+and Gleworks zones. Caddy served Gleworks and Keebs from local files.
+See [other routes](#other-routes-at-the-november-check) for the remaining hosts.
+
+### Inside the production container
+
+```mermaid
+flowchart TB
+    Web --> DB[(PostgreSQL 16)]
+    Worker --> DB
+    Web --> Files[(Original files)]
+    Worker --> Files
+```
+
+PostgreSQL uses a private Docker network. The database and originals have
+their own volumes. Both containers, 100 and 108, depend on Mini.
 
 See the [discovery evidence](../reference/discovery-evidence.md) for the later public HTTPS retest.
 

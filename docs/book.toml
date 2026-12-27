@@ -9,7 +9,7 @@ create-missing = false
 
 [output.html]
 git-repository-url = "https://github.com/WillGle/homelab"
-additional-js = ["mermaid.min.js", "mermaid-init.js"]
+additional-js = ["mermaid.min.js", "mermaid-init.js", "diagrams.js"]
 additional-css = ["readability.css"]
 
 [output.html.fold]

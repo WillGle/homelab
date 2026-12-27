@@ -34,28 +34,35 @@ remain **BLOCKED_APPROVAL**. See [failure scenarios](reliability.md) and
 paths are deployed or sampled as labeled. Dotted paths require approval and
 verification.
 
+### Metrics on Mini
+
 ```mermaid
-flowchart LR
-    subgraph VN["Vietnam"]
-        subgraph M["Mini · shared outage boundary"]
-            N["Host metrics exporter"] --> P["103 · Prometheus"]
-            P --> G["103 · Grafana"]
-            S["SMART scrape · down at sample"] --> P
-            W["Workload and backup health"] -.-> P
-            P -.-> A["Candidate alert routing"]
-        end
-    end
-    subgraph CA["Canada"]
-        L["Lenovo · verified on-demand IPv6 probe"]
-        P2["Independent collector · BLOCKED_APPROVAL"]
-    end
-    L -->|"Public /blog sample"| CF["Cloudflare and production"]
-    A -.-> O["Operator"]
-    P2 -.->|"Direct SMTP 465 or HTTPS REST"| MAIL["Cloudflare Email Sending · PROPOSED"]
-    L -->|"Native IPv6 and TLS verified<br/>No mail sent"| MAIL
-    MAIL -.->|"Verified destinations only · delivery UNKNOWN"| O
-    W["Optional scheduled Worker"] -.->|"Supplementary probe"| CF
+flowchart TB
+    Host[Host exporter] --> P[Prometheus · CT 103]
+    Smart[SMART exporter] --> P
+    Jobs[Workloads and backups] -.-> P
+    P --> G[Grafana · CT 103]
+    P -.-> A[Proposed alert route]
+    A -.-> Operator
 ```
+
+The SMART scrape was down during the sample. Losing Mini takes both
+Prometheus and Grafana offline.
+
+### Independent checks
+
+```mermaid
+flowchart TB
+    L[Lenovo] -->|IPv6| Edge[Public blog]
+    Worker[Optional Worker] -.-> Edge
+    L -->|TLS test| Email[Cloudflare Email Sending]
+    Collector[Proposed Canada collector] -.-> Email
+    Email -.-> Operator
+```
+
+The Lenovo test verified TLS without sending mail. The proposed collector
+would use SMTP on port 465 or HTTPS and send only to verified recipients.
+Approval and a delivery test are still required.
 
 ## Probe results and early tests
 

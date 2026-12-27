@@ -207,26 +207,19 @@ still require rehearsals. Branch labels describe trigger conditions.
 
 ```mermaid
 flowchart TB
-    E["External detection"] --> T["Triage and identify writer"]
-    T --> F["Fence prior writer if activating a replacement"]
-    F -->|"Local failure, viable survivor"| R
-    F -->|"Vietnam lost, approved off-site copy"| C
-    subgraph VN["Vietnam site"]
-        M["Mini · in-place repair or failback target"]
-        R["Ryzen · proposed guest restore<br/>Operator isolated restore implemented"]
-    end
-    subgraph CA["Canada site"]
-        C["Lenovo · isolated geographic restore<br/>BLOCKED_APPROVAL"]
-    end
-    T -->|"In-place safe"| M
-    R --> V["Validate data, app and ingress"]
+    E[External alert] --> T{Identify the writer}
+    T -->|Safe to repair| M[Repair Mini in place]
+    T -->|Replacement needed| F[Fence previous writer]
+    F -->|Local capacity| R[Isolated restore on Ryzen]
+    F -->|Approved off-site copy| C[Isolated restore on Lenovo]
+    R --> V{Data, app and ingress healthy?}
     C --> V
     M --> V
-    V -->|"Verified sole writer"| U["Expose route and verify externally"]
-    V -->|"Failed gate"| H["Keep isolated and escalate"]
-    U -->|"After geographic recovery"| B["Freeze and transfer new writes"]
-    B --> M
+    V -->|Sole writer verified| U[Open route and test externally]
+    V -->|Any check fails| H[Keep isolated and escalate]
 ```
+
+After geographic recovery, freeze and transfer new writes before [returning traffic to Vietnam](#6-roll-back-or-return-to-vietnam).
 
 ## Independent bootstrap kit
 

@@ -12,37 +12,33 @@ copy and recovery are **BLOCKED_APPROVAL**. See [backup and restore procedure](.
 arrows show observed capture or historical copies. Dotted arrows mark pending
 retention changes, off-site copy and promotion.
 
+### Capture and test in Vietnam
+
 ```mermaid
-flowchart LR
-    subgraph VN["Vietnam"]
-        subgraph M["Mini · production source"]
-            P["OpenBranch PostgreSQL and originals"]
-            I["Ingress and workload configuration"]
-        end
-        subgraph R["Ryzen · local failure boundary"]
-            B["Verified and historical points · host SSD"]
-            X["107 · isolated rehearsal, stopped"]
-            R1["Proposed versioned retention"]
-            B -->|"Rehearsal documented"| X
-        end
-        P -->|"Daily restricted capture"| B
-        I --> B
-        P --> A["Operator receiver · verified point"]
-        I --> A
-        B -->|"Verified restore test"| A
-        A -.-> R1
-    end
-    subgraph CA["Canada · independent site"]
-        subgraph L["Lenovo"]
-            C["Encrypted versioned copy<br/>Packaging verified · transfer BLOCKED_APPROVAL"]
-            D["Isolated restore<br/>BLOCKED_APPROVAL"]
-            C -.-> D
-        end
-    end
-    A -.->|"Sealed package, bounded approved transfer"| C
-    R1 -.-> O["Selected offline copy · proposed"]
-    D -.->|"Validate before public cutover"| E["Production ingress"]
+flowchart TB
+    Data[Database and originals] --> Backup[(Daily backup on Ryzen)]
+    Config[Gateway and app configuration] --> Backup
+    Backup --> Test[Isolated restore test]
+    Backup -.-> History[Versioned retention]
+    History -.-> Offline[Offline copy]
 ```
+
+Ryzen holds the archives on its host SSD. The earlier rehearsal used
+guest 107, which is now stopped. The operator receiver also holds a verified
+copy of the application data and configuration.
+
+### Proposed recovery in Canada
+
+```mermaid
+flowchart TB
+    Receiver[Operator receiver] -.-> Package[Encrypted package]
+    Package -.-> Copy[(Versioned backup on Lenovo)]
+    Copy -.-> Restore[Restore in isolation]
+    Restore -.-> Verify[Verify before switching traffic]
+```
+
+Packaging passed a local test. Transferring the package and restoring it
+in Canada still require approval.
 
 ## November 2026 restore tests
 
