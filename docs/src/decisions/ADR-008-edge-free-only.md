@@ -1,6 +1,6 @@
 # ADR-008 · Cloudflare Free-only edge
 
-**Decision · ACCEPTED.** Keep every Kepler zone and the Workers subscription on
+**ACCEPTED.** Keep every Kepler zone and the Workers subscription on
 Free. Cloudflare provides supplementary edge services. Incremental recurring
 cost, usage-based billing, paid add-ons and automatic paid upgrades are
 prohibited. Domain registration and renewal fees are excluded. A metered

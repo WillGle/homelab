@@ -1,6 +1,8 @@
 # Platform architecture
 
-**Purpose and scope.** Owns site roles, system context and the current/target distinction. The [discovery evidence](../reference/discovery-evidence.md) includes the 2026-12-23 node refresh and earlier service-path observations. Target capabilities remain **PROPOSED**. See [reliability](reliability.md) and the [ADR catalog](../decisions/index.md).
+Vietnam runs production. The Canadian host is reserved for future monitoring and off-site backups.
+
+The [discovery evidence](../reference/discovery-evidence.md) includes the 2026-12-23 node refresh and earlier service-path observations. Target capabilities remain **PROPOSED**. See [reliability](reliability.md) and the [ADR catalog](../decisions/index.md).
 
 ## Physical infrastructure topology
 

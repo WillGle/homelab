@@ -1,6 +1,8 @@
 # Management architecture
 
-**Purpose and scope.** Owns management interface, execution authority and trust boundaries. The operating model is **ACCEPTED** as user policy. Runtime coverage is partial. See [management ADR](../decisions/ADR-001-management.md), [provisioning](../how-to/provisioning.md) and [drift](../reference/configuration-drift.md).
+Use the Proxmox web interface for inspection. Check the table below before changing a resource.
+
+The operating model is **ACCEPTED** as user policy. Runtime coverage is partial. See [management ADR](../decisions/ADR-001-management.md), [provisioning](../how-to/provisioning.md) and [drift](../reference/configuration-drift.md).
 
 ## Management and automation flow
 
@@ -34,7 +36,13 @@ flowchart LR
     UI -.->|"Record emergency changes in IaC"| G
 ```
 
-Proxmox VE is the virtualization foundation. Proxmox Web UI is the primary management and inspection interface. Terraform owns declarative provisioning and resource lifecycle. Ansible owns host and application configuration, deployment and operational automation. Git is authoritative for desired state. Use scoped private credentials for automation and distinct staging, production and backup permissions. Record emergency changes with evidence and reconcile through reviewed IaC. Evaluate additional management tooling only against a documented operational need.
+- Use the Proxmox web interface to inspect and operate hosts.
+- Use Terraform to create and manage guest resources.
+- Use Ansible to configure systems, deploy applications and automate routine tasks.
+- Keep the intended configuration in Git. Document emergency changes and reconcile them in a reviewed change.
+
+Give staging, production and backups separate private credentials with only the permissions each needs.
+Add management tools only when a documented operational need justifies them.
 
 ## Repository execution boundaries
 
@@ -58,6 +66,8 @@ flowchart LR
 
 Solid arrows show implemented repository interfaces. Dashed arrows mark
 future application and edge coverage.
+
+## Who manages each resource
 
 | Resource or field | Current authority | Automation boundary |
 | --- | --- | --- |

@@ -1,6 +1,8 @@
 # Storage architecture
 
-**Purpose and scope.** Owns persistence boundaries and replication options. See [actual storage](../reference/storage.md), [backup retention and restore](backup-and-dr.md) and [storage ADR](../decisions/ADR-003-storage.md). Current volumes are **OBSERVED**. Replication and offline retention options are **PROPOSED**.
+Guest disks are local to each host. A disk failure can take several guests offline.
+
+See [actual storage](../reference/storage.md), [backup retention and restore](backup-and-dr.md) and [storage ADR](../decisions/ADR-003-storage.md). Current volumes are **OBSERVED**. Replication and offline retention options are **PROPOSED**.
 
 ## Storage and replication topology
 
@@ -27,4 +29,8 @@ flowchart LR
     W -.->|"Candidate versioned data copies"| C
 ```
 
-A failed Mini SATA SSD affects all Mini guest roots even with its NVMe boot disk intact. A failed Ryzen SATA SSD affects both the available restore guest and archives on Ryzen. Track thin data and metadata growth, filesystem reserve and free restore workspace separately. Preserve any existing USB data before assigning devices. Keep shared files and media independent of required production state. Compare application backups, replicated local guest volumes and shared storage using the measured IO, lag and failure budget in the ADR.
+A failed Mini SATA SSD affects all Mini guest roots even with its NVMe boot disk intact. A failed Ryzen SATA SSD affects both the available restore guest and archives on Ryzen.
+
+## Capacity checks
+
+Track thin data and metadata growth, filesystem reserve and free restore workspace separately. Preserve any existing USB data before assigning devices. Keep shared files and media independent of required production state. Compare application backups, replicated local guest volumes and shared storage using the measured IO, lag and failure budget in the ADR.

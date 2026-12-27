@@ -1,9 +1,11 @@
 # ADR-009 · Replaceable Proxmox hardware
 
-**Status.** IMPLEMENTED for protected profile, native media preparation
+**Status** — IMPLEMENTED for protected profile, native media preparation
 and candidate SSH reconciliation. PARTIAL for controlled enrollment and
 replacement. Physical acceptance, cluster rehearsal and site reconstruction
 remain gated.
+
+## What stays the same
 
 Git preserves the role and placement contract. Canonical inventory groups
 identify the site and stable Proxmox node name. Protected inventory records
@@ -24,6 +26,8 @@ flowchart LR
     Audit --> Place
 ```
 
+## How to replace a host
+
 Use the native Proxmox assistant and pinned stock media. Gate answer release
 at the candidate console on independent identity, disk safety and network
 evidence. Use first boot for local readiness and independent SSH trust.
@@ -32,6 +36,8 @@ enrollment. Gate cluster ownership, workload moves, writer activation,
 Terraform state and hardware retirement separately. Preserve the two
 independent sites and Cloudflare Free-only edge, with no automatic
 cross-site voting or writer promotion.
+
+## Recovery requirements
 
 Keep the kit recoverable from outside the site, with offline credentials
 and encryption identities held separately from encrypted artifacts. Its
