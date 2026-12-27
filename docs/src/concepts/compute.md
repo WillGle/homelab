@@ -1,10 +1,12 @@
 # Compute architecture
 
-**Purpose and scope.** Owns placement policy, survivor capacity, specialization and quorum boundaries. Guest allocations and usage are in [workload inventory](../reference/workloads.md). See [cluster evidence](../reference/hypervisors.md), [hardware](../reference/hardware.md) and [compute ADRs](../decisions/ADR-002-compute.md).
+Mini serves production. Ryzen runs staging and recovery drills. Neither takes over automatically.
+
+Guest allocations and usage are in [workload inventory](../reference/workloads.md). See [cluster evidence](../reference/hypervisors.md), [hardware](../reference/hardware.md) and [compute ADRs](../decisions/ADR-002-compute.md).
 
 ## Compute and workload placement
 
-**VERIFIED · physical placement of guests on 2026-12-10** (placement unchanged from 2026-11-29; running/stopped labels refreshed).
+**Snapshot from 10 December 2026.** Guest placement matched 29 November. The diagram updates the running and stopped labels. See the [guest inventory](../inventory/compute.md) for later moves.
 Containment indicates placement. The GPU node's configured workload is UNKNOWN.
 
 ```mermaid
@@ -62,7 +64,19 @@ flowchart TB
     end
 ```
 
+## How many votes are needed?
+
 With a typical three-vote configuration, two votes are required. One surviving host without the witness can lose quorum. A witness supplies arbitration and zero workload capacity. Verify vote assignment, fencing and resource restart under host loss, witness loss and partitions before automatic recovery.
+
+## Limits on automatic recovery
+
+On 2026-12-11 after the upgrade, Ryzen reports 24 GB installed, 22.4 GiB
+usable and 20.4 GiB available after boot. This meets the 16 GiB installed
+memory target for an N+1 drill. Keep staging and CI outside the initial
+N+1 budget, and verify memory pressure under concurrent recovery and load.
+Keep the on-demand GPU node outside voting and guaranteed spare capacity.
+
+### Before the memory upgrade
 
 **BLOCKED_DEPENDENCY · capacity.** Gateway plus production allocate 8 GiB.
 Ryzen saw only 6,863 MiB physical RAM and 4,989 MiB available at the
@@ -78,9 +92,3 @@ snapshot (day minimum available 4.72 GiB, day peak CPU 2.41%) and 107
 remains stopped, so the Nov29 sizing caveats still apply; gateway plus
 production still allocate 8 GiB. See the
 [allocation refresh](../reference/workloads.md).
-
-On 2026-12-11 after the upgrade, Ryzen reports 24 GB installed, 22.4 GiB
-usable and 20.4 GiB available after boot. This meets the 16 GiB installed
-memory target for an N+1 drill. Keep staging and CI outside the initial
-N+1 budget, and verify memory pressure under concurrent recovery and load.
-Keep the on-demand GPU node outside voting and guaranteed spare capacity.

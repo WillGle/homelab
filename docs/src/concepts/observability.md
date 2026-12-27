@@ -1,8 +1,12 @@
 # Observability
 
+## Email delivery
+
 On 2026-12-11, the operator confirmed receipt of Alertmanager and
 dead-man emails. The inbox showed the Zot stale-scan alert. This
 confirms delivery for those alerts.
+
+## Which network path to probe
 
 On 23 December 2026, a temporary Blackbox Exporter on Ryzen tested
 OpenBranch `/blog` and the Gleworks homepage. Both IPv6 checks failed
@@ -16,7 +20,9 @@ the previous file and reload only the Ryzen exporter. Check both
 `probe_success` values and the active alerts. Historical failures will
 remain in the rolling availability windows. Keep that history.
 
-**Purpose and scope.** Owns metrics, logs, probes and alert delivery. Mini
+## Monitoring hosts
+
+Mini
 hosts Prometheus and Grafana on 103. The native IPv6 Canada public read
 probe is **VERIFIED** for bounded samples. The dedicated guest and alerts
 remain **BLOCKED_APPROVAL**. See [failure scenarios](reliability.md) and
@@ -51,6 +57,8 @@ flowchart LR
     W["Optional scheduled Worker"] -.->|"Supplementary probe"| CF
 ```
 
+## Probe results and early tests
+
 At the 14:26 UTC refresh, Prometheus readiness and Grafana health returned
 200. Prometheus showed two targets up, one down and zero active
 Alertmanagers. The earlier discovery identified the SMART scrape as down.
@@ -79,7 +87,9 @@ Alertmanager. A cached 200 and a 200 missing the application marker both
 failed the probe. Restoring the fresh response and marker recovered it.
 Live Lenovo deployment and external alert delivery remain pending.
 
-**Deployed · 2026-12-11.** After the node rebuild, `monitoring-ca-01`
+## Canada trial on 11 December 2026
+
+**The guest was removed the same day.** After the node rebuild, `monitoring-ca-01`
 was created on Lenovo (1 vCPU, 2 GiB RAM, 20 GiB `local-lvm`, IPv6-only
 network) and configured with the v2 shared templates: Prometheus scrapes
 the Lenovo host over its vmbr0 IPv6 address plus the two public blackbox
@@ -90,10 +100,11 @@ series by `instance`, not by a `module` label (the exporter does not set
 one). Debian Alertmanager 0.28 cannot dial Cloudflare's implicit-TLS SMTP
 directly, so both alert paths send through a loopback socat relay to
 `smtp.mx.cloudflare.net:465` with the literal `api_token` username. The
-guest was destroyed again later on 2026-12-11 at the operator's request,
-leaving the Canada node empty; the templates and playbooks remain in
-the repo for recreation. Terraform adoption remains pending if the
+operator removed the guest, leaving the Canada node empty. The repository
+retains the templates and playbooks. Terraform adoption remains pending if the
 guest is ever recreated.
+
+## Recreating the Canada monitor
 
 `just configure-ca-monitoring /private/connections.ini` uses the Lenovo
 management connection and Proxmox console. It installs the three services
@@ -116,6 +127,8 @@ and certificate validation passed for `smtp.mx.cloudflare.net:465`
 (TLS 1.2) and `api.cloudflare.com:443` (TLS 1.3). Verify those paths from
 the proposed monitoring guest. Actual send capability, entitlement and
 delivery remain UNKNOWN.
+
+## Email settings
 
 Use Alertmanager's native email receiver with SMTP on 465 and implicit TLS
 if the chosen version supports it and the sending domain is already onboarded.

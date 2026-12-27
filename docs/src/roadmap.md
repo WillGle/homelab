@@ -2,19 +2,63 @@
 
 See the [Kepler rollout plan](kepler-rollout.md) for the current sequence, checks and rollback steps.
 
-**Purpose and scope.** Owns proposed implementation order and acceptance gates. Baseline 2026-11-29. Start with Mini and Ryzen in Vietnam. Set up Lenovo later for independent monitoring and off-site backups. See [unknowns and gaps](reference/gap-analysis.md) for evidence collection and [ADR catalog](decisions/index.md) for unsettled technology.
+## Infrastructure priorities
 
-| Order | Work | Acceptance evidence |
-|---|---|---|
-| 0 · Prerequisite | Establish a reproducible baseline for Mini and Ryzen. Record host specifications, physical disk identities, storage placement and health. Review the versioned host network configuration before starting the remaining roadmap work | Run the network check on Mini and Ryzen and review any reported differences. Match boot and workload volumes to stable disk identifiers and record unresolved findings, including the on-demand host when reachable. [Network reconciliation](how-to/provisioning.md#reconcile-a-proxmox-node-network) · [Hardware](reference/hardware.md) · [Storage](reference/storage.md) |
-| 1 | Check automatic captures and retention. The restricted SSH key and email tests passed. Rehearse gateway recovery. Keep guest adoption gated until it passes a no-change rehearsal | Daily checked point with independent retention, measured app+gateway recovery and approved state cutover. The first production capture, Ryzen copy, and a local cold-cache image restore are verified. [Protection](decisions/ADR-006-protection.md) · [State migration](how-to/terraform-migration.md) |
-| 2 | Complete GitHub-hosted CI/CD and establish Ryzen as the staging environment. Verify application and infrastructure changes there before promoting them to Mini. | Staging acceptance and rollback evidence for the exact artifact or revision before production promotion. [Deployment](how-to/deployment.md) |
-| 3 | Prepare local recovery capacity and physical/network evidence. Address G05 and G07–G09 before selecting storage or voting | Verified stable LAN and link constraints, measured capacity including restart overhead, current storage topology and isolated local recovery. Combined node/witness/partition failure cases planned. [Compute](decisions/ADR-002-compute.md) · [Storage](decisions/ADR-003-storage.md) · [Networking](decisions/ADR-004-network.md) |
-| 4 | Reassess local HA on Mini and Ryzen | Verify N+1 capacity, fencing, quorum and recovery. Collect end-to-end availability data before making an SLO claim. [Reliability](concepts/reliability.md) |
-| Later · Canada | Set up independent monitoring and off-site backups on Lenovo | Test outage and recovery alerts. Verify backup transfer, retention and a restore from a stored copy. [Observability](concepts/observability.md) · [Protection](decisions/ADR-006-protection.md) |
-| Parallel | Inventory specialized compute when available (G11) | Verified lifecycle, power and workload performance without a quorum dependency. [Compute](decisions/ADR-002-compute.md) |
-| Parallel | Public Grafana now returns 404. Complete authenticated Cloudflare inventory and operator billing review. Resolve the retired Home Assistant and failed media routes before testing a replica | Private Grafana access, verified public closure and unchanged OpenBranch/static reachability. Authenticated inventory, sanitized billing evidence and a zero-change edge adoption rehearsal. [Ingress](decisions/ADR-005-ingress.md) · [Free-only policy](decisions/ADR-008-edge-free-only.md) |
-| After operational gates | Native hardware provisioning, replacement and independent kit | Verify isolated installation and idempotence, then rehearse enrollment, replacement and reconstruction before production use. [Provisioning](how-to/provisioning.md#provision-one-bare-metal-candidate) · [Kit](how-to/recovery.md#independent-bootstrap-kit) |
+Baseline 2026-11-29. Start with Mini and Ryzen in Vietnam. Set up Lenovo later for independent monitoring and off-site backups. See [unknowns and gaps](reference/gap-analysis.md) for evidence collection and [ADR catalog](decisions/index.md) for unsettled technology.
+
+### 0 · Check the hosts and disks
+
+Establish a reproducible baseline for Mini and Ryzen. Record host specifications, physical disk identities, storage placement and health. Review the versioned host network configuration before starting the remaining roadmap work
+
+**Verify** — Run the network check on Mini and Ryzen and review any reported differences. Match boot and workload volumes to stable disk identifiers and record unresolved findings, including the on-demand host when reachable. [Network reconciliation](how-to/provisioning.md#reconcile-a-proxmox-node-network) · [Hardware](reference/hardware.md) · [Storage](reference/storage.md)
+
+### 1 · Prove backup and recovery
+
+Check automatic captures and retention. The restricted SSH key and email tests passed. Rehearse gateway recovery. Keep guest adoption gated until it passes a no-change rehearsal
+
+**Verify** — Daily checked point with independent retention, measured app+gateway recovery and approved state cutover. The first production capture, Ryzen copy, and a local cold-cache image restore are verified. [Protection](decisions/ADR-006-protection.md) · [State migration](how-to/terraform-migration.md)
+
+### 2 · Test the release process
+
+Complete GitHub-hosted CI/CD and establish Ryzen as the staging environment. Verify application and infrastructure changes there before promoting them to Mini.
+
+**Verify** — Staging acceptance and rollback evidence for the exact artifact or revision before production promotion. [Deployment](how-to/deployment.md)
+
+### 3 · Measure spare capacity
+
+Prepare local recovery capacity and physical/network evidence. Address G05 and G07–G09 before selecting storage or voting
+
+**Verify** — Verified stable LAN and link constraints, measured capacity including restart overhead, current storage topology and isolated local recovery. Combined node/witness/partition failure cases planned. [Compute](decisions/ADR-002-compute.md) · [Storage](decisions/ADR-003-storage.md) · [Networking](decisions/ADR-004-network.md)
+
+### 4 · Reassess high availability
+
+Reassess local HA on Mini and Ryzen
+
+**Verify** — Verify N+1 capacity, fencing, quorum and recovery. Collect end-to-end availability data before making an SLO claim. [Reliability](concepts/reliability.md)
+
+### Later · Set up monitoring and backups in Canada
+
+Set up independent monitoring and off-site backups on Lenovo
+
+**Verify** — Test outage and recovery alerts. Verify backup transfer, retention and a restore from a stored copy. [Observability](concepts/observability.md) · [Protection](decisions/ADR-006-protection.md)
+
+### Parallel · Check the GPU host
+
+Inventory specialized compute when available (G11)
+
+**Verify** — Verified lifecycle, power and workload performance without a quorum dependency. [Compute](decisions/ADR-002-compute.md)
+
+### Parallel · Review Cloudflare access
+
+Public Grafana now returns 404. Complete authenticated Cloudflare inventory and operator billing review. Resolve the retired Home Assistant and failed media routes before testing a replica
+
+**Verify** — Private Grafana access, verified public closure and unchanged OpenBranch/static reachability. Authenticated inventory, sanitized billing evidence and a zero-change edge adoption rehearsal. [Ingress](decisions/ADR-005-ingress.md) · [Free-only policy](decisions/ADR-008-edge-free-only.md)
+
+### After operational gates · Rehearse hardware replacement
+
+Native hardware provisioning, replacement and independent kit
+
+**Verify** — Verify isolated installation and idempotence, then rehearse enrollment, replacement and reconstruction before production use. [Provisioning](how-to/provisioning.md#provision-one-bare-metal-candidate) · [Kit](how-to/recovery.md#independent-bootstrap-kit)
 
 The [resource allocation plan](reference/workloads.md#resource-allocation-plan)
 records the target guest placement and recovery headroom after Ryzen's
@@ -23,7 +67,7 @@ for where each roadmap task runs and what capacity it needs.
 
 ## Mini and Ryzen setup checklist
 
-Updated on 2026-12-11 at 19:19 Vietnam time.
+The checklist began on 11 December 2026 at 19:19 Vietnam time. Individual rows include later updates.
 
 | Area | Current state | Setup still needed |
 |---|---|---|

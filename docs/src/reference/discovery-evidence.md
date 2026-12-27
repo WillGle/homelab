@@ -4,6 +4,8 @@
 
 Read-only Ansible discovery passed on all three hosts. The catalog matched all ten guest allocations. The two CT 106 instances are on different hosts. Mini and Ryzen passed the network identity check. Ryzen detected its unmounted 1 TB USB disk. Keep raw logs private.
 
+## Earlier checks
+
 The 2026-11-29 baseline was collected at 05:04–05:15 UTC. A second Ansible
 collection began at 12:50:13–12:50:15 UTC on all three always-on nodes.
 A final run through the repository entrypoint collected both sites again at
@@ -24,6 +26,8 @@ staging guest. The checks found no 1 TB USB disk on any host.
 See the [current overview](../overview.md)
 and the detailed inventories below.
 
+## How to read the status labels
+
 | Label | Meaning |
 | --- | --- |
 | **OBSERVED** | A timestamped command, API response or probe recorded the value |
@@ -32,6 +36,8 @@ and the detailed inventories below.
 | **INFERRED** | An interpretation with incomplete corroboration |
 | **PROPOSED** | A candidate or future state, pending approval and deployment |
 | **UNKNOWN** | Evidence is missing, inaccessible or inconclusive |
+
+## Evidence by topic
 
 | Evidence | Authority and result |
 | --- | --- |
