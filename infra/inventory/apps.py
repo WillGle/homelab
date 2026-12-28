@@ -30,6 +30,7 @@ def check(apps, data, job=None):
         g = data["guests"][app["guest"]]
         host = data["disks"][g["disk"]]["node"]
         require(host == app["host"] and g["id"] == app["vmid"], "Wrong guest placement")
+        require(g.get("app_environment") == env, f"{name}: guest not assigned to {env}")
         if env == "staging":
             require(
                 host == "pve-hp-ryzen" and app["guest"] in {"stage", "platform"},

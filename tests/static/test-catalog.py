@@ -6,11 +6,33 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "infra/inventory"))
 import catalog
+import apps
 
 
 class CatalogTest(unittest.TestCase):
     def setUp(self):
         self.data, self.hosts = catalog.load()
+
+    def test_application_environment(self):
+        app = apps.read_app(apps.ROOT / "apps/excalidraw/app.yml")
+        for guest, env in (
+            ("draw", "production"), ("production", "production"),
+            ("stage", "staging"), ("platform", "staging"),
+        ):
+            g = self.data["guests"][guest]
+            candidate = app | dict(
+                guest=guest, environment=env, host=self.data["disks"][g["disk"]]["node"],
+                vmid=g["id"], volumes=g.get("mounts", {}),
+                resources=dict(cores=g["cores"], ram_mib=g["ram"] * 1024, root_gib=g["root"]),
+            )
+            apps.check([candidate], self.data)
+            other = "production" if env == "staging" else "staging"
+            with self.assertRaises(ValueError):
+                apps.check([candidate | {"environment": other}], self.data)
+
+        self.data["guests"]["draw"].pop("app_environment", None)
+        with self.assertRaises(ValueError):
+            apps.check([app], self.data)
 
     def test_bad_reference(self):
         self.data["services"]["forgejo"]["needs"] = ["missing"]

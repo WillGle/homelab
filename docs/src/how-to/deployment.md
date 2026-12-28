@@ -1,8 +1,23 @@
 # Deployment procedure
 
-**Proposed release process.** Check the [current workflows](#current-workflows)
-before starting. The December review found failing tests on OpenBranch main
-and no automated production deployment.
+The product repository builds and tests the application. Kepler checks
+where it can run, how traffic reaches it and how to recover it.
+
+## Register an application
+
+1. In `infra/inventory/catalog.yml`, check the host, guest ID, disk and
+   capacity. Set the guest's `app_environment` to `staging` or `production`.
+   A guest without this field cannot be targeted by an application manifest.
+2. Add `apps/<name>/app.yml` and `compose.yml`. See the
+   [Draw example](https://github.com/WillGle/homelab/tree/main/apps/excalidraw).
+   Pin the image digest. Declare the owner, guest limits, mounts, routes,
+   secret references, health endpoint and recovery instructions.
+3. Run `just inventory-build` and `just inventory-check`. Review the
+   [generated routes](../inventory/releases.md) and commit them with the manifest.
+
+The inventory checks guest limits. Set and verify container limits separately
+when services share a guest. The current format supports one environment
+per application directory. Registration does not deploy a service.
 
 Review [traffic routing](../concepts/services.md), [backup requirements](../concepts/backup-and-dr.md)
 and the [ingress decision](../decisions/ADR-005-ingress.md).
@@ -46,8 +61,6 @@ Record outage duration and reconcile access or configuration changes in Git.
 
 ## Current workflows
 
-### Kepler
-
 | Workflow | When it runs | What a pass means |
 |---|---|---|
 | [Platform static checks](https://github.com/WillGle/homelab/actions/workflows/static.yml) | Every pull request and push to `main` | `just test` validated the repository, including infrastructure, inventory, unit tests, secrets and the book. |
@@ -60,69 +73,27 @@ preview without publishing it. When updating the separate publication
 branch, include the book assets and matching diagram checker. Review
 branch-specific content before publishing.
 
-### OpenBranch
+### What to verify on the host
 
-[OpenBranch](https://github.com/WillGle/open-branch/actions) owns application
-releases. The proposed hosted jobs use Tailscale SSH to reach a single deployment target.
-Kepler's smoke tests run only on the GitHub runner.
+- **Isolation** — Confirm the guest identity, private access and separate
+  credentials. Keep test data away from production volumes.
+- **Capacity** — Check available CPU, memory, disk space and restore space
+  under load. Verify that existing services remain responsive.
+- **Health** — Test both the local endpoint and the intended route.
+  Confirm a failed probe reaches the operator.
+- **Recovery** — For persistent data, record backup age, restore a sample
+  in isolation and measure recovery time. For a stateless service,
+  demonstrate a rebuild from the pinned image and configuration.
 
-| Workflow | Purpose |
-|---|---|
-| CI | Run fast checks, integration tests, browser tests and a disposable redeploy on pull requests, main pushes and manual runs. |
-| Release | Build and publish web and worker images to GHCR after successful main push CI. Version tags and manual releases also require both main push CI jobs to pass on the exact commit. |
-| Deploy staging | Deploy a release to Ryzen. Automatic deployment requires a successful main release and `STAGING_DEPLOY_ENABLED=true`. |
-| Deploy production | Manually promote a main commit with a successful staging status and explicit confirmation. |
-| Cleanup images | Prune older GHCR versions weekly. Manual runs default to a dry run. |
-
-### Last verified blockers
-
-The [26 December CI run](https://github.com/WillGle/open-branch/actions/runs/51893906427)
-passed fast checks but failed four database integration tests. The lifecycle
-tests lacked application roles. The role tests assumed a `postgres` account
-while CI used `foundation`. Release and staging were skipped.
-
-On 28 December, all 477 integration tests passed locally with fresh PostgreSQL 16 containers.
-The [hosted rerun](https://github.com/WillGle/open-branch/actions/runs/52216675433)
-also passed browser and disposable redeployment checks after the UI selectors were updated.
-
-An earlier local rehearsal created the missing roles and used the actual
-administrator name. On Node 22.22.2, 100 fast tests, 476 integration tests
-and 130 browser tests passed. The redeploy drill passed with 20 simulated
-users. Verify the fix on the remote commit before promotion.
-
-The old deployment jobs expected a self-hosted runner labelled `deploy`.
-The December review found no registered runner or staging enable flag.
-
-### Hosted deployment setup
-
-The proposed OpenBranch workflow
-uses GitHub-hosted jobs with short-lived Tailscale identities. Before enabling deployment,
-
-1. Bind each identity to the trusted OpenBranch workflow on main.
-2. Restrict staging to Ryzen CT 106 and production to Mini CT 108.
-3. Configure the matching Tailscale client ID, audience and target host in GitHub.
-4. Verify the restricted deploy command and rehearse rollback on Ryzen.
-
-Production still requires manual confirmation and a successful staging
-status for the same commit.
-
-The 11 December Forgejo mirror test ran on a separate branch. It only
-verified branch synchronization.
-
-### Registry evidence
-
-Zot on VM 110 passed a staging push and pull test. On 23 December 2026,
-its only tagged image matched none of the live OpenBranch images
-(web, worker or database). Production web and
-worker containers use local image tags. The upstream registry for those
-images is unconfirmed. Match immutable digests before attributing a release
-to a registry.
+Record the result, revision and remaining risks for each service. The
+[service catalog](../inventory/services.md) includes older workloads that
+do not yet have a release manifest.
 
 ## Release lifecycle
 
 Finish the hosted CI/CD path and verify staging on Ryzen before the
 first promotion to Mini. Use the same image digest or configuration
-revision that passed staging. See the [application boundary](https://github.com/WillGle/homelab/blob/main/apps/openbranch/README.md)
+revision that passed staging. See the [application boundary](https://github.com/WillGle/homelab/blob/main/apps/README.md)
 and the [observed workload map](../reference/workloads.md) for current placement.
 
 ```mermaid
@@ -137,7 +108,6 @@ flowchart LR
     Smoke -.->|no| Rollback["Rollback image or invoke recovery"]
 ```
 
-Dashed arrows denote the proposed promotion workflow. The local OpenBranch
-checkout's release documentation predates the observed production placement.
-Verify live artifact and release controls through their owner before using a
-production release command.
+The dashed arrows show the proposed promotion process. The generic
+Compose rehearsal targets a disposable local test or Ryzen VM 110.
+Verify the target and the approved deployment procedure for each service.

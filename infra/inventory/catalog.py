@@ -47,7 +47,7 @@ def validate(data, hosts):
     require(set(data) == set(schema) | {"as_of"}, "Unexpected catalog section")
     for section, fields in schema.items():
         required = set(fields.split())
-        optional = {"guests": {"mounts"}, "services": {"needs"}}.get(section, set())
+        optional = {"guests": {"mounts", "app_environment"}, "services": {"needs"}}.get(section, set())
         for key, row in data[section].items():
             require(re.fullmatch("[a-z0-9-]+", key), key)
             require(required <= row.keys() <= required | optional, key)
@@ -68,6 +68,8 @@ def validate(data, hosts):
         identity = disk["node"], g["id"]
         require(identity not in seen and disk["role"] in ("local-lvm", "mini-sata"), key)
         seen.add(identity)
+        if "app_environment" in g:
+            require(g["app_environment"] in ("staging", "production"), f"{key}.app_environment")
         require(g["state"] in ("running", "stopped") and g["type"] in ("lxc", "qemu"), key)
         require(g["network"] in ("static", "dhcp", "isolated", "unknown"), key)
         for path, size in g.get("mounts", {}).items():
