@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -179,12 +180,14 @@
                     <main>
                         <h1 id="physical-hardware-inventory"><a class="header" href="#physical-hardware-inventory">Physical hardware inventory</a></h1>
 <p>See the <a href="../inventory/hardware.html">inventory of host capacity</a> for a summary. The checks below have separate dates.</p>
+<h2 id="power-and-remote-wake"><a class="header" href="#power-and-remote-wake">Power and remote wake</a></h2>
 <p><strong>Power readiness · 2026-11-29.</strong> Mini and Lenovo report magic-packet
 Wake-on-LAN enabled on the Ethernet NIC. Ryzen reports it disabled.
 No power-loss or wake test was performed. UPS presence, shared outlets,
 switch/router/ONT runtime and BIOS power-restoration policy require on-site
 verification before relying on unattended recovery.</p>
-<p><strong>Purpose and scope.</strong> Owns machine identity, CPU, memory, expansion, PCIe and power capabilities. Disk assets and health belong to <a href="storage.html">storage inventory</a>. <strong>OBSERVED</strong> on 2026-11-29 at 05:04–05:06 UTC over SSH using <code>dmidecode</code>, <code>lscpu</code>, <code>lspci</code>, sysfs and <code>ethtool</code>. DMI, CPU and PCI enumeration was repeated via Ansible at 12:50 UTC on the three always-on hosts. See <a href="../concepts/platform.html#physical-infrastructure-topology">physical topology</a>.</p>
+<h2 id="host-specifications"><a class="header" href="#host-specifications">Host specifications</a></h2>
+<p>Disk assets and health belong to <a href="storage.html">storage inventory</a>. <strong>OBSERVED</strong> on 2026-11-29 at 05:04–05:06 UTC over SSH using <code>dmidecode</code>, <code>lscpu</code>, <code>lspci</code>, sysfs and <code>ethtool</code>. DMI, CPU and PCI enumeration was repeated via Ansible at 12:50 UTC on the three always-on hosts. See <a href="../concepts/platform.html#physical-infrastructure-topology">physical topology</a>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -198,6 +201,7 @@ verification before relying on unattended recovery.</p>
 </tbody>
 </table>
 </div>
+<h2 id="december-hardware-checks"><a class="header" href="#december-hardware-checks">December hardware checks</a></h2>
 <p><strong>Live refresh on 2026-12-11 Vietnam time.</strong> SSH, DMI and PCI enumeration
 confirmed all three deployed hosts. Mini reported 15.5 GiB of usable RAM,
 and Lenovo 15.5 GiB. After its memory upgrade, Ryzen reported 22.4 GiB
@@ -207,6 +211,7 @@ were up at 1 Gb/s full duplex. The on-demand compute entry still has
 documented specifications only. See the <a href="storage.html">storage inventory</a>
 for the live backing devices and SMART results.</p>
 <p>Firmware reports a 32 GB memory ceiling and two slots on each always-on host. Validate supported module combinations against the exact SKU before purchase. IOMMU groups establish enumeration. Device isolation, passthrough and reset behavior remain UNKNOWN.</p>
+<h2 id="network-cards-and-expansion-slots"><a class="header" href="#network-cards-and-expansion-slots">Network cards and expansion slots</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -230,7 +235,7 @@ to register a replacement with the same role before assigning placement.</p>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../reference/discovery-evidence.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../reference/archived-captures.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -244,7 +249,7 @@ to register a replacement with the same role before assigning placement.</p>
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../reference/discovery-evidence.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../reference/archived-captures.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
@@ -279,6 +284,7 @@ to register a replacement with the same role before assigning placement.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

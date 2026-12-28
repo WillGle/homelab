@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,25 +179,26 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="incident-response-and-recovery"><a class="header" href="#incident-response-and-recovery">Incident response and recovery</a></h1>
-<p><strong>Purpose and scope.</strong> Owns triage, local recovery, geographic failover and
-failback. The capture and disposable restore commands are implemented. The
+<p>For an outage, go to the <a href="#incident-procedure">incident procedure</a>.
+For a drill, use the capture and isolated restore commands below. The
 site recovery procedure is <strong>PROPOSED</strong>. Execute mutating recovery steps only
 during an authorized incident or rehearsal. See <a href="../concepts/reliability.html#failure-scenario-matrix">failure matrix</a>
 and <a href="../concepts/backup-and-dr.html">backup contract</a>.</p>
-<h2 id="backup-and-isolated-restore"><a class="header" href="#backup-and-isolated-restore">Backup and isolated restore</a></h2>
+<h2 id="openbranch-backup-and-isolated-restore"><a class="header" href="#openbranch-backup-and-isolated-restore">OpenBranch backup and isolated restore</a></h2>
 <p>Ryzen runs <code>kepler-backup.timer</code> daily at 02:15 Vietnam time.
 Run <code>python3 infra/rollout/backup_status.py</code> from the operator checkout.
 Check the last successful dump timestamp and the next timer run.
 Use the <a href="https://github.com/WillGle/homelab/blob/main/infra/rollout/README.md">operator checklist</a> to verify a
 scheduled point, restore it in isolation or revert to manual captures.</p>
+<h3 id="capture-a-backup-manually"><a class="header" href="#capture-a-backup-manually">Capture a backup manually</a></h3>
 <p>For a manual capture on an operator-controlled receiver, create a private mode 0700 directory on
 an approved filesystem. Check the mount source with <code>findmnt -T</code>. Pass the
 known mount and source explicitly. The receiver uses its default SSH key or
 agent and verifies the host key under the <code>pve-mini</code> alias. Keep artifacts
 out of Git.</p>
-<pre><code class="language-sh">just backup vn /private/connections.ini /mounted/private/backup /mounted /dev/expected-device
-just verify-backup /mounted/private/backup/openbranch-prod-POINT
-just backup-status /mounted/private/backup/openbranch-prod-POINT
+<pre><code class="language-sh">just backup vn /private/connections.ini /mounted/private/openbranch /mounted /dev/expected-device
+just verify-backup /mounted/private/openbranch/openbranch-prod-POINT
+just backup-status /mounted/private/openbranch/openbranch-prod-POINT
 </code></pre>
 <p>The capture requires the expected filesystem, an 11 GiB free-space reserve
 plus its aggregate capture budget, and fewer than 30 points. Set
@@ -206,7 +208,8 @@ complete capture and 900 seconds per stream. Capture rejects changed file
 references, changed running images or mismatched originals. Failed captures
 remove their partial files. Review retention at the 30-point limit and
 keep a known-good point before pruning. The private receiver stores
-production credentials and data.</p>
+production credentials and user data.</p>
+<h3 id="set-up-a-scheduled-receiver"><a class="header" href="#set-up-a-scheduled-receiver">Set up a scheduled receiver</a></h3>
 <p>For a scheduled receiver, use a newly generated dedicated Ed25519 key.
 After approval, run <code>install-openbranch-capture-key.yml</code> on Mini, passing
 <code>openbranch_capture_public_key</code> as the absolute path to its public key.
@@ -216,37 +219,39 @@ Set <code>OPENBRANCH_CAPTURE_IDENTITY</code> to
 the receiver’s private key path (0600). Verify the expected read streams
 and rejection of arbitrary commands with that key. Require a delivered
 failure notification before scheduling.</p>
+<h3 id="test-a-restore-in-isolation"><a class="header" href="#test-a-restore-in-isolation">Test a restore in isolation</a></h3>
 <p>For an isolated operator rehearsal, verify the private image archive
 checksums. Run the restore with the archive directory. It resolves the
 exact Docker image identities and loads any missing image:</p>
 <pre><code class="language-sh">cd /private/image-archive
 sha256sum -c images.SHA256SUMS
 cd /path/to/homelab
-bash tests/reliability/restore-openbranch.sh /mounted/private/backup/openbranch-prod-POINT /private/image-archive
+bash tests/reliability/restore-openbranch.sh /mounted/private/openbranch/openbranch-prod-POINT /private/image-archive
 </code></pre>
 <p>The rehearsal uses a disposable PostgreSQL 16 instance and the captured web
 image ID. It restores roles and data, compares recovered file references to
 the verified originals, exercises a rolled-back database write, and checks
-the database-backed public page over loopback. Separately, it restores the
-exact background-job image and checks extraction queue startup. The three containers
+the DB-backed public Blog page over loopback. Separately, it restores the
+exact worker image and checks extraction queue startup. The three containers
 share an isolated namespace with no external interface or published port.
 Before importing records, the script checks the database network, port
-bindings and temporary data mount. It also checks the web and background
-process network settings. The role dump is sensitive. The restored web and
-background roles use temporary passwords. The test leaves gateway and mail settings
+bindings and temporary data mount. It also checks the web and worker
+network settings. The role dump is sensitive. The restored web and worker
+roles use temporary passwords. The test leaves gateway and mail settings
 unused and removes disposable containers and scratch data.
 For an actual recovery, recover the environment, ingress token and origin
 credentials from the sealed config archives. Reset role passwords by the
 approved credential procedure before permitting application traffic.</p>
+<h3 id="november-2026-test-results"><a class="header" href="#november-2026-test-results">November 2026 test results</a></h3>
 <p><strong>VERIFIED · 2026-11-29 lab run.</strong> The 14:07:58 UTC point was 17m36s old
 when verification began. It took 7 seconds including the preflight and 4
 seconds after resolving images. The restored database matched all 10
-file references and the database-backed read succeeded. Host provisioning,
+file references and the DB-backed read succeeded. Host provisioning,
 transfer, gateway recovery, credential retrieval and public traffic
 switching are additional steps in site recovery.</p>
-<p><strong>VERIFIED · background-job rehearsal.</strong> On the operator’s local Docker engine,
+<p><strong>VERIFIED · worker rehearsal.</strong> On the operator’s local Docker engine,
 the same point restored the database and web checks again in five seconds
-after image resolution. The exact background-job image reached queue
+after image resolution. The exact worker image reached extraction queue
 readiness in a further two seconds.</p>
 <p><strong>VERIFIED · 2026-11-29 16:12:49 UTC production point.</strong> The earlier ingress
 archive lacked the dedicated relay account’s authorized key. Capture now
@@ -255,8 +260,8 @@ Point creation and sealing verify that the archived public key matches the
 gateway’s authorization for the loopback listener. The fresh point passed
 all nine artifact checks, ten originals checks and three OCI identity
 checks. Its isolated PostgreSQL and web restore took six seconds after
-image resolution. Background-job readiness took one more second. The archived
-Caddy production route passed a separate loopback test with a disposable
+image resolution. Worker readiness took one more second. The archived
+Caddy OpenBranch route passed a separate loopback test with a disposable
 backend, including forwarded reads and HTTP-to-HTTPS redirect. A full
 gateway rebuild, SSH reconnection, Tunnel recovery and Lenovo restore
 remain pending.</p>
@@ -265,8 +270,8 @@ remain pending.</p>
 original references. An initially empty rootless Podman store, accessed
 through its local Docker-compatible API, loaded the three checksum-verified
 archives and verified their captured image identities in 56 seconds.
-The isolated PostgreSQL write and database-backed web read passed in 14 seconds.
-The background-job process reached queue readiness in a further four seconds. This run
+The isolated PostgreSQL write and DB-backed web read passed in 14 seconds.
+The worker reached queue readiness in a further four seconds. This run
 used the operator’s local protected artifacts. Key retrieval and a Canada
 transfer, decryption and restore still need acceptance.</p>
 <h3 id="encrypted-canada-copy"><a class="header" href="#encrypted-canada-copy">Encrypted Canada copy</a></h3>
@@ -295,6 +300,7 @@ about 25 minutes for this point at that cap, plus overhead. Publication
 uses an atomic hard link after verifying the staged digest. Any existing
 point must match the expected digest. Retention and deletions are
 operator-owned.</p>
+<h4 id="restore-the-encrypted-copy"><a class="header" href="#restore-the-encrypted-copy">Restore the encrypted copy</a></h4>
 <p>For an approved isolated recovery guest, copy the ciphertext out of the
 Lenovo host-only directory. Compare its SHA-256 to the independently
 stored one before decryption. In an owner-only scratch directory in that
@@ -308,51 +314,47 @@ production credentials only during a separately approved promotion.</p>
 <p><strong>VERIFIED · local encrypted restore rehearsal.</strong> The production point and
 three image archives yielded a 385,384,504-byte ciphertext in six seconds.
 With a disposable identity and the local image cache, decryption through
-verified web and background-job readiness took 15 seconds. The restored point
+verified web and worker readiness took 15 seconds. The restored point
 matched all nine capture artifacts, ten original file references, and
 three captured image identities. An attempted duplicate preserved the
 original ciphertext. Operational key custody, transfer, and Lenovo
 restore remain gated.</p>
 <h2 id="incident-procedure"><a class="header" href="#incident-procedure">Incident procedure</a></h2>
-<ol>
-<li>Record the first bad external sample in UTC. Check public HTTPS from an independent network, then UI/API reachability, the reverse forward, workload readiness, PostgreSQL and storage. Establish the affected layer and identify which origin can write.</li>
-<li>Choose in-place repair when data is intact and the outage permits it. Before restoring or changing ingress, fence the previous writer using independently verified isolation. If control or fencing cannot be confirmed, keep the candidate isolated and escalate.</li>
-<li>Select a checksum-verified consistent point. Calculate its age at the failure timestamp. Confirm destination capacity, host credentials, archived configuration and access to secrets. Use Ryzen for the local path if capacity is confirmed. Use Canada only with an approved usable copy and independent edge access.</li>
-<li>Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, background-job state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.</li>
-<li>After verification, fencing and approval, switch the reviewed proxied
+<h3 id="1-identify-the-outage"><a class="header" href="#1-identify-the-outage">1. Identify the outage</a></h3>
+<p>Record the first bad external sample in UTC. Check public HTTPS from an independent network, then UI/API reachability, the reverse forward, app readiness, PostgreSQL and storage. Establish the affected layer and identify which origin can write.</p>
+<h3 id="2-isolate-the-old-writer"><a class="header" href="#2-isolate-the-old-writer">2. Isolate the old writer</a></h3>
+<p>Choose in-place repair when data is intact and the outage permits it. Before restoring or changing ingress, fence the previous writer using independently verified isolation. If control or fencing cannot be confirmed, keep the candidate isolated and escalate.</p>
+<h3 id="3-choose-a-recovery-point"><a class="header" href="#3-choose-a-recovery-point">3. Choose a recovery point</a></h3>
+<p>Select a checksum-verified consistent point. Calculate its age at the failure timestamp. Confirm destination capacity, host credentials, archived configuration and access to secrets. Use Ryzen for the local path if capacity is confirmed. Use Canada only with an approved usable copy and independent edge access.</p>
+<h3 id="4-test-the-restored-guest"><a class="header" href="#4-test-the-restored-guest">4. Test the restored guest</a></h3>
+<p>Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, worker state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.</p>
+<h3 id="5-switch-traffic-to-canada-if-approved"><a class="header" href="#5-switch-traffic-to-canada-if-approved">5. Switch traffic to Canada if approved</a></h3>
+<p>After verification, fencing and approval, switch the reviewed proxied
 DNS record to the separate Canada tunnel. Keep the previous record.
 Test DNS, TLS and expected application behavior from outside the
 affected site. Confirm a single write-capable origin, observe errors
 and record elapsed service recovery and recovered point.
-<a href="../decisions/ADR-008-edge-free-only.html">Edge policy</a></li>
-<li>For rollback before new writes, retain isolation and restore the previous route only to a healthy, verified sole writer. Once the recovery site has accepted writes, freeze or fence it, capture a final consistent transfer, restore and validate Vietnam, then return ingress and check single-writer operation again.</li>
-</ol>
+<a href="../decisions/ADR-008-edge-free-only.html">Edge policy</a></p>
+<h3 id="6-roll-back-or-return-to-vietnam"><a class="header" href="#6-roll-back-or-return-to-vietnam">6. Roll back or return to Vietnam</a></h3>
+<p>For rollback before new writes, retain isolation and restore the previous route only to a healthy, verified sole writer. Once the recovery site has accepted writes, freeze or fence it, capture a final consistent transfer, restore and validate Vietnam, then return ingress and check single-writer operation again.</p>
 <h2 id="production-failure-and-recovery-flow"><a class="header" href="#production-failure-and-recovery-flow">Production failure and recovery flow</a></h2>
 <p><strong>PROPOSED · incident decision and site boundaries.</strong> The local isolated
 validation path is implemented. Live gateway recovery and Canada promotion
 still require rehearsals. Branch labels describe trigger conditions.</p>
 <pre class="mermaid">flowchart TB
-    E["External detection"] --&gt; T["Triage and identify writer"]
-    T --&gt; F["Fence prior writer if activating a replacement"]
-    F --&gt;|"Local failure, viable survivor"| R
-    F --&gt;|"Vietnam lost, approved off-site copy"| C
-    subgraph VN["Vietnam site"]
-        M["Mini · in-place repair or failback target"]
-        R["Ryzen · proposed guest restore&lt;br/&gt;Operator isolated restore implemented"]
-    end
-    subgraph CA["Canada site"]
-        C["Lenovo · isolated geographic restore&lt;br/&gt;BLOCKED_APPROVAL"]
-    end
-    T --&gt;|"In-place safe"| M
-    R --&gt; V["Validate data, app and ingress"]
+    E[External alert] --&gt; T{Identify the writer}
+    T --&gt;|Safe to repair| M[Repair Mini in place]
+    T --&gt;|Replacement needed| F[Fence previous writer]
+    F --&gt;|Local capacity| R[Isolated restore on Ryzen]
+    F --&gt;|Approved off-site copy| C[Isolated restore on Lenovo]
+    R --&gt; V{Data, app and ingress healthy?}
     C --&gt; V
     M --&gt; V
-    V --&gt;|"Verified sole writer"| U["Expose route and verify externally"]
-    V --&gt;|"Failed gate"| H["Keep isolated and escalate"]
-    U --&gt;|"After geographic recovery"| B["Freeze and transfer new writes"]
-    B --&gt; M
+    V --&gt;|Sole writer verified| U[Open route and test externally]
+    V --&gt;|Any check fails| H[Keep isolated and escalate]
 </pre>
 
+<p>After geographic recovery, freeze and transfer new writes before <a href="#6-roll-back-or-return-to-vietnam">returning traffic to Vietnam</a>.</p>
 <h2 id="independent-bootstrap-kit"><a class="header" href="#independent-bootstrap-kit">Independent bootstrap kit</a></h2>
 <p><strong>IMPLEMENTED · component and checksum validation. PROPOSED · complete
 site reconstruction.</strong> Keep a kit copy outside Vietnam and outside the
@@ -367,11 +369,12 @@ Prepare runnable tooling for the recovery workstation architecture.</p>
     Kit --&gt; Decrypt
     New --&gt; Recover["Restore isolated application and gateway"]
     Decrypt --&gt; Recover
-    Recover --&gt; Accept["Validate data, image IDs, background jobs and ingress"]
+    Recover --&gt; Accept["Validate data, image IDs, worker and ingress"]
     Accept --&gt; Activate["Separate approval for activation"]
     External["Registrar, Cloudflare, Tailscale and package services"] -.-&gt; Activate
 </pre>
 
+<h3 id="assemble-the-kit"><a class="header" href="#assemble-the-kit">Assemble the kit</a></h3>
 <p>In a mode-0700 kit directory, create a mode-0600 <code>manifest.json</code> keyed
 by the component names below. Use <code>{"file":"filename","sha256":"digest"}</code>
 entries where <code>digest</code> is the independently checked lowercase SHA-256.
@@ -397,6 +400,7 @@ with no previous deployment can use <code>{"status":"not-created"}</code> for
 </tbody>
 </table>
 </div>
+<h3 id="validate-the-kit"><a class="header" href="#validate-the-kit">Validate the kit</a></h3>
 <p>Run <code>just validate-kit /private/kit</code>. This checks coverage, protected file
 modes, the ISO pin, recorded hashes and age headers. Independently validate
 decryption, contents, source revision, and freshness during rehearsal.
@@ -427,7 +431,7 @@ writer and a verified restore before any activation review.</p>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../how-to/terraform-migration.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../how-to/deployment.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -441,7 +445,7 @@ writer and a verified restore before any activation review.</p>
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../how-to/terraform-migration.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../how-to/deployment.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
@@ -476,6 +480,7 @@ writer and a verified restore before any activation review.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

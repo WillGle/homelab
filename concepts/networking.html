@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,19 +179,17 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="network-architecture"><a class="header" href="#network-architecture">Network architecture</a></h1>
-<p><strong>Purpose and scope.</strong> Owns network trust boundaries, segmentation, routing
-and overlay design. <strong>CURRENT</strong> based on <a href="../reference/network.html">network inventory</a>.
-Live ingress paths are recorded in <a href="../reference/network.html#edge-and-management-exposure">edge access</a>.
-See <a href="../decisions/ADR-004-network.html">network ADRs</a>.</p>
+<p>Use the private network for administration. Public web requests enter through Cloudflare Tunnel.</p>
+<p><strong>CURRENT</strong> based on <a href="../reference/network.html">network inventory</a>. <a href="services.html">Service traffic</a> owns application routing. See <a href="../decisions/ADR-004-network.html">network ADRs</a>.</p>
 <h2 id="network-topology"><a class="header" href="#network-topology">Network topology</a></h2>
 <p><strong>Current · routing and access.</strong> Solid links are public ingress or physical/LAN paths. Dotted links are observed Tailscale overlay paths. Native address families refer to host uplinks.</p>
 <pre class="mermaid">flowchart LR
-    User["Public HTTPS client"] --&gt; DNS["Cloudflare DNS and public TLS · verified&lt;br/&gt;Published homelab hostnames"]
+    User["Public HTTPS client"] --&gt; DNS["Cloudflare DNS and public TLS · verified&lt;br/&gt;gleworks.io.vn and openbranch.link"]
     DNS --&gt; CF["Cloudflare proxy · sampled&lt;br/&gt;Account tier UNKNOWN"]
     subgraph VN["Vietnam · shared LAN"]
         VR["IPv4 LAN router"]
         subgraph M["Mini · DHCP IPv4"]
-            MG["Ingress 100 · one observed Tunnel connector&lt;br/&gt;Four sessions to Cloudflare"]
+            MG["Gateway 100 · one observed connector&lt;br/&gt;Four sessions to Cloudflare"]
         end
         R["Ryzen · static IPv4"]
         VR --- M
@@ -202,24 +201,25 @@ See <a href="../decisions/ADR-004-network.html">network ADRs</a>.</p>
         L["Lenovo · static IPv6"]
         CR --- L
     end
-    CF --&gt;|"Tunnel path verified from live ingress"| MG
+    CF --&gt;|"Tunnel path verified from live gateway"| MG
     M -.-|"DERP on tailnet"| L
     R -.-|"DERP on tailnet"| L
 </pre>
 
-<p>Use private management reachability for PVE and SSH. A host with a global address or a listener on all interfaces requires verification of effective host and upstream policy. Keep production and staging credentials and storage separate while they share L2. Evaluate stable host addressing, VLANs or a direct link before adding Corosync or bulk storage traffic. Verify the switch, IPv6 guest exposure and tailnet policy before selecting a segmentation change.</p>
+<h2 id="private-access"><a class="header" href="#private-access">Private access</a></h2>
+<p>A host with a global address or a listener on all interfaces requires verification of effective host and upstream policy. Keep production and staging credentials and storage separate while they share L2. Evaluate stable host addressing, VLANs or a direct link before adding Corosync or bulk storage traffic. Verify the switch, IPv6 guest exposure and tailnet policy before selecting a segmentation change.</p>
 <p>Keep PVE, SSH and monitoring administration on the private management
 network. Lenovo’s native IPv6 address has management listeners. A bounded
 probe from one external IPv6 network timed out on the sampled ports.
 Repeat from independent vantage points and review effective filters before
-claiming private-only reachability. The existing public monitoring route is
-an open gap under the policy. See <a href="../reference/network.html">current evidence</a>.</p>
-<p>Ingress 100 and monitoring 103 have global IPv6 as well as LAN
+claiming private-only reachability. The former public Grafana route now returns <a href="../security/remediation.html">404</a>. See <a href="../reference/network.html">current evidence</a>.</p>
+<p>Gateway 100 and monitoring 103 have global IPv6 as well as LAN
 connectivity. The sampled service ports on 100, 103 and 108 refused direct
 TCP connections from Lenovo. Verify effective filtering before adding a
 connector or changing a production route. The
 <a href="../reference/network.html#edge-and-management-exposure">hostname inventory</a>
 records the separate Cloudflare exposure and retired routes.</p>
+<h2 id="public-traffic-controls"><a class="header" href="#public-traffic-controls">Public traffic controls</a></h2>
 <p>Layer Free DDoS protection, WAF Free and the available rate limiting rule
 over private Tunnel ingress. Use Turnstile only where observed abuse
 justifies it. Inspect existing policies and representative legitimate
@@ -237,7 +237,7 @@ current production limits before changing them. <a href="../decisions/ADR-008-ed
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../concepts/storage.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../concepts/services.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -251,7 +251,7 @@ current production limits before changing them. <a href="../decisions/ADR-008-ed
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../concepts/storage.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../concepts/services.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -282,6 +282,7 @@ current production limits before changing them. <a href="../decisions/ADR-008-ed
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

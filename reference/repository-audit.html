@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -190,8 +191,9 @@ Application manifests track workload settings and image versions. The mdBook
 has learning, concept, task and reference sections. Static checks and
 explicitly targeted live suites share operator entrypoints. A locked tool
 environment and Renovate reduce dependency drift.</p>
-<p>Kepler adopts the domain and execution boundaries, independently targeted scope,
-small shared inputs, structured documentation and offline/live test distinction.
+<h2 id="what-kepler-adopted"><a class="header" href="#what-kepler-adopted">What Kepler adopted</a></h2>
+<p>Kepler separates infrastructure, applications, documentation and tests.
+Each command targets an explicit scope. Local checks and live tests run separately.
 The stack remains Proxmox, Terraform, Ansible, Tailscale, Cloudflare Tunnel and
 existing release mechanisms. Scope selection is explicit and the default
 command lists workflows.</p>
@@ -221,7 +223,7 @@ docs/                                apps/ (four application deployment boundari
 <tr><td>Ansible guest addresses mixed with inventory and baseline targeted all</td><td>Canonical IDs, private endpoint overlay, site/guest limits and play-specific groups. Baseline/Docker tasks retain their original behavior</td></tr>
 <tr><td>Service settings and application release ownership unclear</td><td>Application boundaries and existing release controls documented. Runtime adoption of unmanaged specs is deferred</td></tr>
 <tr><td>Documentation index, architecture pages and one-time audit overlapped</td><td>mdBook navigation, one platform overview, concept diagrams, separate evidence and runbooks. Original docs remain in Git history</td></tr>
-<tr><td>No checked-in CI or offline tests at <code>fb4b6c2</code></td><td>Read-only PR validation, separate live site checks and reliability procedures. Each external workload repository retains its own CI ownership</td></tr>
+<tr><td>No checked-in CI or offline tests at <code>fb4b6c2</code></td><td>Read-only PR validation, separate live site checks and reliability procedures. The OpenBranch repository’s CI remains under its own ownership</td></tr>
 <tr><td>Runtime depends on manually configured PVE, LAN/tailnet, ingress and origin services</td><td>Ownership matrix distinguishes managed fields, observed control and proposed automation</td></tr>
 </tbody>
 </table>
@@ -234,7 +236,7 @@ were excluded from the isolated source checkout. Review the
 <ul>
 <li><code>just test</code> passed with Python 3.12, the locked Terraform provider and
 Chromium. Four Ansible playbooks passed syntax and lint checks. The inventory
-check found three hypervisors, one on-demand node and nine guests.
+check found three hypervisors, one on-demand worker and nine guests.
 Gitleaks reported zero findings in the Git-visible checkout. The mdBook built
 and all 15 Mermaid diagrams rendered.</li>
 <li>Both discovery and live check commands exercised the intended hosts at each
@@ -257,7 +259,7 @@ and service availability over time remain unverified.</li>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../security/remediation.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../decisions/index.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -271,7 +273,7 @@ and service availability over time remain unverified.</li>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../security/remediation.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../decisions/index.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -302,6 +304,7 @@ and service availability over time remain unverified.</li>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

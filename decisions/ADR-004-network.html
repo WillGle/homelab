@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,11 +179,15 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="adr-004--native-ipv6-and-overlay-transport"><a class="header" href="#adr-004--native-ipv6-and-overlay-transport">ADR-004 · Native IPv6 and overlay transport</a></h1>
-<p><strong>Decision · PROPOSED.</strong> Retain the working native IPv6 plus Tailscale management model in Canada while evaluating dependency compatibility and direct transport.</p>
-<p><strong>Purpose, context and problem.</strong> Provide predictable independent management, monitoring and backup paths across unlike native address families. <a href="../concepts/networking.html">Network design</a></p>
-<p><strong>Constraints and evidence.</strong> Canada IPv6 egress and public HTTPS are verified. Tailscale management is working but relayed between sites. Current LAN controls, upstream ownership, sustained WAN throughput and public IPv6 exposure are incompletely evidenced. <a href="../reference/network.html">Network inventory</a></p>
-<p><strong>Alternatives and trade-offs.</strong> Keep IPv6-only native operation with tailnet IPv4 for private services, accepting relay variability and dependency checks. Obtain dual-stack where a measured compatibility gap and upstream support justify it. Evaluate direct Tailscale with verified compatible endpoints and controlled firewall/NAT behavior. Retain DERP as a fallback if target transfer and alert windows tolerate it. Subnet routing adds guest reachability alongside an expanded trust boundary and needs an explicit requirement.</p>
-<p><strong>Consequences and reconsideration.</strong> Test IPv6 dependencies, off-site backup transfer and independent notification, plus ACL and management exposure review. Reopen if relayed operations fail measured recovery windows, a dependency is IPv4-only, or upstream changes become authorized and measurable.</p>
+<p><strong>PROPOSED.</strong> Retain the working native IPv6 plus Tailscale management model in Canada while evaluating dependency compatibility and direct transport.</p>
+<h2 id="why-this-matters"><a class="header" href="#why-this-matters">Why this matters</a></h2>
+<p>Provide predictable independent management, monitoring and backup paths across unlike native address families. <a href="../concepts/networking.html">Network design</a></p>
+<h2 id="evidence"><a class="header" href="#evidence">Evidence</a></h2>
+<p>Canada IPv6 egress and public HTTPS are verified. Tailscale management is working but relayed between sites. Current LAN controls, upstream ownership, sustained WAN throughput and public IPv6 exposure are incompletely evidenced. <a href="../reference/network.html">Network inventory</a></p>
+<h2 id="options"><a class="header" href="#options">Options</a></h2>
+<p>Keep IPv6-only native operation with tailnet IPv4 for private services, accepting relay variability and dependency checks. Obtain dual-stack where a measured compatibility gap and upstream support justify it. Evaluate direct Tailscale with verified compatible endpoints and controlled firewall/NAT behavior. Retain DERP as a fallback if target transfer and alert windows tolerate it. Subnet routing adds guest reachability alongside an expanded trust boundary and needs an explicit requirement.</p>
+<h2 id="when-to-review-this-choice"><a class="header" href="#when-to-review-this-choice">When to review this choice</a></h2>
+<p>Test IPv6 dependencies, off-site backup transfer and independent notification, plus ACL and management exposure review. Reopen if relayed operations fail measured recovery windows, a dependency is IPv4-only, or upstream changes become authorized and measurable.</p>
 
                     </main>
 
@@ -237,6 +242,7 @@
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

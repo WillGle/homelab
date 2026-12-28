@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,18 +179,21 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="adr-007--site-scoped-terraform-state"><a class="header" href="#adr-007--site-scoped-terraform-state">ADR-007 · Site-scoped Terraform state</a></h1>
-<p><strong>Status.</strong> Accepted for repository layout. Current state cutover and creation
+<p><strong>Status</strong> — Accepted for repository layout. Current state cutover and creation
 of a Canada Terraform state are deferred.</p>
+<h2 id="why-separate-the-sites"><a class="header" href="#why-separate-the-sites">Why separate the sites?</a></h2>
 <p>Vietnam’s existing objects share one local state and current provisioning
 endpoint. Canada operates independently and the observed WAN is subject to
 high-latency DERP routing. Geographic site membership is separate from Proxmox
 cluster and quorum membership.</p>
+<h2 id="state-layout"><a class="header" href="#state-layout">State layout</a></h2>
 <p>Keep the Vietnam resources in one root to retain their addresses and
 dependencies. Create an independent Canada root and state for an approved
 Canada lifecycle. A single cross-site state couples recovery operations to
 unrelated site access. State per host adds ownership and migration work as
 native placement evolves. The current layout keeps local recovery scope
 together with the option to choose a backend separately.</p>
+<h2 id="when-to-review-this-choice"><a class="header" href="#when-to-review-this-choice">When to review this choice</a></h2>
 <p>Reconsider on the first approved Canadian resource, when more than one
 operator needs coordinated state locking, or when a provider can safely
 track native HA-relocated guests. See <a href="../how-to/terraform-migration.html">the plan and provider evidence</a>.</p>
@@ -247,6 +251,7 @@ track native HA-relocated guests. See <a href="../how-to/terraform-migration.htm
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

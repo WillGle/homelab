@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,9 +179,12 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="adr-003--replication-and-shared-storage"><a class="header" href="#adr-003--replication-and-shared-storage">ADR-003 · Replication and shared storage</a></h1>
-<p><strong>Decision · BLOCKED.</strong> Retain existing storage during discovery. Select a replication design only against measured recovery and growth requirements.</p>
-<p><strong>Purpose, context and problem.</strong> Determine which data needs local restartable volumes, geographic copies and version history. <a href="../concepts/storage.html">Storage boundaries</a></p>
-<p><strong>Constraints and evidence.</strong> Current guest disks use node-local LVM-thin. Mini’s production disk and Ryzen’s local archives each have a physical disk failure boundary. An additional disk layout, clean migration workspace and sustained cross-site throughput are unverified. <a href="../reference/storage.html">Disk and datastore inventory</a> · <a href="../reference/network.html">Network measurements</a></p>
+<p><strong>BLOCKED.</strong> Retain existing storage during discovery. Select a replication design only against measured recovery and growth requirements.</p>
+<h2 id="why-this-matters"><a class="header" href="#why-this-matters">Why this matters</a></h2>
+<p>Determine which data needs local restartable volumes, geographic copies and version history. <a href="../concepts/storage.html">Storage boundaries</a></p>
+<h2 id="evidence"><a class="header" href="#evidence">Evidence</a></h2>
+<p>Current guest disks use node-local LVM-thin. Mini’s production disk and Ryzen’s local archives each have a physical disk failure boundary. An additional disk layout, clean migration workspace and sustained cross-site throughput are unverified. <a href="../reference/storage.html">Disk and datastore inventory</a> · <a href="../reference/network.html">Network measurements</a></p>
+<h2 id="options"><a class="header" href="#options">Options</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -195,8 +199,10 @@
 </tbody>
 </table>
 </div>
-<p><strong>Reconsideration.</strong> Measure change rate, disk endurance and I/O, LAN and approved WAN transfer behavior, replica lag under load and isolated restore. Inventory external disk contents before any move. Select the smallest option that meets approved RPO/RTO and retention, with a tested rollback for migrations.</p>
-<p><strong>Technical reference.</strong> <a href="https://pve.proxmox.com/pve-docs/chapter-pvesr.html">Proxmox storage replication</a></p>
+<h2 id="when-to-review-this-choice"><a class="header" href="#when-to-review-this-choice">When to review this choice</a></h2>
+<p>Measure change rate, disk endurance and I/O, LAN and approved WAN transfer behavior, replica lag under load and isolated restore. Inventory external disk contents before any move. Select the smallest option that meets approved RPO/RTO and retention, with a tested rollback for migrations.</p>
+<h2 id="further-reading"><a class="header" href="#further-reading">Further reading</a></h2>
+<p><a href="https://pve.proxmox.com/pve-docs/chapter-pvesr.html">Proxmox storage replication</a></p>
 
                     </main>
 
@@ -251,6 +257,7 @@
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

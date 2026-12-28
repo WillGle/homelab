@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -180,17 +181,19 @@
                         <h1 id="storage-inventory"><a class="header" href="#storage-inventory">Storage inventory</a></h1>
 <p>On 23 December, Mini reported five disks, Ryzen two and Lenovo one. Ryzen detected the 1 TB Seagate with an unmounted ext4 partition. Backups still use its internal SSD. USB device names changed on Mini. Match each disk by its stable identity before any write.</p>
 <p>See the <a href="../inventory/storage.html">inventory of disk assignments</a> for a summary. The checks below have separate dates.</p>
+<h2 id="disk-checks-by-date"><a class="header" href="#disk-checks-by-date">Disk checks by date</a></h2>
 <p><strong>Observed 2026-12-11 at 06:19 Vietnam time.</strong> SSH checks covered the
 three deployed nodes. <code>lsblk</code>, <code>pvesm</code>, LVM, guest configs and SMART
 showed eight physical disks. Use the protected disk identity capture
 for full serials, WWNs, filesystem UUIDs and <code>/dev/disk/by-id</code> paths.
 Linux device names in the table are from this sample and can change
 after a reboot or a USB reconnect. See <a href="../concepts/storage.html">storage design</a>.</p>
-<p><strong>Earlier check · 2026-12-11 at 06:54 Vietnam time.</strong> The three hosts
+<p><strong>Follow-up · 2026-12-11 at 06:54 Vietnam time.</strong> The three hosts
 detected seven disks. Mini has five disks, including three unmounted USB
 disks. Ryzen and Lenovo each detected one internal SSD. The 1 TB USB disk
 was last seen on Ryzen. Mini’s <code>backup-hdd</code> and <code>cold-archive</code> datastores
 are inactive because their mount points are empty.</p>
+<h2 id="physical-disks"><a class="header" href="#physical-disks">Physical disks</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -214,6 +217,7 @@ collection used existing SMART attributes and error logs. It did not
 start drive self-tests or mount external filesystems. The three nodes
 reported no imported ZFS pools. The available sample showed no active
 software RAID.</p>
+<h2 id="usb-disks-and-the-proposed-mirror"><a class="header" href="#usb-disks-and-the-proposed-mirror">USB disks and the proposed mirror</a></h2>
 <p><strong>USB checks · 2026-12-11.</strong> Both 500 GB partitions, the 160 GB partition
 and the previously attached 1 TB partition passed read-only <code>e2fsck -fn</code>.
 Both 500 GB partitions and the 1 TB partition contain existing data.
@@ -224,6 +228,7 @@ entries at 970 power-on hours and a successful short self-test at
 before filesystem overhead. Both disks share Mini’s USB controller.
 The mirror, backup location and use of the 160 GB and 1 TB disks are
 open decisions. Verify a copy of the existing data before reusing a disk.</p>
+<h2 id="files-on-the-two-500-gb-disks"><a class="header" href="#files-on-the-two-500-gb-disks">Files on the two 500 GB disks</a></h2>
 <p><strong>File inventory · 2026-12-11 at 08:34 Vietnam time.</strong> A read-only
 directory scan of the two unmounted 500 GB partitions found:</p>
 <div class="table-wrapper">
@@ -240,9 +245,10 @@ directory scan of the two unmounted 500 GB partitions found:</p>
 <p>Both partitions store tracks under the same album directory. No regular
 file has the same relative path on both disks. All 40 files were later
 copied to the operator’s private storage. Every copy matched the original
-SHA-256, including after download from the local file-service test. The
+SHA-256, including after download from the local OpenCloud test. The
 original partitions were still unmounted in the 19:19 check. The RAID 1
 array is pending.</p>
+<h2 id="proxmox-storage-capacity"><a class="header" href="#proxmox-storage-capacity">Proxmox storage capacity</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -253,7 +259,7 @@ array is pending.</p>
 <tr><td>Mini <code>local-lvm</code></td><td>NVMe LVM-thin</td><td style="text-align: right">53.87</td><td style="text-align: right">0</td><td style="text-align: right">0</td><td style="text-align: right">53.87</td></tr>
 <tr><td>Mini <code>mini-sata</code></td><td>SATA LVM-thin</td><td style="text-align: right">218.97</td><td style="text-align: right">218</td><td style="text-align: right">19.69</td><td style="text-align: right">199.29</td></tr>
 <tr><td>Mini <code>backup-hdd</code>, <code>cold-archive</code></td><td>Mount-gated directories, both inactive</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right">—</td></tr>
-<tr><td>Ryzen <code>local</code></td><td>Directory on SATA ext4 root, also backs host archive space</td><td style="text-align: right">93.93</td><td style="text-align: right">—</td><td style="text-align: right">7.95</td><td style="text-align: right">81.17</td></tr>
+<tr><td>Ryzen <code>local</code></td><td>Directory on SATA ext4 root, also backs local application archive space</td><td style="text-align: right">93.93</td><td style="text-align: right">—</td><td style="text-align: right">7.95</td><td style="text-align: right">81.17</td></tr>
 <tr><td>Ryzen <code>local-lvm</code></td><td>SATA LVM-thin</td><td style="text-align: right">339.14</td><td style="text-align: right">20</td><td style="text-align: right">3.12</td><td style="text-align: right">336.02</td></tr>
 <tr><td>Lenovo <code>local</code></td><td>Directory on SATA ext4 root</td><td style="text-align: right">67.73</td><td style="text-align: right">—</td><td style="text-align: right">6.78</td><td style="text-align: right">57.47</td></tr>
 <tr><td>Lenovo <code>local-lvm</code></td><td>SATA LVM-thin</td><td style="text-align: right">141.23</td><td style="text-align: right">0</td><td style="text-align: right">0</td><td style="text-align: right">141.23</td></tr>
@@ -261,20 +267,22 @@ array is pending.</p>
 </table>
 </div>
 <p>Proxmox capacity is in GiB converted from its KiB output. Directory availability excludes filesystem reserves. Thin provisioning sums virtual LV sizes. Thin usage counts allocated blocks, while guest filesystem usage is measured inside one guest filesystem and can differ. Observed VG unallocated space was 14.63 GiB on Mini NVMe, 0.12 GiB on Mini SATA and 16.0 GiB each on Ryzen and Lenovo.</p>
+<h2 id="which-guests-share-a-disk"><a class="header" href="#which-guests-share-a-disk">Which guests share a disk?</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>Guest volume</th><th>Physical failure domain</th></tr>
 </thead>
 <tbody>
-<tr><td>Mini CTs 100, 102, 103, 104 and 108 running. CT 106 stopped. Root sizes are 16, 20, 20, 10, 128 and 20 GiB respectively. CT 104 has a 4 GiB data volume with backup enabled</td><td>Mini <code>mini-sata</code>. All these volumes depend on that single SATA SSD.</td></tr>
+<tr><td>Mini CTs 100, 102, 103, 104 and 108 running. CT 106 stopped. Root sizes are 16, 20, 20, 10, 128 and 20 GiB respectively. CT 104 has a 4 GiB <code>/music</code> volume with backup enabled</td><td>Mini <code>mini-sata</code>. All these volumes depend on that single SATA SSD.</td></tr>
 <tr><td>Ryzen CT 107 stopped, 20 GiB root</td><td>Ryzen <code>local-lvm</code>, on the same physical SATA SSD as its host root and local archives.</td></tr>
 <tr><td>Lenovo had no guests</td><td>Its SATA SSD backs the host and the empty <code>local-lvm</code>.</td></tr>
 </tbody>
 </table>
 </div>
-<p>The former legacy host bind path was outside the managed guest volumes. Its backing datastore was inactive at retirement and its contents remain unverified. See the <a href="configuration-drift.html">retirement record</a>.</p>
+<p>The former Research Hub host bind path was outside the managed guest volumes. Its backing datastore was inactive at retirement and its contents remain unverified. See the <a href="configuration-drift.html">retirement record</a>.</p>
 <p>Current LVM-thin guest disks lack the ZFS backend required by native local Proxmox storage replication. No dedicated backup storage is active on Mini. Directory availability on Ryzen and Lenovo is shared host space, not a reserved retention budget. Keep thin data and metadata headroom separate from filesystem free space.</p>
+<h2 id="earlier-capacity-and-usb-checks"><a class="header" href="#earlier-capacity-and-usb-checks">Earlier capacity and USB checks</a></h2>
 <p><strong>VERIFIED · 14:04 UTC refresh.</strong> Mini had 31 GiB available on its system
 filesystem and 199.5 GiB available in mini-sata. Both inactive storage paths
 resolve to the system filesystem without their expected devices. Proxmox
@@ -365,6 +373,7 @@ remain open. See <a href="gap-analysis.html">gaps</a>.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

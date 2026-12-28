@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,17 +179,21 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="adr-006--backup-server-independent-monitoring-and-canada-standby"><a class="header" href="#adr-006--backup-server-independent-monitoring-and-canada-standby">ADR-006 · Backup server, independent monitoring and Canada standby</a></h1>
-<p><strong>Decision · VERIFIED manual off-host VN data point and Canada public read
+<p>See the <a href="../concepts/backup-and-dr.html#scheduled-backups-on-ryzen">December backup schedule</a> for changes since this decision.</p>
+<p><strong>VERIFIED manual off-host VN data point and Canada public read
 probe.</strong> Scheduling, encrypted geographic copies, independent alert delivery
 and the standby tier remain gated.</p>
-<p><strong>Purpose, context and problem.</strong> Protect production data and detect failure of the site that currently hosts both production and its monitoring. <a href="../concepts/backup-and-dr.html">Backup evidence</a> · <a href="../concepts/observability.html">Observability evidence</a></p>
-<p><strong>Constraints and evidence.</strong> The 2026-11-29 production capture matched 10
+<h2 id="why-this-matters"><a class="header" href="#why-this-matters">Why this matters</a></h2>
+<p>Protect production data and detect failure of the site that currently hosts both production and its monitoring. <a href="../concepts/backup-and-dr.html">Backup evidence</a> · <a href="../concepts/observability.html">Observability evidence</a></p>
+<h2 id="evidence"><a class="header" href="#evidence">Evidence</a></h2>
+<p>The 2026-11-29 production capture matched 10
 database file references and has a second, checksum-verified copy on Ryzen.
 Lenovo has 59 GiB free on the system filesystem and 141 GiB thin available
 on the same SSD. Native IPv6 works for bounded external probes from the host.
 The mounted Lenovo system disk can fit a bounded pilot copy, but growth,
 independent device capacity, guest networking and long-term retention need
 validation. Approve transfer scope and key custody first.</p>
+<h2 id="options"><a class="header" href="#options">Options</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -203,7 +208,8 @@ validation. Approve transfer scope and key custody first.</p>
 </tbody>
 </table>
 </div>
-<p><strong>Reconsideration.</strong> Measure data growth, retain/recover workspace, backup age, restore time and notification delivery during Vietnam loss. Evaluate PBS and cold/warm/hot using those measurements and approved service and data objectives. Geographic standby must work without access to credentials, DNS or configuration stored only in Vietnam.</p>
+<h2 id="when-to-review-this-choice"><a class="header" href="#when-to-review-this-choice">When to review this choice</a></h2>
+<p>Measure data growth, retain/recover workspace, backup age, restore time and notification delivery during Vietnam loss. Evaluate PBS and cold/warm/hot using those measurements and approved service and data objectives. Geographic standby must work without access to credentials, DNS or configuration stored only in Vietnam.</p>
 <p>The initial Canada recovery review can authorize one encrypted 14:08 UTC
 data point plus the separately verified image archives. Use an operator
 recovery key held outside Vietnam and a bounded destination with at least
@@ -274,6 +280,7 @@ capacity, fencing, routing, and single-writer promotion and failback.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

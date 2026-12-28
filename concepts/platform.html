@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Platform architecture - Kepler — Private Cloud</title>
+        <title>Architecture in detail - Kepler — Private Cloud</title>
 
 
         <!-- Custom HTML head -->
@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,122 +179,107 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="platform-architecture"><a class="header" href="#platform-architecture">Platform architecture</a></h1>
-<p><strong>Purpose and scope.</strong> Owns site roles, system context and the current/target distinction. The <a href="../reference/discovery-evidence.html">discovery evidence</a> includes the 2026-12-23 node refresh and earlier infrastructure observations. Target capabilities remain <strong>PROPOSED</strong>. See <a href="reliability.html">reliability</a> and the <a href="../decisions/index.html">ADR catalog</a>.</p>
+<p>Mini serves live traffic. Ryzen runs staging and backup jobs. Both are in
+Vietnam. The Canadian host, Lenovo, had no guests at the <a href="../reference/discovery-evidence.html">23 December
+check</a>.</p>
 <h2 id="physical-infrastructure-topology"><a class="header" href="#physical-infrastructure-topology">Physical infrastructure topology</a></h2>
-<p><strong>Current · physical sites and uplinks.</strong> Solid links were observed. Dotted links mark an unverified attachment.</p>
-<pre class="mermaid">flowchart LR
-    WAN["Internet and upstream providers"]
-    subgraph VN["Vietnam · primary site"]
-        VL["Shared Ethernet LAN and gateway"]
-        M["pve-mini · always-on"]
-        R["pve-hp-ryzen · always-on"]
-        G["5600X / MI50 · on-demand, documented"]
-        M --- VL
-        R --- VL
-        G -.-|"Attachment unknown"| VL
-    end
-    subgraph CA["Canada · independent site"]
-        CL["Ethernet and IPv6 uplink"]
-        L["pve-lenovo-m920q · always-on"]
-        L --- CL
-    end
-    VL --- WAN
-    CL --- WAN
-</pre>
-
-<p>The operator administers the Canadian hardware, PVE host, host network configuration and guests. ISP and upstream administration are UNKNOWN. Vietnam’s always-on hosts share a LAN and site. Separate switch and power feeds are unverified.</p>
-<h2 id="current-platform-architecture"><a class="header" href="#current-platform-architecture">Current platform architecture</a></h2>
-<p><strong>Current · verified service and recovery boundaries.</strong> Arrows show an active
-path, a scheduled recovery point or a bounded probe, as labeled.</p>
-<pre class="mermaid">flowchart LR
-    U["Internet user"] --&gt; CF["Cloudflare DNS, proxy and TLS · verified&lt;br/&gt;Free-only policy, account tier UNKNOWN"]
-    subgraph VN["Vietnam"]
-        subgraph M["Mini · standalone"]
-            GW["100 · observed Tunnel connector and Caddy"]
-            P["108 · production workload"]
-            O["103 · local metrics"]
-            N["CT 106 rollback copy · stopped"]
-            D["111 · auxiliary service"]
-            A102["102 · CI runner guest"]
-        end
-        subgraph R["Ryzen · single-node cluster"]
-            B["Verified production data point"]
-            S106["106 · staging workload"]
-            V110["VM 110 · platform staging"]
-            X["107 · stopped restore guest"]
-        end
-    end
-    subgraph CA["Canada"]
-        L["Lenovo · standalone PVE, no guests&lt;br/&gt;Previously verified on-demand public probe"]
-    end
-    GW --&gt;|"SSH relay"| D
-    CF --&gt; GW --&gt;|"Reverse SSH relay"| P
-    P --&gt;|"2026-12-22 capture"| A["Operator receiver"]
-    A --&gt;|"Checksum-verified copy"| B
-    L --&gt;|"Public probe sample"| CF
-</pre>
-
-<h2 id="target-platform-architecture"><a class="header" href="#target-platform-architecture">Target platform architecture</a></h2>
-<p><strong>PROPOSED · service and recovery boundaries.</strong> Solid lines show established
-execution or traffic paths. Dashed lines show candidate paths and the local
-HA boundary. Rounded boxes indicate virtual workloads or services.</p>
 <pre class="mermaid">flowchart TB
-    U["Internet users"] --&gt; E["Cloudflare Free-only edge&lt;br/&gt;DNS, TLS, CDN, DDoS and WAF"]
-    E --&gt; TV["Vietnam Tunnel"]
-    O["Operator management&lt;br/&gt;Terraform (VN) · Ansible · Proxmox Web UI"]
-    CI["GitHub-hosted CI/CD"]
-    subgraph VN["Vietnam · primary site"]
-        subgraph HA["Local HA · BLOCKED_DEPENDENCY"]
-            subgraph M["pve-mini · always on"]
-                GW(["Caddy / ingress"]) --&gt; P(["Production workloads"])
-                P --&gt; S[("Guest storage")]
-            end
-            subgraph R["pve-hp-ryzen · always on"]
-                RS[("Candidate replica")] -.-&gt; RR(["Recovery guests"])
-            end
-            S -.-&gt;|"Local replication"| RS
-        end
-        ST["Ryzen · staging"]
-        Q["Independent quorum vote&lt;br/&gt;Location open"] -.- HA
-        GPU["5600X / MI50 · on demand&lt;br/&gt;Non-critical batch work"]
-    end
-    subgraph CA["Canada · independent site"]
-        subgraph L["pve-lenovo-m920q · always on"]
-            B[("Versioned off-site backup&lt;br/&gt;BLOCKED_APPROVAL")] -.-&gt;|"Restore"| D(["Recovery origin"])
-            OBS(["Independent monitoring guest&lt;br/&gt;BLOCKED_APPROVAL"])
-        end
-    end
-    TV --&gt; GW
-    CI -.-&gt;|"Deploy pinned artifact or revision"| ST
-    ST -.-&gt;|"Promote after staging checks pass"| P
-    TV -.-&gt;|"Redundant connector after origin validation"| CG["Candidate VN connector and Caddy on Ryzen"]
-    CG -.-&gt;|"Same active origin through a private path"| P
-    E -.-&gt;|"Approved DNS switch after fencing"| TC["Canada Tunnel"]
-    TC -.-&gt; D
-    S -.-&gt;|"Asynchronous backups"| B
-    OBS -.-&gt;|"Public probe"| E
-    OBS -.-&gt;|"Direct SMTP or REST"| MAIL["Email Sending · PROPOSED&lt;br/&gt;Verified operator destinations"]
-    W["Optional scheduled edge check"] -.-&gt;|"Supplementary probe"| E
-    W -.-&gt;|"Bounded notifications"| MAIL
-    O --&gt; VN
-    O --&gt; CA
-    O -.-&gt;|"Reviewed traffic switch"| E
-    style HA stroke-dasharray: 5 5
+    Net[Internet] --- VN[Vietnam LAN]
+    Net --- CA[Canada IPv6 uplink]
+    VN --- Mini
+    VN --- Ryzen
+    VN -.- GPU[5600X / MI50]
+    CA --- Lenovo
 </pre>
 
-<p>Canada owns independent observability and recovery. A scheduled watchdog is
-optional and its quota only affects its own signal. Geographic switching
-requires a verified origin, fencing and an operator-approved DNS change.
-VN connector redundancy covers connector failure after origin-path
-validation. The same active origin still shares Mini’s failure domain.
-See the <a href="../decisions/ADR-008-edge-free-only.html">edge policy</a>,
-<a href="reliability.html">reliability gates</a> and <a href="../roadmap.html">roadmap</a>.</p>
+<p>Mini and Ryzen share a gateway. Separate switches and power feeds are
+unconfirmed. The dotted line marks the GPU machine’s unverified connection.
+It runs batch jobs on demand and plays no part in failover.</p>
+<p>I manage the Canadian host, its network settings and guests. Control over
+the upstream network is unconfirmed. See <a href="../inventory/hardware.html">host names and hardware</a>
+and <a href="networking.html">network access</a>.</p>
+<h2 id="current-platform-architecture"><a class="header" href="#current-platform-architecture">Current platform architecture</a></h2>
+<h3 id="public-requests"><a class="header" href="#public-requests">Public requests</a></h3>
+<pre class="mermaid">flowchart TB
+    Browser --&gt; Cloudflare
+    Cloudflare --&gt;|Tunnel| Gateway["Mini · Caddy in CT 100"]
+    Gateway --&gt;|Reverse SSH| App["OpenBranch · CT 108"]
+    Gateway --&gt;|SSH relay| Draw["Draw · CT 111"]
+</pre>
+
+<p>Cloudflare handles DNS, proxying and TLS. A public check from Lenovo
+reached OpenBranch at <code>/blog</code>. The <a href="../decisions/ADR-008-edge-free-only.html">Free plan policy</a>
+still needs an account audit.</p>
+<h3 id="where-the-other-guests-run"><a class="header" href="#where-the-other-guests-run">Where the other guests run</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Host</th><th>Guests</th></tr>
+</thead>
+<tbody>
+<tr><td>Mini · standalone</td><td>Local metrics, runner CT 102 and the stopped rollback copy of CT 106</td></tr>
+<tr><td>Ryzen · single-node cluster</td><td>Staging CT 106, platform VM 110 and the stopped restore guest</td></tr>
+<tr><td>Lenovo · standalone</td><td>No guests</td></tr>
+</tbody>
+</table>
+</div>
+<p>The <a href="../inventory/compute.html">guest inventory</a> lists allocations.
+The <a href="../kepler-rollout.html#recovery-point-verified-on-23-december-2026">December backup</a>
+went from OpenBranch through the receiver to a checksum-verified copy on Ryzen.</p>
+<h2 id="target-platform-architecture"><a class="header" href="#target-platform-architecture">Target platform architecture</a></h2>
+<p>These are proposals. Solid arrows show existing paths. Dashed arrows show
+the changes each proposal would add.</p>
+<h3 id="keep-one-production-origin"><a class="header" href="#keep-one-production-origin">Keep one production origin</a></h3>
+<pre class="mermaid">flowchart TB
+    Tunnel[Vietnam Tunnel] --&gt; Mini[Mini gateway]
+    Tunnel -.-&gt; Ryzen[Ryzen gateway]
+    Mini --&gt; App[Production on Mini]
+    Ryzen -.-&gt; App
+</pre>
+
+<p>Verify the private path from Ryzen to the same origin before adding a
+second connector. This protects against a connector failure. Losing Mini
+would still take production offline.</p>
+<h3 id="test-releases-on-ryzen"><a class="header" href="#test-releases-on-ryzen">Test releases on Ryzen</a></h3>
+<pre class="mermaid">flowchart TB
+    CI[GitHub Actions] -.-&gt; Stage[Test pinned release on Ryzen]
+    Stage -.-&gt; Review{Checks pass?}
+    Review -.-&gt;|No| Stop[Stop release]
+    Review -.-&gt;|Yes| Approve[Administrator approval]
+    Approve -.-&gt; Prod[Deploy on Mini]
+</pre>
+
+<p>See the <a href="../how-to/deployment.html">release procedure</a> for the checks and rollback steps.
+I use the Proxmox web interface and Ansible across sites. Terraform currently
+manages resources in Vietnam. See <a href="management.html">who manages each resource</a>.</p>
+<h3 id="recover-locally-or-off-site"><a class="header" href="#recover-locally-or-off-site">Recover locally or off site</a></h3>
+<pre class="mermaid">flowchart TB
+    Data[(Mini guest storage)] -.-&gt; Replica[(Ryzen replica)]
+    Replica -.-&gt; Local[Local recovery guests]
+    Data -.-&gt; Backup[(Canada backup history)]
+    Backup -.-&gt; Restore[Isolated restore on Lenovo]
+</pre>
+
+<ul>
+<li><strong>Vietnam</strong> — Test replication, available capacity and fencing before enabling
+automatic recovery. The location of the <a href="compute.html#ha-and-quorum-topology">independent quorum vote</a> is undecided.</li>
+<li><strong>Canada</strong> — Off-site backups require approval. Copy versions asynchronously.
+Verify the restored service and isolate the previous writer before approving
+a DNS switch to the Canada tunnel. Follow the <a href="../how-to/recovery.html#incident-procedure">incident procedure</a>.</li>
+</ul>
+<h3 id="monitor-from-outside-vietnam"><a class="header" href="#monitor-from-outside-vietnam">Monitor from outside Vietnam</a></h3>
+<p>A proposed monitoring guest on Lenovo would check the public endpoint
+and send alerts by SMTP or REST to verified recipients. It still needs approval.
+An optional scheduled Cloudflare Worker could send a second check and
+limited notifications. Exhausting its quota would only silence that check.</p>
+<p>See <a href="observability.html">monitoring</a>, <a href="reliability.html#failure-scenario-matrix">failure scenarios</a>
+and the <a href="../roadmap.html">roadmap</a>.</p>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../getting-started/setup.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../inventory/network.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -307,7 +293,7 @@ See the <a href="../decisions/ADR-008-edge-free-only.html">edge policy</a>,
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../getting-started/setup.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../inventory/network.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
@@ -342,6 +328,7 @@ See the <a href="../decisions/ADR-008-edge-free-only.html">edge policy</a>,
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

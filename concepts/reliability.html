@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,12 +179,12 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="reliability-and-production-slo"><a class="header" href="#reliability-and-production-slo">Reliability and production SLO</a></h1>
-<p><strong>Purpose and scope.</strong> Owns the availability model, failure scenarios and
-RTO/RPO assessment. <strong>PROPOSED</strong> production SLO measurement and recovery
-expectations, informed by the 2026-11-29 <a href="../overview.html">live inventory</a>.
-See <a href="backup-and-dr.html">backup objectives</a>,
-<a href="compute.html#ha-and-quorum-topology">quorum boundaries</a> and
-<a href="../how-to/recovery.html">recovery steps</a>.</p>
+<p>Mini hosts both the gateway and OpenBranch. Losing Mini takes the service offline.
+The <strong>99.9% availability target is proposed</strong>. The <a href="../reference/discovery-evidence.html">November checks</a>
+covered only a few minutes.</p>
+<p>See <a href="backup-and-dr.html">backup objectives</a>, <a href="compute.html#ha-and-quorum-topology">quorum</a>
+and <a href="../how-to/recovery.html#incident-procedure">incident response</a>.</p>
+<h2 id="where-service-can-fail"><a class="header" href="#where-service-can-fail">Where service can fail</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -191,31 +192,38 @@ See <a href="backup-and-dr.html">backup objectives</a>,
 </thead>
 <tbody>
 <tr><td>Site availability</td><td>Vietnam serves active production. Canada is independently administered with a separate uplink. Power and UPS boundaries are UNKNOWN</td><td>Verify actual power, upstream control and isolated site operation</td></tr>
-<tr><td>Host availability</td><td>The only observed connector, Caddy, the SSH relay and production CT 108 share Mini</td><td>Rehearse host loss with a powered and adequately sized survivor</td></tr>
-<tr><td>Compute availability</td><td>No HA service group. The proposed local survivor lacks configured memory headroom</td><td>Measure N+1 with ingress, workload, database and recovery overhead and verify fencing under partitions</td></tr>
+<tr><td>Host availability</td><td>The only observed connector, Caddy, the SSH relay and OpenBranch 108 share Mini</td><td>Rehearse host loss with a powered and adequately sized survivor</td></tr>
+<tr><td>Compute availability</td><td>No HA service group. Capacity under recovery load still needs testing after the Ryzen upgrade</td><td>Measure N+1 with gateway, app, database and recovery overhead and verify fencing under partitions</td></tr>
 <tr><td>Storage availability</td><td>Production persists on a single SATA SSD. There is no native storage replication on current pools</td><td>Prove disk failure recovery and bound growth, replica lag and thin-pool pressure</td></tr>
 <tr><td>Network availability</td><td>VN LAN/router, site Internet and overlay/relay are distinct dependencies. Canada native IPv6 reachability was sampled</td><td>Measure path availability, edge reachability and dependencies under interruption</td></tr>
-<tr><td>Service availability</td><td>Web, background processing, PostgreSQL and data files share one production guest. Ingress and reverse forwarding are required</td><td>Check representative read and write journeys, background progress and deployment downtime</td></tr>
-<tr><td>End-to-end availability</td><td>Canada verified four bounded public reads</td><td>Run independent probes continuously and validate authenticated and stateful journeys</td></tr>
-<tr><td>Data durability</td><td>A current 14:08 UTC point and verified Ryzen copy exist</td><td>Schedule and monitor fresh capture. Rehearse ingress restoration and independent retention</td></tr>
+<tr><td>Service availability</td><td>Web, worker, PostgreSQL and originals share one production guest. Gateway and reverse forward are required</td><td>Check representative read and write journeys, worker progress and deployment downtime</td></tr>
+<tr><td>End-to-end availability</td><td>Canada verified four bounded public PostgreSQL-backed read samples</td><td>Run independent probes continuously and validate authenticated and stateful journeys</td></tr>
+<tr><td>Data durability</td><td>A November 14:08 UTC point and verified Ryzen copy exist</td><td>Schedule and monitor fresh capture. Rehearse gateway restoration and independent retention</td></tr>
 <tr><td>DR readiness</td><td>Isolated local rehearsal is documented. Site restoration and failback verification UNKNOWN</td><td>Prove Canada restore, independent traffic switch, single writer and return path</td></tr>
 </tbody>
 </table>
 </div>
-<p>The target is <strong>99.9% end-to-end production availability</strong>. Proposed SLI is good external service minutes divided by eligible minutes over a rolling 30-day window. A good minute requires verified HTTPS and the expected read response, with a separate authenticated data-path/readiness journey before asserting full service availability. Count deployment interruption. Track missing samples independently and require sufficient coverage before reporting achievement. A 30-day period allows <strong>43m12s</strong> of downtime at 99.9%. An eight-hour restore target supports disaster recovery but cannot by itself meet that window’s availability budget.</p>
+<h2 id="measuring-availability"><a class="header" href="#measuring-availability">Measuring availability</a></h2>
+<p>Over 30 days, 99.9% availability allows <strong>43 minutes and 12 seconds</strong> of downtime.
+One eight-hour recovery could exceed the entire budget.</p>
+<ul>
+<li>Divide good minutes by eligible minutes in the last 30 days. Include deployment outages.</li>
+<li>Count a minute as good when external HTTPS and the expected read response both pass.</li>
+<li>Track missing samples separately. Require sufficient coverage and a separate authenticated data check before claiming full availability.</li>
+</ul>
 <p><strong>PARTIAL · 2026-11-29 read series.</strong> Three sampled intervals from 14:13:27 to
 14:15:33 UTC were good, with zero bad samples in that series. Latencies were
 665, 701 and 323 ms. A preceding probe execution failed before issuing an
 HTTP request and represents a measurement gap. Unsampled time remains a
 coverage gap. Continuous 30-day coverage, incident duration and authenticated
 transactions remain unmeasured.</p>
-<p>At 14:48:08 UTC a separate Canada probe returned the expected response
+<p>At 14:48:08 UTC a separate Canada probe returned the expected <code>/blog</code>
 marker with HTTP 200, valid TLS and Cloudflare cache status <code>DYNAMIC</code> in
-698 ms. The production point’s nine artifacts and ten database-to-data
+698 ms. The production point’s nine artifacts and ten database-to-originals
 references passed verification at 14:47 UTC. The point was 39 minutes old.</p>
 <p>The <a href="../decisions/ADR-008-edge-free-only.html">Free-only edge policy</a> keeps
-edge compute and infrastructure email outside the production request path.
-A watchdog failure or quota exhaustion can remove a secondary signal while
+Workers and infrastructure email outside the production request path. A
+watchdog failure or quota exhaustion can remove a secondary signal while
 Canada remains the primary observer. Production continues to depend on
 Cloudflare DNS, TLS and Tunnel. Treat that shared edge as a failure domain
 for both sites.</p>
@@ -223,22 +231,18 @@ for both sites.</p>
 <p><strong>VERIFIED</strong> links show the observed request path. <strong>PROPOSED</strong> dotted
 links show the free replica and controlled site recovery after prerequisite
 checks. Account-wide connector placement is <strong>UNKNOWN</strong>.</p>
-<pre class="mermaid">flowchart LR
-    CF["Cloudflare edge · shared dependency"] --&gt; CT
-    subgraph VN["Vietnam · shared LAN and uplink"]
-        subgraph M["Mini · common host failure domain"]
-            CT["One observed connector&lt;br/&gt;Four active sessions"] --&gt; C["Caddy and SSH relay · 100"]
-            C --&gt; P["Single active production origin · 108"]
-        end
-        subgraph R["Ryzen · PROPOSED"]
-            CT2["Same Tunnel replica"] -.-&gt; C2["Caddy with verified private origin path"]
-        end
-        C2 -.-&gt;|"Same writer"| P
-    end
-    CF -.-&gt;|"Same Tunnel replica after isolated tests"| CT2
-    CF -.-&gt;|"Approved and fenced DNS switch"| CA["Separate Canada Tunnel and restored origin · PROPOSED"]
+<pre class="mermaid">flowchart TB
+    CF[Cloudflare] --&gt; CT[Mini connector · four sessions]
+    CT --&gt; C[Caddy and SSH relay · CT 100]
+    C --&gt; P[OpenBranch · CT 108 on Mini]
+    CF -.-&gt; CT2[Ryzen connector]
+    CT2 -.-&gt; C2[Private route via Caddy]
+    C2 -.-&gt; P
+    CF -.-&gt; CA[Canada tunnel]
+    CA -.-&gt; Restore[Restored origin on Lenovo]
 </pre>
 
+<p>The Canada path requires fencing, a verified restore and an approved DNS switch.</p>
 <p>Four edge sessions on one connector protect against some edge transport
 failures. A second connector can cover connector process or guest loss
 when each configured hostname has a working origin on both replicas.
@@ -252,30 +256,136 @@ validation toward service downtime. The 43m12s monthly error budget can
 be consumed by one manual recovery. Measure the full sequence before
 crediting it toward the SLO.</p>
 <h2 id="failure-scenario-matrix"><a class="header" href="#failure-scenario-matrix">Failure scenario matrix</a></h2>
-<p><strong>Targets and status.</strong> Each row is a proposed response. “Unknown” means expected elapsed recovery or loss is unmeasured. “Backup age” means the latest consistent usable point, whose actual age is UNKNOWN. The workload backup objectives remain those linked above. Automatic perception or restart listed as a candidate requires verification before credit.</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Failure</th><th>Production impact</th><th>Detection</th><th>Recovery / mode</th><th>Required dependencies</th><th>Expected RTO / RPO</th><th>Verification and residual risk</th></tr>
-</thead>
-<tbody>
-<tr><td>Single physical host</td><td>Mini loss removes ingress, monitoring and workloads. Ryzen loss removes local fallback. Lenovo loss removes candidate DR</td><td>External HTTPS, PVE and host checks</td><td>Restore ingress and workload on sized survivor, manual. Local HA conditional</td><td>Survivor, archive or replica, credentials, ingress</td><td>Unknown / backup age or measured lag</td><td>Local historical isolated restore only. Shared VN infrastructure and Ryzen capacity constrain recovery</td></tr>
-<tr><td>Physical disk</td><td>Mini SATA removes guest roots. NVMe removes host boot and shared data volume</td><td>SMART, pool alerts, missing volumes</td><td>Replace and restore, manual</td><td>Compatible disk, intact archived state, restore space</td><td>Unknown / backup age</td><td>SMART sampled only, no destructive drill. Ryzen’s archive and restore share one SSD</td></tr>
-<tr><td>Ingress</td><td>Public route fails while workload may run</td><td>External versus local health</td><td>Rebuild connector, Caddy and reverse path, manual. Service restart policy unverified</td><td>Credentials, route/DNS, working private origin</td><td>Unknown / zero data loss expected if origin intact</td><td>Current path checked. Connector redundancy and replacement untested</td></tr>
-<tr><td>Workload</td><td>Request or job failures</td><td>Workload readiness and background progress</td><td>Restart or roll back an approved artifact, manual initially</td><td>Known digest, compatible database/schema, rollback evidence</td><td>Unknown / zero expected only if data untouched</td><td>HTTP reachability only. Queue replay and restart behavior unknown</td></tr>
-<tr><td>Database</td><td>Read/write outage or corruption</td><td>Database health, workload failure and integrity check</td><td>Recover same instance or restore consistent database and data, manual</td><td>Healthy disk or archive, matching workload/schema</td><td>Site RTO unknown / backup age if restore needed</td><td>Current point restored on the operator workstation. Rebuilt service served a database-backed page and the isolated database passed a rolled-back write</td></tr>
-<tr><td>Switch/router</td><td>VN node/guest and outbound connection failure</td><td>Link, ingress probe and external probe</td><td>Repair upstream device or restore in Canada if authorized, manual</td><td>Site access or Canada copy/ingress</td><td>Unknown / zero if repaired in place, else backup age</td><td>Shared LAN observed. Independent switch route unknown</td></tr>
-<tr><td>Internet outage</td><td>Cloudflare cannot reach VN origin</td><td>External HTTPS and independent site connectivity checks</td><td>Restore upstream, or approve DR traffic switch, manual</td><td>Working ISP or alternate origin, edge control</td><td>Unknown / zero if same data survives, else backup age</td><td>Native paths sampled. Alternate uplink unproven</td></tr>
-<tr><td>WAN partition</td><td>Backup transfer and remote monitoring may stop. Witness risk if placed in Canada</td><td>Peer/DERP checks, backup age, quorum status</td><td>Keep one writer, suspend remote promotion until fencing known, manual</td><td>Local control, independent quorum if adopted, stale-copy policy</td><td>Local service target no interruption / off-site staleness grows</td><td>Isolated LAN inference. Combined witness and node-loss scenario untested</td></tr>
-<tr><td>Site power outage</td><td>Loss of one or both local hosts and network</td><td>Independent probe, site power/UPS alert if available</td><td>Restore power or initiate fenced DR, manual</td><td>Power capacity, working Canada copy, admin access</td><td>Unknown / zero if intact, else backup age</td><td>UPS and shared power feeds UNKNOWN</td></tr>
-<tr><td>Complete Vietnam site loss</td><td>Active production unreachable</td><td>Canada-side public and site probes</td><td>Restore in Canada, verify then switch traffic, manual</td><td>Authorized current copy, capacity, key recovery, fence, edge</td><td>Unknown / backup age</td><td>No geographic restore or cutover result</td></tr>
-<tr><td>Complete Canada site loss</td><td>VN expected to serve. Future off-site copy/probe unavailable</td><td>Independent heartbeat and backup age</td><td>Keep VN active, recreate independent copy and monitoring, manual</td><td>Alternate approved storage or rebuilt Canada host</td><td>VN target no downtime / off-site retention gap</td><td>Current placement supports that inference. Prospective DR degraded</td></tr>
-<tr><td>Backup corruption</td><td>Restore point unusable, live service may continue</td><td>Checksum and isolated restore</td><td>Select older verified version, manual</td><td>Independent history and package manifest</td><td>Unknown / age of older verified point</td><td>Current point and Ryzen copy verified. Scheduled retention and geographic independence unverified</td></tr>
-<tr><td>Monitoring failure</td><td>Visibility or notifications lost. Production may remain healthy</td><td>Independent monitoring heartbeat and delivery test</td><td>Restore collector or probe, manual</td><td>Alternate telemetry and notification path</td><td>Unknown monitoring gap / no direct workload loss expected</td><td>Mini collector shares failure domain. Independent alerting unverified</td></tr>
-<tr><td>Failed deployment</td><td>Public errors, migration incompatibility or data loss</td><td>External smoke checks, error rates, migration results</td><td>Roll back digest/config or restore data, manual gate</td><td>Known-good version, compatibility and usable backup</td><td>Unknown / zero for safe rollback, else backup age</td><td>Proven production rollback and migration drill UNKNOWN</td></tr>
-</tbody>
-</table>
-</div>
+<p>These responses are proposals. <strong>RTO</strong> is the time to restore service.
+<strong>RPO</strong> is the amount of recent data you could lose, measured in time.
+“Backup age” depends on the newest usable, consistent backup.
+Unknown values have yet to be measured. Test automatic detection and restart before relying on either.</p>
+<h3 id="single-physical-host"><a class="header" href="#single-physical-host">Single physical host</a></h3>
+<ul>
+<li><strong>Impact</strong> — Mini loss removes gateway/app/metrics. Ryzen loss removes local fallback. Lenovo loss removes candidate DR</li>
+<li><strong>Detection</strong> — External HTTPS, PVE and host checks</li>
+<li><strong>Recovery</strong> — Restore gateway + app on sized survivor, manual. Local HA conditional</li>
+<li><strong>Requires</strong> — Survivor, archive or replica, credentials, ingress</li>
+<li><strong>RTO / RPO</strong> — Unknown / backup age or measured lag</li>
+<li><strong>Remaining risk</strong> — Local historical isolated restore only. Shared VN infrastructure and Ryzen capacity constrain recovery</li>
+</ul>
+<h3 id="physical-disk"><a class="header" href="#physical-disk">Physical disk</a></h3>
+<ul>
+<li><strong>Impact</strong> — Mini SATA removes guest roots. NVMe removes host boot and research volume</li>
+<li><strong>Detection</strong> — SMART, pool alerts, missing volumes</li>
+<li><strong>Recovery</strong> — Replace and restore, manual</li>
+<li><strong>Requires</strong> — Compatible disk, intact archived state, restore space</li>
+<li><strong>RTO / RPO</strong> — Unknown / backup age</li>
+<li><strong>Remaining risk</strong> — SMART sampled only, no destructive drill. Ryzen’s archive and restore share one SSD</li>
+</ul>
+<h3 id="gateway"><a class="header" href="#gateway">Gateway</a></h3>
+<ul>
+<li><strong>Impact</strong> — Public route fails while app may run</li>
+<li><strong>Detection</strong> — External versus local app health</li>
+<li><strong>Recovery</strong> — Rebuild connector, Caddy and reverse path, manual. Service restart policy unverified</li>
+<li><strong>Requires</strong> — Credentials, route/DNS, working private origin</li>
+<li><strong>RTO / RPO</strong> — Unknown / zero app-data loss expected if origin intact</li>
+<li><strong>Remaining risk</strong> — Current path checked. Connector redundancy and replacement untested</li>
+</ul>
+<h3 id="application"><a class="header" href="#application">Application</a></h3>
+<ul>
+<li><strong>Impact</strong> — Request or job failures</li>
+<li><strong>Detection</strong> — App readiness and worker progress</li>
+<li><strong>Recovery</strong> — Restart or roll back an approved artifact, manual initially</li>
+<li><strong>Requires</strong> — Known digest, compatible DB/schema, rollback evidence</li>
+<li><strong>RTO / RPO</strong> — Unknown / zero expected only if data untouched</li>
+<li><strong>Remaining risk</strong> — HTTP reachability only. Queue replay and restart behavior unknown</li>
+</ul>
+<h3 id="database"><a class="header" href="#database">Database</a></h3>
+<ul>
+<li><strong>Impact</strong> — Read/write outage or corruption</li>
+<li><strong>Detection</strong> — DB health, application failure and integrity check</li>
+<li><strong>Recovery</strong> — Recover same instance or restore consistent DB+originals, manual</li>
+<li><strong>Requires</strong> — Healthy disk or archive, matching app/schema</li>
+<li><strong>RTO / RPO</strong> — Site RTO unknown / backup age if restore needed</li>
+<li><strong>Remaining risk</strong> — Current point restored on the operator workstation. Rebuilt web served a DB-backed page and the isolated database passed a rolled-back write</li>
+</ul>
+<h3 id="switchrouter"><a class="header" href="#switchrouter">Switch/router</a></h3>
+<ul>
+<li><strong>Impact</strong> — VN node/guest and outbound connection failure</li>
+<li><strong>Detection</strong> — Link, gateway probe and external probe</li>
+<li><strong>Recovery</strong> — Repair upstream device or restore in Canada if authorized, manual</li>
+<li><strong>Requires</strong> — Site access or Canada copy/ingress</li>
+<li><strong>RTO / RPO</strong> — Unknown / zero if repaired in place, else backup age</li>
+<li><strong>Remaining risk</strong> — Shared LAN observed. Independent switch route unknown</li>
+</ul>
+<h3 id="internet-outage"><a class="header" href="#internet-outage">Internet outage</a></h3>
+<ul>
+<li><strong>Impact</strong> — Cloudflare cannot reach VN origin</li>
+<li><strong>Detection</strong> — External HTTPS and independent site connectivity checks</li>
+<li><strong>Recovery</strong> — Restore upstream, or approve DR traffic switch, manual</li>
+<li><strong>Requires</strong> — Working ISP or alternate origin, edge control</li>
+<li><strong>RTO / RPO</strong> — Unknown / zero if same data survives, else backup age</li>
+<li><strong>Remaining risk</strong> — Native paths sampled. Alternate uplink unproven</li>
+</ul>
+<h3 id="wan-partition"><a class="header" href="#wan-partition">WAN partition</a></h3>
+<ul>
+<li><strong>Impact</strong> — Backup transfer and remote monitoring may stop. Witness risk if placed in Canada</li>
+<li><strong>Detection</strong> — Peer/DERP checks, backup age, quorum status</li>
+<li><strong>Recovery</strong> — Keep one writer, suspend remote promotion until fencing known, manual</li>
+<li><strong>Requires</strong> — Local control, independent quorum if adopted, stale-copy policy</li>
+<li><strong>RTO / RPO</strong> — Local service target no interruption / off-site staleness grows</li>
+<li><strong>Remaining risk</strong> — Isolated LAN inference. Combined witness and node-loss scenario untested</li>
+</ul>
+<h3 id="site-power-outage"><a class="header" href="#site-power-outage">Site power outage</a></h3>
+<ul>
+<li><strong>Impact</strong> — Loss of one or both local hosts and network</li>
+<li><strong>Detection</strong> — Independent probe, site power/UPS alert if available</li>
+<li><strong>Recovery</strong> — Restore power or initiate fenced DR, manual</li>
+<li><strong>Requires</strong> — Power capacity, working Canada copy, admin access</li>
+<li><strong>RTO / RPO</strong> — Unknown / zero if intact, else backup age</li>
+<li><strong>Remaining risk</strong> — UPS and shared power feeds UNKNOWN</li>
+</ul>
+<h3 id="complete-vietnam-site-loss"><a class="header" href="#complete-vietnam-site-loss">Complete Vietnam site loss</a></h3>
+<ul>
+<li><strong>Impact</strong> — Active production unreachable</li>
+<li><strong>Detection</strong> — Canada-side public and site probes</li>
+<li><strong>Recovery</strong> — Restore in Canada, verify then switch traffic, manual</li>
+<li><strong>Requires</strong> — Authorized current copy, capacity, key recovery, fence, edge</li>
+<li><strong>RTO / RPO</strong> — Unknown / backup age</li>
+<li><strong>Remaining risk</strong> — No geographic restore or cutover result</li>
+</ul>
+<h3 id="complete-canada-site-loss"><a class="header" href="#complete-canada-site-loss">Complete Canada site loss</a></h3>
+<ul>
+<li><strong>Impact</strong> — VN expected to serve. Future off-site copy/probe unavailable</li>
+<li><strong>Detection</strong> — Independent heartbeat and backup age</li>
+<li><strong>Recovery</strong> — Keep VN active, recreate independent copy and monitoring, manual</li>
+<li><strong>Requires</strong> — Alternate approved storage or rebuilt Canada host</li>
+<li><strong>RTO / RPO</strong> — VN target no downtime / off-site retention gap</li>
+<li><strong>Remaining risk</strong> — Current placement supports that inference. Prospective DR degraded</li>
+</ul>
+<h3 id="backup-corruption"><a class="header" href="#backup-corruption">Backup corruption</a></h3>
+<ul>
+<li><strong>Impact</strong> — Restore point unusable, live service may continue</li>
+<li><strong>Detection</strong> — Checksum and isolated restore</li>
+<li><strong>Recovery</strong> — Select older verified version, manual</li>
+<li><strong>Requires</strong> — Independent history and package manifest</li>
+<li><strong>RTO / RPO</strong> — Unknown / age of older verified point</li>
+<li><strong>Remaining risk</strong> — Current point and Ryzen copy verified. Scheduled retention and geographic independence unverified</li>
+</ul>
+<h3 id="monitoring-failure"><a class="header" href="#monitoring-failure">Monitoring failure</a></h3>
+<ul>
+<li><strong>Impact</strong> — Visibility or notifications lost. Production may remain healthy</li>
+<li><strong>Detection</strong> — Independent monitoring heartbeat and delivery test</li>
+<li><strong>Recovery</strong> — Restore collector or probe, manual</li>
+<li><strong>Requires</strong> — Alternate telemetry and notification path</li>
+<li><strong>RTO / RPO</strong> — Unknown monitoring gap / no direct application loss expected</li>
+<li><strong>Remaining risk</strong> — Mini collector shares failure domain. Independent alerting unverified</li>
+</ul>
+<h3 id="failed-deployment"><a class="header" href="#failed-deployment">Failed deployment</a></h3>
+<ul>
+<li><strong>Impact</strong> — Public errors, migration incompatibility or data loss</li>
+<li><strong>Detection</strong> — External smoke checks, error rates, migration results</li>
+<li><strong>Recovery</strong> — Roll back digest/config or restore data, manual gate</li>
+<li><strong>Requires</strong> — Known-good version, compatibility and usable backup</li>
+<li><strong>RTO / RPO</strong> — Unknown / zero for safe rollback, else backup age</li>
+<li><strong>Remaining risk</strong> — Proven production rollback and migration drill UNKNOWN</li>
+</ul>
 
                     </main>
 
@@ -285,7 +395,7 @@ crediting it toward the SLO.</p>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../how-to/discovery.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../security/remediation.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -299,7 +409,7 @@ crediting it toward the SLO.</p>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../how-to/discovery.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../security/remediation.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -330,6 +440,7 @@ crediting it toward the SLO.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

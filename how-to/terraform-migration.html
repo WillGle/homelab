@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,7 +179,8 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="relocate-the-vn-terraform-root"><a class="header" href="#relocate-the-vn-terraform-root">Relocate the VN Terraform root</a></h1>
-<p><strong>BLOCKED_APPROVAL</strong> for the production state cutover. The configuration
+<p><strong>Production cutover requires approval.</strong> See the <a href="../reference/configuration-drift.html#december-plan-review">December plan review</a> for the later DNS fix.</p>
+<p>The configuration
 relocation and serial 50 plan comparison are <strong>VERIFIED</strong> on 2026-11-29.
 The legacy directory still holds the authoritative local state and private
 variables. No backend or provider change has been made.</p>
@@ -285,7 +287,8 @@ can still reconcile placement. No production provider setting was changed.
 Test refresh and plan after migration, when the original node is unavailable,
 and after failback using an expendable cluster before approving an upgrade.
 <a href="https://github.com/bpg/terraform-provider-proxmox/blob/v0.124.0/proxmoxtf/resource/container/container.go">v0.124.0 container implementation</a></p>
-<h2 id="guest-state-adoption-rehearsal"><a class="header" href="#guest-state-adoption-rehearsal">Guest state adoption rehearsal</a></h2>
+<h2 id="openbranch-adoption-rehearsal"><a class="header" href="#openbranch-adoption-rehearsal">OpenBranch adoption rehearsal</a></h2>
+<h3 id="original-provider"><a class="header" href="#original-provider">Original provider</a></h3>
 <p><strong>FAILED_VALIDATION</strong> with bpg/proxmox 0.70.1. Both IDs imported into a cloned
 serial 50 state with <code>pve-mini/106</code> and <code>pve-mini/108</code>. The refreshed plan
 proposed replacement for both. In addition to the two pre-existing changes, it
@@ -303,6 +306,7 @@ showed 2 adds and 2 destroys.</p>
 </tbody>
 </table>
 </div>
+<h3 id="candidate-provider"><a class="header" href="#candidate-provider">Candidate provider</a></h3>
 <p><strong>VERIFIED · bpg/proxmox 0.124.0 copied-state rehearsal, 2026-11-29
 16:00 UTC.</strong> The provider populated unprivileged mode, boot policy and
 features from Proxmox. With the original fixture it still planned to
@@ -334,6 +338,7 @@ rendering also passed after removing only the cached, deprecated datastore
 data-source object from a separate scratch copy. That cached object still
 held an <code>active</code> field incompatible with the candidate schema. The
 operational state remained byte-identical to the protected serial 50 copy.</p>
+<h3 id="repeat-the-rehearsal"><a class="header" href="#repeat-the-rehearsal">Repeat the rehearsal</a></h3>
 <p>To repeat, copy the VN root, inventory, state and private inputs to protected
 scratch storage. Set the scratch provider constraint to <code>= 0.124.0</code> and
 initialize a separate lockfile. Save a refreshed baseline plan before
@@ -341,6 +346,7 @@ loading <code>openbranch.tf.example</code> as <code>openbranch.tf</code>. Save a
 compare the managed actions and before/after values from <code>terraform show -json</code>. Check each import ID, require both guest actions to be <code>no-op</code>, and
 confirm the baseline changes match. Keep saved plans and private inputs out
 of Git.</p>
+<h3 id="production-ownership"><a class="header" href="#production-ownership">Production ownership</a></h3>
 <p><strong>BLOCKED_APPROVAL · production ownership.</strong> Review a provider transition
 before switching the VN provider. Once the operational root is approved
 for the candidate, back up its active state, refresh the comparisons and
@@ -387,7 +393,7 @@ operational acceptance before retiring the old machine.</p>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../how-to/recovery.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../how-to/deployment.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -401,7 +407,7 @@ operational acceptance before retiring the old machine.</p>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../how-to/recovery.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../how-to/deployment.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -432,6 +438,7 @@ operational acceptance before retiring the old machine.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,10 +179,11 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="adr-009--replaceable-proxmox-hardware"><a class="header" href="#adr-009--replaceable-proxmox-hardware">ADR-009 · Replaceable Proxmox hardware</a></h1>
-<p><strong>Status.</strong> IMPLEMENTED for protected profile, native media preparation
+<p><strong>Status</strong> — IMPLEMENTED for protected profile, native media preparation
 and candidate SSH reconciliation. PARTIAL for controlled enrollment and
 replacement. Physical acceptance, cluster rehearsal and site reconstruction
 remain gated.</p>
+<h2 id="what-stays-the-same"><a class="header" href="#what-stays-the-same">What stays the same</a></h2>
 <p>Git preserves the role and placement contract. Canonical inventory groups
 identify the site and stable Proxmox node name. Protected inventory records
 the physical identity and capacity evidence per approved machine. A
@@ -194,11 +196,12 @@ move or restore and state reconciliation.</p>
     Node --&gt; CA["Canada failure domain"]
     VN --&gt; Prod["Production or local recovery"]
     CA --&gt; Audit["Independent observability and DR"]
-    Extra["On-demand GPU node"] --&gt; Accel["Accelerated compute outside quorum"]
+    Extra["On-demand GPU worker"] --&gt; Accel["Accelerated compute outside quorum"]
     Prod --&gt; Place["Approved placement"]
     Audit --&gt; Place
 </pre>
 
+<h2 id="how-to-replace-a-host"><a class="header" href="#how-to-replace-a-host">How to replace a host</a></h2>
 <p>Use the native Proxmox assistant and pinned stock media. Gate answer release
 at the candidate console on independent identity, disk safety and network
 evidence. Use first boot for local readiness and independent SSH trust.
@@ -207,6 +210,7 @@ enrollment. Gate cluster ownership, workload moves, writer activation,
 Terraform state and hardware retirement separately. Preserve the two
 independent sites and Cloudflare Free-only edge, with no automatic
 cross-site voting or writer promotion.</p>
+<h2 id="recovery-requirements"><a class="header" href="#recovery-requirements">Recovery requirements</a></h2>
 <p>Keep the kit recoverable from outside the site, with offline credentials
 and encryption identities held separately from encrypted artifacts. Its
 <a href="../how-to/recovery.html#independent-bootstrap-kit">recovery procedure</a>
@@ -269,6 +273,7 @@ durations. The 99.9% SLO remains a target.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

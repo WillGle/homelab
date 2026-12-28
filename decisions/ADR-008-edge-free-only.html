@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,7 +179,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="adr-008--cloudflare-free-only-edge"><a class="header" href="#adr-008--cloudflare-free-only-edge">ADR-008 · Cloudflare Free-only edge</a></h1>
-<p><strong>Decision · ACCEPTED.</strong> Keep every Kepler zone and the Workers subscription on
+<p><strong>ACCEPTED.</strong> Keep every Kepler zone and the Workers subscription on
 Free. Cloudflare provides supplementary edge services. Incremental recurring
 cost, usage-based billing, paid add-ons and automatic paid upgrades are
 prohibited. Domain registration and renewal fees are excluded. A metered
@@ -211,7 +212,7 @@ support and other billable products are outside this decision. Cloudflare
 documents usage-based charges on products with included usage such as R2,
 Argo and Load Balancing. <a href="https://developers.cloudflare.com/billing/understand/usage-based-billing/">Usage-based billing</a></p>
 <h2 id="workload-and-recovery-boundaries"><a class="header" href="#workload-and-recovery-boundaries">Workload and recovery boundaries</a></h2>
-<p>Production workloads use DNS and Tunnel to reach Caddy in Vietnam. Keep Workers out
+<p>OpenBranch uses DNS and Tunnel to reach Caddy in Vietnam. Keep Workers out
 of the production request path and keep critical state and infrastructure
 control in Kepler. Canada is the primary independent observer and recovery
 site. Any optional watchdog is scheduled-only, with Worker public routes,
@@ -240,9 +241,8 @@ rules, and verified sender/recipient settings as applicable. Record only
 sanitized evidence. <a href="https://developers.cloudflare.com/billing/">Cloudflare billing dashboard</a></li>
 <li>Use an independent root and protected state under the ownership boundary
 <code>infra/terraform/stacks/edge</code> once account access confirms the existing
-production DNS record and its tunnel target. Start with the single primary
-published proxied hostname record so the recovery switch has a reproducible
-owner.
+production DNS record and its tunnel target. Start with the single proxied
+<code>openbranch.link</code> record so the recovery switch has a reproducible owner.
 Pin the provider, match the observed name, type, target, proxy flag and
 TTL, and keep IDs, tokens and state private. Rehearse adoption with
 separate state after import approval and require a zero-change follow-up
@@ -346,6 +346,7 @@ pending authenticated resource ownership and a scoped import review.
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

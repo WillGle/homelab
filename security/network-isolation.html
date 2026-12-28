@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -196,8 +197,8 @@ moving a workload.</p>
 <tr><td>Staging</td><td>Mini production, Proxmox management, backup and monitoring networks</td><td>Block</td></tr>
 <tr><td>Approved admin device</td><td>Proxmox and Grafana</td><td>Existing private Tailscale paths</td></tr>
 <tr><td>Grafana</td><td>Ryzen Prometheus and Alertmanager</td><td>TCP 9090 and 9093 via the existing private path</td></tr>
-<tr><td>Mini ingress</td><td>Production origin</td><td>Existing web path only. Confirm the reverse SSH relay before changing rules</td></tr>
-<tr><td>Production web and background jobs</td><td>PostgreSQL in the same environment</td><td>TCP 5432 with separate database roles</td></tr>
+<tr><td>Mini ingress</td><td>OpenBranch production origin</td><td>Existing web path only. Confirm the reverse SSH relay before changing rules</td></tr>
+<tr><td>OpenBranch web and worker</td><td>PostgreSQL in the same environment</td><td>TCP 5432 with separate database roles</td></tr>
 <tr><td>GitHub-hosted Actions</td><td>Deployment endpoint</td><td>Separate staging credentials. Require administrator approval and credentials for production</td></tr>
 </tbody>
 </table>
@@ -236,11 +237,12 @@ are still reachable. Start it again and confirm test guest recovery.</p>
 </li>
 <li>
 <p>Record CT 106’s original NIC settings and move it only after these
-checks pass. Verify production workloads, CI/CD, mail and monitoring. Restore
+checks pass. Verify OpenBranch, CI/CD, mail and monitoring. Restore
 those original settings via the Proxmox console if a check fails.
 Production changes require administrator approval.</p>
 </li>
 </ol>
+<h3 id="remove-the-test-bridge"><a class="header" href="#remove-the-test-bridge">Remove the test bridge</a></h3>
 <p>To remove the test bridge, detach its guests, run <code>ifdown vmbr20</code>, then
 remove <code>/etc/network/interfaces.d/plank-isolation</code>.</p>
 <h2 id="deployment-status"><a class="header" href="#deployment-status">Deployment status</a></h2>
@@ -253,7 +255,7 @@ bridge, OPNsense rules and staging cutover are pending.</p>
 the private JSON inventory by default. It tries MagicDNS, tailnet IPs,
 known LAN addresses and LAN neighbors already present in the local
 neighbor table. It checks the existing SSH key, node name and uplink MAC
-before reporting an address. It also checks a public workload route.</p>
+before reporting an address. It also checks the public OpenBranch blog.</p>
 <p>Review the printed inventory proposal before applying it. Keep the SSH
 host key alias and associated Ansible SSH option when moving to MagicDNS.
 Use the reported last-seen LAN address as a fallback. The desired static
@@ -270,7 +272,7 @@ them.</p>
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../decisions/index.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../reference/discovery-evidence.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -284,7 +286,7 @@ them.</p>
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../decisions/index.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../reference/discovery-evidence.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -315,6 +317,7 @@ them.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

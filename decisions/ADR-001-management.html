@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,11 +179,21 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="adr-001--management-interface-and-execution-authority"><a class="header" href="#adr-001--management-interface-and-execution-authority">ADR-001 · Management interface and execution authority</a></h1>
-<p><strong>Decision · ACCEPTED operating policy.</strong> Use the Proxmox Web UI as the primary operator interface, Terraform for declarative provisioning and lifecycle, Ansible for system/application configuration, deployment and operational automation, and Git as the desired-state authority.</p>
-<p><strong>Purpose, context and problem.</strong> Multiple hosts need reproducible configuration and visibility. Scope covers host, guest and application management across both sites. See <a href="../concepts/management.html">management flow</a>.</p>
-<p><strong>Constraints and evidence.</strong> Proxmox VE is required. The operator administers the three PVE nodes. Terraform currently targets Mini. Ansible coverage is limited to the checked-in guest inventory. <a href="../reference/configuration-drift.html">Ownership and drift</a></p>
-<p><strong>Alternatives and trade-offs.</strong> UI-only provisioning is quick for an emergency but creates undocumented permanent state. Adding PDM or another orchestration platform could aggregate visibility and would introduce credentials, a control service and another recovery dependency. Existing per-host UI and scoped IaC suit the current operating policy.</p>
-<p><strong>Consequences and reconsideration.</strong> Record UI emergency changes and reconcile them to Git/IaC. Review additional management only if a measurable multi-site visibility or access problem remains after existing interfaces and automation are evaluated.</p>
+<p><strong>ACCEPTED operating policy.</strong></p>
+<ul>
+<li>Inspect hosts in the Proxmox web interface.</li>
+<li>Manage the guest lifecycle with Terraform.</li>
+<li>Configure hosts and applications, deploy releases and automate tasks with Ansible.</li>
+<li>Keep the intended configuration in Git.</li>
+</ul>
+<h2 id="why-this-matters"><a class="header" href="#why-this-matters">Why this matters</a></h2>
+<p>Multiple hosts need reproducible configuration and visibility. Scope covers host, guest and application management across both sites. See <a href="../concepts/management.html">management flow</a>.</p>
+<h2 id="evidence"><a class="header" href="#evidence">Evidence</a></h2>
+<p>Proxmox VE is required. The operator administers the three PVE nodes. Terraform currently targets Mini. Ansible coverage is limited to the checked-in guest inventory. <a href="../reference/configuration-drift.html">Ownership and drift</a></p>
+<h2 id="options"><a class="header" href="#options">Options</a></h2>
+<p>UI-only provisioning is quick for an emergency but creates undocumented permanent state. Adding PDM or another orchestration platform could aggregate visibility and would introduce credentials, a control service and another recovery dependency. Existing per-host UI and scoped IaC suit the current operating policy.</p>
+<h2 id="when-to-review-this-choice"><a class="header" href="#when-to-review-this-choice">When to review this choice</a></h2>
+<p>Record UI emergency changes and reconcile them to Git/IaC. Review additional management only if a measurable multi-site visibility or access problem remains after existing interfaces and automation are evaluated.</p>
 
                     </main>
 
@@ -237,6 +248,7 @@
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

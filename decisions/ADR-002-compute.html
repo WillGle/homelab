@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,9 +179,12 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="adr-002--local-quorum-and-on-demand-gpu-compute"><a class="header" href="#adr-002--local-quorum-and-on-demand-gpu-compute">ADR-002 · Local quorum and on-demand GPU compute</a></h1>
-<p><strong>Decision · HA and witness BLOCKED. GPU boundary ACCEPTED.</strong> Keep the on-demand GPU machine outside required quorum and recovery capacity. Evaluate Vietnam-only HA after capacity, durable addressing, fencing and storage prerequisites are verified.</p>
-<p><strong>Purpose, context and problem.</strong> Select a local failure response and voting model while maintaining independent geographic recovery. <a href="../concepts/compute.html">Compute design</a></p>
-<p><strong>Constraints and evidence.</strong> The current hosts do not form HA. Ryzen lacks memory headroom at current gateway and production allocations. Vietnam shares L2 and has low sampled LAN RTT. Canada depends on a measured relayed WAN path. <a href="../reference/hypervisors.html">Hypervisor inventory</a> · <a href="../reference/network.html">Network inventory</a></p>
+<p><strong>HA and witness BLOCKED. GPU boundary ACCEPTED.</strong> Keep the on-demand GPU machine outside required quorum and recovery capacity. Evaluate Vietnam-only HA after capacity, durable addressing, fencing and storage prerequisites are verified.</p>
+<h2 id="why-this-matters"><a class="header" href="#why-this-matters">Why this matters</a></h2>
+<p>Select a local failure response and voting model while maintaining independent geographic recovery. <a href="../concepts/compute.html">Compute design</a></p>
+<h2 id="evidence"><a class="header" href="#evidence">Evidence</a></h2>
+<p>The current hosts do not form HA. Ryzen lacked spare memory at the November review. See the <a href="../concepts/compute.html#limits-on-automatic-recovery">upgrade and remaining checks</a>. Vietnam shares L2 and has low sampled LAN RTT. Canada depends on a measured relayed WAN path. <a href="../reference/hypervisors.html">Hypervisor inventory</a> · <a href="../reference/network.html">Network inventory</a></p>
+<h2 id="options"><a class="header" href="#options">Options</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -195,8 +199,10 @@
 </tbody>
 </table>
 </div>
-<p><strong>Reconsideration.</strong> Verify a stable local Corosync link, supported versions, measured N+1 resources, restartable storage and network identities. Exercise each voter and witness failure, combinations, maintenance and split-brain protection. GPU lifecycle alternatives are manual bring-up for jobs, scheduled bring-up, or a separately approved remote wake path. Verify shutdown, workload checkpointing, power, cooling, WOL and any GPU passthrough before automating.</p>
-<p><strong>Technical reference.</strong> <a href="https://pve.proxmox.com/pve-docs/chapter-pvecm.html">Proxmox cluster manager and QDevice</a></p>
+<h2 id="when-to-review-this-choice"><a class="header" href="#when-to-review-this-choice">When to review this choice</a></h2>
+<p>Verify a stable local Corosync link, supported versions, measured N+1 resources, restartable storage and network identities. Exercise each voter and witness failure, combinations, maintenance and split-brain protection. GPU lifecycle alternatives are manual bring-up for jobs, scheduled bring-up, or a separately approved remote wake path. Verify shutdown, workload checkpointing, power, cooling, WOL and any GPU passthrough before automating.</p>
+<h2 id="further-reading"><a class="header" href="#further-reading">Further reading</a></h2>
+<p><a href="https://pve.proxmox.com/pve-docs/chapter-pvecm.html">Proxmox cluster manager and QDevice</a></p>
 
                     </main>
 
@@ -251,6 +257,7 @@
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

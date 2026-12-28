@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,7 +179,8 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="management-architecture"><a class="header" href="#management-architecture">Management architecture</a></h1>
-<p><strong>Purpose and scope.</strong> Owns management interface, execution authority and trust boundaries. The operating model is <strong>ACCEPTED</strong> as user policy. Runtime coverage is partial. See <a href="../decisions/ADR-001-management.html">management ADR</a>, <a href="../how-to/provisioning.html">provisioning</a> and <a href="../reference/configuration-drift.html">drift</a>.</p>
+<p>Use the Proxmox web interface for inspection. Check the table below before changing a resource.</p>
+<p>The operating model is <strong>ACCEPTED</strong> as user policy. Runtime coverage is partial. See <a href="../decisions/ADR-001-management.html">management ADR</a>, <a href="../how-to/provisioning.html">provisioning</a> and <a href="../reference/configuration-drift.html">drift</a>.</p>
 <h2 id="management-and-automation-flow"><a class="header" href="#management-and-automation-flow">Management and automation flow</a></h2>
 <p><strong>Current mechanisms and target coverage.</strong> Solid paths describe established tooling and current scope. Dashed paths depict desired coverage and emergency reconciliation.</p>
 <pre class="mermaid">flowchart LR
@@ -208,14 +210,21 @@
     UI -.-&gt;|"Record emergency changes in IaC"| G
 </pre>
 
-<p>Proxmox VE is the virtualization foundation. Proxmox Web UI is the primary management and inspection interface. Terraform owns declarative provisioning and resource lifecycle. Ansible owns host and workload configuration, deployment and operational automation. Git is authoritative for desired state. Use scoped private credentials for automation and distinct staging, production and backup permissions. Record emergency changes with evidence and reconcile through reviewed IaC. Evaluate additional management tooling only against a documented operational need.</p>
+<ul>
+<li>Use the Proxmox web interface to inspect and operate hosts.</li>
+<li>Use Terraform to create and manage guest resources.</li>
+<li>Use Ansible to configure systems, deploy applications and automate routine tasks.</li>
+<li>Keep the intended configuration in Git. Document emergency changes and reconcile them in a reviewed change.</li>
+</ul>
+<p>Give staging, production and backups separate private credentials with only the permissions each needs.
+Add management tools only when a documented operational need justifies them.</p>
 <h2 id="repository-execution-boundaries"><a class="header" href="#repository-execution-boundaries">Repository execution boundaries</a></h2>
 <pre class="mermaid">flowchart LR
     Git["Git checkout"] --&gt; Just["just · explicit workflows"]
     Git --&gt; CI["GitHub Actions · offline checks"]
     Infra["infra · inventory and lifecycle"] --&gt; T["Terraform VN root"]
     Infra --&gt; A["Ansible · per-site discovery and guest configuration"]
-    Workloads["workload definitions"] -.-&gt;|"Reviewed deployment specifications"| A
+    Apps["apps · workload requirements"] -.-&gt;|"Reviewed deploy specifications"| A
     Just --&gt; T
     Just --&gt; A
     Just --&gt; Docs["docs · mdBook"]
@@ -228,7 +237,8 @@
 </pre>
 
 <p>Solid arrows show implemented repository interfaces. Dashed arrows mark
-future workload and edge coverage.</p>
+future application and edge coverage.</p>
+<h2 id="who-manages-each-resource"><a class="header" href="#who-manages-each-resource">Who manages each resource</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -237,12 +247,12 @@ future workload and edge coverage.</p>
 <tbody>
 <tr><td>Stable names, sites, role groups and guest identity</td><td><a href="https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml">Canonical inventory</a></td><td>Ansible consumes groups directly. Terraform derives its current VN placement host plus managed guest names and VMIDs. Physical cluster membership is observed separately</td></tr>
 <tr><td>Declared guest lifecycle, vCPU, RAM, disk and NIC configuration, template</td><td>VN Terraform root and serial 50 operator-owned local state</td><td>106 and 108 remain operator-owned. Isolated imports triggered replacements and failed validation</td></tr>
-<tr><td>Guest OS packages, timezone and container runtime</td><td>Ansible baseline and Docker playbooks for their respective groups</td><td>Terraform defines virtual hardware, initial networking and boot intent</td></tr>
+<tr><td>Guest OS packages, timezone and Docker service</td><td>Ansible baseline and Docker playbooks for their respective groups</td><td>Terraform defines virtual hardware, initial networking and boot intent</td></tr>
 <tr><td>Proxmox configuration, networking, firewall, HA, replication</td><td>Proxmox and operator; observed configuration</td><td>Native runtime automation is conditional on reviewed configuration ownership and validation</td></tr>
-<tr><td>Tailscale, Caddy and monitoring</td><td>Existing infrastructure services and operator configuration</td><td>Ansible owns reviewed configuration. Keep PVE and monitoring administration private</td></tr>
+<tr><td>Tailscale, Caddy and monitoring</td><td>Existing platform services and operator configuration</td><td>Ansible owns reviewed configuration. Keep PVE and monitoring administration private</td></tr>
 <tr><td>Cloudflare DNS and tunnels</td><td>Operator-owned edge. Free-only operating policy accepted</td><td>Audit account billing separately. Use scoped credentials, independent state and a reviewed plan when adopting edge IaC. <a href="../decisions/ADR-008-edge-free-only.html">Free-only policy</a></td></tr>
-<tr><td>Workload releases</td><td>Workload source repositories and operator release workflows</td><td>Workload source and builds stay external. Kepler owns approved runtime placement and infrastructure integration</td></tr>
-<tr><td>Data retention, workload backups and restore</td><td>Ansible capture and verification commands. Operator owns execution and retention</td><td>Scheduled capture and geographic transfer require approval. Guest archives and workload backups are separate inputs</td></tr>
+<tr><td>OpenBranch and other workload releases</td><td>Application and operator release workflows</td><td>App source and builds stay external. Kepler owns approved runtime placement and infrastructure integration</td></tr>
+<tr><td>Data retention, application backups and restore</td><td>Ansible capture and verification commands. Operator owns execution and retention</td><td>Scheduled capture and geographic transfer require approval. Guest archives and application backups are separate inputs</td></tr>
 <tr><td>Credentials, SSH endpoints and raw observations</td><td>Private operator stores</td><td>Keep secrets, state, DHCP observations and sensitive captures outside canonical inventory and document only sanitized evidence</td></tr>
 </tbody>
 </table>
@@ -301,6 +311,7 @@ future workload and edge coverage.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,35 +179,38 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="read-only-infrastructure-discovery"><a class="header" href="#read-only-infrastructure-discovery">Read-only infrastructure discovery</a></h1>
-<p>Run a site at a time from a controller with verified SSH host keys and access
+<h2 id="collect-one-site-at-a-time"><a class="header" href="#collect-one-site-at-a-time">Collect one site at a time</a></h2>
+<p>Run discovery from a controller with verified SSH host keys and access
 to the existing private management paths. The overlay supplies endpoints by
 canonical identity. The discovery play verifies the remote host name and
 writes mode-0600 logs under a private temporary directory.</p>
 <pre><code class="language-sh">just discover vn /absolute/path/to/connections.yml
 just discover ca /absolute/path/to/connections.yml
 </code></pre>
+<h2 id="review-the-results"><a class="header" href="#review-the-results">Review the results</a></h2>
 <ol>
-<li>Record UTC time, checkout and Terraform state serial. Keep private logs out
+<li><strong>Run details.</strong> Record UTC time, checkout and Terraform state serial. Keep private logs out
 of Git and review per-section exit statuses. Standalone PVE reports no
 Corosync configuration through a nonzero exit. SMART polling uses
 <code>-n standby</code>. A skipped or unsupported device remains unknown.</li>
-<li>Review PVE GETs and system output. Redact management addresses, MACs,
+<li><strong>Redaction.</strong> Review PVE GETs and system output. Redact management addresses, MACs,
 serials, peer details and guest configuration before publishing observations.
 Record provenance and timestamps in the <a href="../reference/discovery-evidence.html">evidence index</a>.</li>
-<li>Revalidate overlay paths with three <code>tailscale ping --c=3 --timeout=3s --until-direct=false &lt;peer&gt;</code> samples per direction. Use eight bounded
+<li><strong>Network paths.</strong> Revalidate overlay paths with three <code>tailscale ping --c=3 --timeout=3s --until-direct=false &lt;peer&gt;</code> samples per direction. Use eight bounded
 ordinary ICMP samples between the known Vietnam LAN endpoints. Run these
 through Ansible raw against an explicit inventory host. Record first-probe
 outliers separately. Use a known static endpoint and explicit rate and time
 caps for any transfer sample.</li>
-<li>Use the recorded guest configurations, status and RRD with Terraform
+<li><strong>Configuration drift.</strong> Compare the recorded guest configurations, status and RRD with Terraform
 state addresses and declared Ansible groups. Review <a href="../reference/configuration-drift.html">configuration
 drift</a> and <a href="terraform-migration.html">plan actions</a>.
 Only read running guests when confirming application status. Record intended
 backup schedule, observed recovery point and verified restore separately.</li>
-<li>Collect specialized-compute facts when the node is already available. Its
+<li><strong>GPU host.</strong> Collect specialized-compute facts when the node is already available. Its
 documented CPU and GPU are represented in inventory and it is outside the
 discovery target group.</li>
 </ol>
+<h2 id="sources-to-check"><a class="header" href="#sources-to-check">Sources to check</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -224,7 +228,7 @@ discovery target group.</li>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../concepts/reliability.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../getting-started/setup.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -238,7 +242,7 @@ discovery target group.</li>
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../concepts/reliability.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../getting-started/setup.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
@@ -273,6 +277,7 @@ discovery target group.</li>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

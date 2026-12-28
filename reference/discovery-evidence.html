@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Discovery evidence - Kepler — Private Cloud</title>
+        <title>Evidence and audits - Kepler — Private Cloud</title>
 
 
         <!-- Custom HTML head -->
@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -180,6 +181,7 @@
                         <h1 id="discovery-evidence"><a class="header" href="#discovery-evidence">Discovery evidence</a></h1>
 <h2 id="23-december-2026"><a class="header" href="#23-december-2026">23 December 2026</a></h2>
 <p>Read-only Ansible discovery passed on all three hosts. The catalog matched all ten guest allocations. The two CT 106 instances are on different hosts. Mini and Ryzen passed the network identity check. Ryzen detected its unmounted 1 TB USB disk. Keep raw logs private.</p>
+<h2 id="earlier-checks"><a class="header" href="#earlier-checks">Earlier checks</a></h2>
 <p>The 2026-11-29 baseline was collected at 05:04–05:15 UTC. A second Ansible
 collection began at 12:50:13–12:50:15 UTC on all three always-on nodes.
 A final run through the repository entrypoint collected both sites again at
@@ -198,6 +200,7 @@ the same kernel and has no guests. Mini still has the stopped CT 106
 staging guest. The checks found no 1 TB USB disk on any host.
 See the <a href="../overview.html">current overview</a>
 and the detailed inventories below.</p>
+<h2 id="how-to-read-the-status-labels"><a class="header" href="#how-to-read-the-status-labels">How to read the status labels</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -213,6 +216,7 @@ and the detailed inventories below.</p>
 </tbody>
 </table>
 </div>
+<h2 id="evidence-by-topic"><a class="header" href="#evidence-by-topic">Evidence by topic</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -224,7 +228,7 @@ and the detailed inventories below.</p>
 <tr><td>Disk layout, health and datastore</td><td><a href="storage.html">Storage</a>. SMART passes were reobserved for recognized disks. The Lenovo USB bridge rejected SMART. 2026-12-10: three former archive members enumerated unmounted on Mini with fstab UUIDs matching; Mini’s former <code>backup-1tb</code> filesystem (UUID <code>973e496b…</code>) observed unmounted on Ryzen; Lenovo USB media not enumerated; capacities refreshed</td></tr>
 <tr><td>Link speed, routes, bridge, firewall and overlay</td><td><a href="network.html">Network</a>. Site routes and speeds were reobserved with six Tailscale and two LAN direction checks. 2026-12-10: Ryzen <code>nic0</code> negotiates 1 Gb/s full-duplex, superseding the 2026-11-29 100 Mb/s sample; sustained throughput unverified</td></tr>
 <tr><td>Guest list, config, allocation, status and day RRD</td><td><a href="workloads.html">Workloads</a>. Ansible’s local API GETs returned eight Mini guests, one Ryzen guest and none on Lenovo at 05:04 UTC on 2026-11-29 (101 and 105 were retired later that day). 2026-12-10: six Mini guests (100, 102, 103, 104, 106, 108), one Ryzen guest (107) and none on Lenovo, all LXC; 104 running and 106 stopped (swapped against baseline); allocations unchanged</td></tr>
-<tr><td>External production route</td><td>The controller resolved the public name and verified TLS. The homepage returned HTTP 200 and <code>/api/health</code> returned 404. This establishes public reachability only. Authenticated journeys, database/originals health and release digest remain unverified. The 2026-12-10 Canada probe again returned HTTP 200 with TLS verified (<code>good=true</code>, DYNAMIC, 0.70 s)</td></tr>
+<tr><td>External OpenBranch</td><td>The controller resolved the public name and verified TLS. The homepage returned HTTP 200 and <code>/api/health</code> returned 404. This establishes public reachability only. Authenticated journeys, database/originals health and release digest remain unverified. The 2026-12-10 Canada probe again returned HTTP 200 with TLS verified (<code>good=true</code>, DYNAMIC, 0.70 s)</td></tr>
 <tr><td>Lifecycle and configuration ownership</td><td><a href="configuration-drift.html">Drift report</a> and <a href="../how-to/terraform-migration.html">Terraform comparison</a>. Managed VMIDs and plan behavior verified with state serial 46</td></tr>
 <tr><td>On-demand compute</td><td><a href="https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml">Canonical inventory</a> carries operator-documented CPU (Ryzen 5 5600X), RAM (16 GB) and GPU (AMD Radeon Instinct MI50 32 GB; inventory updated 2026-12-10, replacing the earlier RTX 2060 documentation). Live hardware, placement details and availability remain <strong>UNKNOWN</strong></td></tr>
 </tbody>
@@ -238,11 +242,11 @@ results require additional evidence. See <a href="gap-analysis.html">remaining g
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../inventory/network.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../security/network-isolation.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../reference/hardware.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../reference/archived-captures.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -252,11 +256,11 @@ results require additional evidence. See <a href="gap-analysis.html">remaining g
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../inventory/network.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../security/network-isolation.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../reference/hardware.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../reference/archived-captures.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -287,6 +291,7 @@ results require additional evidence. See <a href="gap-analysis.html">remaining g
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

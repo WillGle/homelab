@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,25 +179,47 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="infrastructure-gaps-and-unknowns"><a class="header" href="#infrastructure-gaps-and-unknowns">Infrastructure gaps and unknowns</a></h1>
-<p><strong>Purpose and scope.</strong> Owns missing evidence, blockers and their next verification steps. Baseline 2026-11-29. Severity orders risk to present production and recovery. See <a href="../roadmap.html">roadmap</a>, <a href="configuration-drift.html">drift</a> and <a href="../concepts/reliability.html">SLO assessment</a>.</p>
+<p>This is the original risk register. Check <a href="discovery-evidence.html">later findings</a> before treating an item as open.</p>
+<p>Baseline 2026-11-29. Severity orders risk to present production and recovery. See <a href="../roadmap.html">roadmap</a>, <a href="configuration-drift.html">drift</a> and <a href="../concepts/reliability.html">SLO assessment</a>.</p>
+<h2 id="p0--production-risks"><a class="header" href="#p0--production-risks">P0 · Production risks</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>ID</th><th>Priority</th><th>Gap or UNKNOWN</th><th>Verification approach and decision affected</th></tr>
+<tr><th>ID</th><th>Finding</th><th>How to verify</th></tr>
 </thead>
 <tbody>
-<tr><td>G01</td><td>P0</td><td>Scheduled capture, gateway/secret recovery and independent retention unproven. First production data point and isolated local restore verified</td><td>Review the scheduled receiver and notification route. Rehearse gateway restoration and independent retention, then measure full recovery time. <a href="../decisions/ADR-006-protection.html">ADR-006</a></td></tr>
-<tr><td>G02</td><td>P0</td><td>106 and 108 remain operator-owned after the provider planned replacements in a disposable rehearsal</td><td>Rehearse with a separately pinned provider candidate and require a no-change plan. <a href="configuration-drift.html">Drift report</a> · <a href="../decisions/ADR-001-management.html">ADR-001</a></td></tr>
-<tr><td>G03</td><td>P0</td><td>Host/guest Internet exposure, nftables effectiveness and upstream firewall UNKNOWN</td><td>Read current host/guest rules and inspect router with authorized operator. Verify intended reachability from approved source networks. Check native IPv6 exposure, tailnet ACLs and management scopes. <a href="../decisions/ADR-004-network.html">ADR-004</a></td></tr>
-<tr><td>G04</td><td>P1</td><td>Alert delivery, availability evidence, retention, SMART scrape error and log coverage</td><td>Inspect target errors and retention. Verify outside-in baseline and missing samples. Deliver test outage and recovery signals independently. Map Ryzen/Lenovo exporter and log coverage. <a href="../decisions/ADR-006-protection.html">ADR-006</a></td></tr>
-<tr><td>G05</td><td>P1</td><td>Ryzen N+1 and fencing unproven alongside Mini DHCP, version/repository skew (Mini pve-manager 9.2.2 vs 9.3.1 on Ryzen/Lenovo; kernels 7.0.2-6 vs 7.0.14-29) and unverified Ryzen link throughput (1 Gb/s observed 2026-12-10, superseding the 2026-11-29 100 Mb/s sample). The locked provider can misread a migrated guest</td><td>Observe real peak usage and cold-start overhead. Verify reservation, switch/cable link diagnostics, update sources and compatibility. Inventory candidate independent witness and simulate failures in a safe environment. Verify placement tracking in an isolated provider test. <a href="../decisions/ADR-002-compute.html">ADR-002</a></td></tr>
-<tr><td>G06</td><td>P1</td><td>Canada copy authorization, standby and independent key/edge access UNKNOWN</td><td>Approve data boundary. Measure backup/install space and independent restore/failback. Confirm edge credentials independent of VN and fence its writer in a rehearsal. <a href="../decisions/ADR-006-protection.html">ADR-006</a></td></tr>
-<tr><td>G07</td><td>P1</td><td>WAN capacity and sustained jitter UNKNOWN. VLAN support, DHCP reservations, switches, routers, ISP/upstream controls unverified</td><td>Inspect network equipment and address policy with operator. In a separate supervised window, use representative encrypted backup streams with bandwidth control and rate-bounded UDP samples in both directions. Compare direct and DERP and ensure no production regression. <a href="../decisions/ADR-004-network.html">ADR-004</a></td></tr>
-<tr><td>G08</td><td>P1</td><td>Power feeds, UPS, wall draw, physical expansion and validated max memory UNKNOWN</td><td>Inspect cabling, power and outlets at each site, measure power under expected load, verify serviceable slots, exact-SKU vendor specs, board revisions and any needed riser. Test maintenance/power recovery in an authorized window. <a href="../decisions/ADR-002-compute.html">ADR-002</a></td></tr>
-<tr><td>G09</td><td>P1</td><td>Storage growth, restore workspace, USB contents, spare disk topology and sustained IO UNKNOWN</td><td>Map device IDs privately, inspect mounts read-only, validate backup capacity, review SMART/bridge limits and measure workload IO and archive growth. <a href="../decisions/ADR-003-storage.html">ADR-003</a></td></tr>
-<tr><td>G10</td><td>P1</td><td>Public Grafana login and health API verified. Cloudflare account billing and full route inventory unverified</td><td>Approve the scoped Grafana route closure, audit account billing and edge settings read-only, and rehearse the single-writer DNS cutover and failback. <a href="../decisions/ADR-005-ingress.html">ADR-005</a> · <a href="../decisions/ADR-008-edge-free-only.html">ADR-008</a></td></tr>
-<tr><td>G11</td><td>P2</td><td>Specialized host availability, installed hardware and GPU lifecycle UNKNOWN</td><td>Collect host hardware, network, storage, OS, GPU board/VRAM, checkpoint/restart and wall-power measurements when the operator makes it available. Keep outside required quorum. <a href="../decisions/ADR-002-compute.html">ADR-002</a></td></tr>
-<tr><td>G12</td><td>P2</td><td>Non-production backup/rebuild readiness, runner rebuild, longer history and per-guest workload ownership UNKNOWN</td><td>Review source/project/runner settings, historical metrics, DHCP changes and least-privilege access. Verify restores by workload. <a href="workloads.html">Workloads</a> · <a href="../how-to/provisioning.html">Provisioning</a></td></tr>
+<tr><td>G01</td><td>Scheduled capture, gateway/secret recovery and independent retention unproven. First production data point and isolated local restore verified</td><td>Review the scheduled receiver and notification route. Rehearse gateway restoration and independent retention, then measure full recovery time. <a href="../decisions/ADR-006-protection.html">ADR-006</a></td></tr>
+<tr><td>G02</td><td>106 and 108 remain operator-owned after the provider planned replacements in a disposable rehearsal</td><td>Rehearse with a separately pinned provider candidate and require a no-change plan. <a href="configuration-drift.html">Drift report</a> · <a href="../decisions/ADR-001-management.html">ADR-001</a></td></tr>
+<tr><td>G03</td><td>Host/guest Internet exposure, nftables effectiveness and upstream firewall UNKNOWN</td><td>Read current host/guest rules and inspect router with authorized operator. Verify intended reachability from approved source networks. Check native IPv6 exposure, tailnet ACLs and management scopes. <a href="../decisions/ADR-004-network.html">ADR-004</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="p1--recovery-and-infrastructure"><a class="header" href="#p1--recovery-and-infrastructure">P1 · Recovery and infrastructure</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ID</th><th>Finding</th><th>How to verify</th></tr>
+</thead>
+<tbody>
+<tr><td>G04</td><td>Alert delivery, availability evidence, retention, SMART scrape error and log coverage</td><td>Inspect target errors and retention. Verify outside-in baseline and missing samples. Deliver test outage and recovery signals independently. Map Ryzen/Lenovo exporter and log coverage. <a href="../decisions/ADR-006-protection.html">ADR-006</a></td></tr>
+<tr><td>G05</td><td>Ryzen N+1 and fencing unproven alongside Mini DHCP, version/repository skew (Mini pve-manager 9.2.2 vs 9.3.1 on Ryzen/Lenovo; kernels 7.0.2-6 vs 7.0.14-29) and unverified Ryzen link throughput (1 Gb/s observed 2026-12-10, superseding the 2026-11-29 100 Mb/s sample). The locked provider can misread a migrated guest</td><td>Observe real peak usage and cold-start overhead. Verify reservation, switch/cable link diagnostics, update sources and compatibility. Inventory candidate independent witness and simulate failures in a safe environment. Verify placement tracking in an isolated provider test. <a href="../decisions/ADR-002-compute.html">ADR-002</a></td></tr>
+<tr><td>G06</td><td>Canada copy authorization, standby and independent key/edge access UNKNOWN</td><td>Approve data boundary. Measure backup/install space and independent restore/failback. Confirm edge credentials independent of VN and fence its writer in a rehearsal. <a href="../decisions/ADR-006-protection.html">ADR-006</a></td></tr>
+<tr><td>G07</td><td>WAN capacity and sustained jitter UNKNOWN. VLAN support, DHCP reservations, switches, routers, ISP/upstream controls unverified</td><td>Inspect network equipment and address policy with operator. In a separate supervised window, use representative encrypted backup streams with bandwidth control and rate-bounded UDP samples in both directions. Compare direct and DERP and ensure no production regression. <a href="../decisions/ADR-004-network.html">ADR-004</a></td></tr>
+<tr><td>G08</td><td>Power feeds, UPS, wall draw, physical expansion and validated max memory UNKNOWN</td><td>Inspect cabling, power and outlets at each site, measure power under expected load, verify serviceable slots, exact-SKU vendor specs, board revisions and any needed riser. Test maintenance/power recovery in an authorized window. <a href="../decisions/ADR-002-compute.html">ADR-002</a></td></tr>
+<tr><td>G09</td><td>Storage growth, restore workspace, USB contents, spare disk topology and sustained IO UNKNOWN</td><td>Map device IDs privately, inspect mounts read-only, validate backup capacity, review SMART/bridge limits and measure workload IO and archive growth. <a href="../decisions/ADR-003-storage.html">ADR-003</a></td></tr>
+<tr><td>G10</td><td>Public Grafana login and health API verified. Cloudflare account billing and full route inventory unverified</td><td>Approve the scoped Grafana route closure, audit account billing and edge settings read-only, and rehearse the single-writer DNS cutover and failback. <a href="../decisions/ADR-005-ingress.html">ADR-005</a> · <a href="../decisions/ADR-008-edge-free-only.html">ADR-008</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="p2--other-workloads"><a class="header" href="#p2--other-workloads">P2 · Other workloads</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ID</th><th>Finding</th><th>How to verify</th></tr>
+</thead>
+<tbody>
+<tr><td>G11</td><td>Specialized host availability, installed hardware and GPU lifecycle UNKNOWN</td><td>Collect host hardware, network, storage, OS, GPU board/VRAM, checkpoint/restart and wall-power measurements when the operator makes it available. Keep outside required quorum. <a href="../decisions/ADR-002-compute.html">ADR-002</a></td></tr>
+<tr><td>G12</td><td>Non-production backup/rebuild readiness, runner rebuild, longer history and per-guest app ownership UNKNOWN</td><td>Review source/project/runner settings, historical metrics, DHCP changes and least-privilege access. Verify restores by workload. <a href="workloads.html">Workloads</a> · <a href="../how-to/deployment.html">Deployment</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -254,6 +277,7 @@
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 

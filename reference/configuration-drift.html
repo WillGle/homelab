@@ -28,6 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../readability-cc2da59a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -35,10 +36,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-d6a09afc.js";
+            window.path_to_searchindex_js = "../searchindex-2cee2e29.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-b3290455.js"></script>
+        <script src="../toc-0413a276.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -178,33 +179,37 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="configuration-drift"><a class="header" href="#configuration-drift">Configuration drift</a></h1>
+<h2 id="december-plan-review"><a class="header" href="#december-plan-review">December plan review</a></h2>
 <p>On 23 December 2026, the first VN plan proposed clearing the DNS domain
 on CT 100. The Proxmox API and Terraform state both stored a single
 space. The guest had no search suffix. The VN configuration now preserves
 that space. A second full VN plan with a private state copy and verified
 Mini CA returned no changes. No apply ran. VN rejects disabled TLS
 verification.</p>
-<p><strong>Purpose and scope.</strong> Owns discrepancies between desired Git configuration, Terraform ownership and observed execution. <strong>VERIFIED</strong> comparison of <a href="https://github.com/WillGle/homelab/blob/main/infra/terraform/stacks/vn/main.tf">Terraform HCL</a>, local state serial 46, <a href="https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml">Ansible inventory</a> and Proxmox API config/status on 2026-11-29 at 05:04 UTC. Runtime allocation and ownership coverage belong to <a href="workloads.html">workload inventory</a>.</p>
+<h2 id="november-comparison-against-state-serial-46"><a class="header" href="#november-comparison-against-state-serial-46">November comparison against state serial 46</a></h2>
+<p><strong>VERIFIED</strong> comparison of <a href="https://github.com/WillGle/homelab/blob/main/infra/terraform/stacks/vn/main.tf">Terraform HCL</a>, local state serial 46, <a href="https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml">Ansible inventory</a> and Proxmox API config/status on 2026-11-29 at 05:04 UTC. Runtime allocation and ownership coverage belong to <a href="workloads.html">workload inventory</a>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr><th>VMID</th><th>Desired and state</th><th>Runtime evidence</th><th>Operational implication</th></tr>
 </thead>
 <tbody>
-<tr><td>106</td><td>Operator-owned. Candidate HCL is inactive and no state address exists</td><td>Running staging, DHCP, disabled at boot</td><td>The 0.124.0 copied-state plan verified a no-change import. The production provider transition and import require separate approvals. See the <a href="../how-to/terraform-migration.html#guest-state-adoption-rehearsal">rehearsal</a></td></tr>
-<tr><td>108</td><td>Operator-owned. Candidate HCL is inactive and no state address exists</td><td>Running production workload and origin service, DHCP, enabled at boot</td><td>The 0.124.0 copied-state plan verified a no-change import. The capture play manages backup. Lifecycle and runtime reconciliation remain gated</td></tr>
+<tr><td>106</td><td>Operator-owned. Candidate HCL is inactive and no state address exists</td><td>Running staging, DHCP, disabled at boot</td><td>The 0.124.0 copied-state plan verified a no-change import. The production provider transition and import require separate approvals. See the <a href="../how-to/terraform-migration.html#openbranch-adoption-rehearsal">rehearsal</a></td></tr>
+<tr><td>108</td><td>Operator-owned. Candidate HCL is inactive and no state address exists</td><td>Running production and origin unit, DHCP, enabled at boot</td><td>The 0.124.0 copied-state plan verified a no-change import. The capture play manages backup. Lifecycle and runtime reconciliation remain gated</td></tr>
 <tr><td>107</td><td>Absent from this Terraform scope and Ansible</td><td>Stopped isolated restore guest on Ryzen</td><td>Record whether it is an ephemeral rehearsal artifact or a maintained recovery resource</td></tr>
-<tr><td>104</td><td>HCL/state have <code>started=true</code>. HCL ignores mount changes. State records the data volume as a host bind mount</td><td>Stopped. The data volume is now a managed thin volume with backup flag</td><td>Record actual placement and restore needs before changing mounts. Inventory IP is unconfirmed</td></tr>
+<tr><td>104</td><td>HCL/state have <code>started=true</code>. HCL ignores mount changes. State records <code>/music</code> as a host bind mount</td><td>Stopped. <code>/music</code> is now a managed thin volume with backup flag</td><td>Record actual placement and restore needs before changing mounts. Inventory IP is unconfirmed</td></tr>
 <tr><td>100, 102, 103</td><td>Config and state track these resources</td><td>Guest identity, CPU, RAM, root storage and running state align in the scoped comparison</td><td>Guest app configuration and lease policy still require independent validation</td></tr>
 </tbody>
 </table>
 </div>
 <p>Treat the HCL storage tier map as intent and use the storage inventory to verify activation. 102 and 103 matched the legacy Ansible guest endpoints via observed DHCP leases. No reservation evidence was collected. Both PVE versions and package sources differ. The checked-out IaC does not declare the hypervisor cluster or upstream network configuration.</p>
-<p>VMID 105 was retired on 2026-11-29 by a separately authorized targeted Terraform plan. The plan removed one managed guest and advanced local state from serial 46 to 48. Proxmox confirmed guest and system disk removal. The other managed state objects compared equal. The retired service’s route was also removed from the gateway configuration.</p>
-<p>VMID 101 was retired on 2026-11-29 by a separate targeted Terraform plan after verifying that production runs on VMID 108. The nine originals in the verified cutover archive matched the live files byte-for-byte and all nine checksums were present in production PostgreSQL. Terraform removed only 101 and advanced local state from serial 48 to 50. The legacy host bind data remains outside the guest retirement.</p>
+<h2 id="retired-guests"><a class="header" href="#retired-guests">Retired guests</a></h2>
+<p>VMID 105 was retired on 2026-11-29 by a separately authorized targeted Terraform plan. The plan removed one managed guest and advanced local state from serial 46 to 48. Proxmox confirmed guest and system disk removal. The other managed state objects compared equal. The retired service’s route was also removed from the <a href="../concepts/services.html">gateway configuration</a>.</p>
+<p>VMID 101 was retired on 2026-11-29 by a separate targeted Terraform plan after verifying that OpenBranch production runs on VMID 108. The nine originals in the verified cutover archive matched the live files byte-for-byte and all nine checksums were present in production PostgreSQL. Terraform removed only 101 and advanced local state from serial 48 to 50. The legacy host bind data remains outside the guest retirement.</p>
 <p>The baseline comparison used local state reads and API GETs. The <a href="../how-to/terraform-migration.html">verified plan comparison</a> records exact provider actions. <a href="../how-to/provisioning.html">Change preflight</a></p>
+<h2 id="december-runtime-check"><a class="header" href="#december-runtime-check">December runtime check</a></h2>
 <p><strong>2026-12-10 runtime refresh (ownership rows unchanged).</strong> API recheck
-showed 104 running, consistent with HCL <code>started=true</code> and with the data volume
+showed 104 running, consistent with HCL <code>started=true</code> and with <code>/music</code>
 present as a managed thin volume with the backup flag in guest config,
 and 106 stopped; 100, 102, 103 and 108 remained running and 107 remained
 stopped. Live DHCP lease and reservation evidence was still not collected
@@ -264,6 +269,7 @@ allocation detail is in <a href="workloads.html">workloads</a>.</p>
         <!-- Custom JS scripts -->
         <script src="../mermaid-eefea253.min.js"></script>
         <script src="../mermaid-init-ccf746f1.js"></script>
+        <script src="../diagrams-394eeecb.js"></script>
 
 
 
