@@ -10,10 +10,9 @@ See the [observed workload map](../../docs/src/reference/workloads.md) and
 
 Keep staging and production datasets and credentials separate. Promote the same
 staging-validated immutable image after production approval. Record the previous
-image and database/originals recovery point before changes. The app checkout's
-release guide predates the observed placement. Its authoritative CI builds
-and runs tests. A staging-to-production promotion integration still needs
-an approved app release workflow.
+image and database/originals recovery point before changes. The app repository defines release and deployment jobs. The hosted deployment proposal uses separate short-lived Tailscale identities for staging and production. Check the
+[workflow requirements](../../docs/src/how-to/deployment.md#current-workflows)
+before relying on automatic staging.
 
 For the deployed candidate, the capture records exact running image IDs,
 the Compose inputs, required private settings and the data point. Use

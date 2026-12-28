@@ -46,30 +46,68 @@ Record outage duration and reconcile access or configuration changes in Git.
 
 ## Current workflows
 
-The operator checked GitHub on 23 December 2026.
+### Kepler
 
-| Repository or branch | Verified behavior |
+| Workflow | When it runs | What a pass means |
+|---|---|---|
+| [Platform static checks](https://github.com/WillGle/homelab/actions/workflows/static.yml) | Every pull request and push to `main` | `just test` validated the repository, including infrastructure, inventory, unit tests, secrets and the book. |
+| [Kepler rollout smoke tests](https://github.com/WillGle/homelab/actions/workflows/staging.yml) | Changes to rollout inputs on a pull request or push to `main`, or a manual run | The hosted runner tested Compose, alerts, rollback, backups and supporting services with disposable data. No guests were changed. |
+| [Publish Kepler documentation](https://github.com/WillGle/homelab/actions/workflows/docs.yml) | Book, publication workflow or book checker changes pushed to `docs` | The verified book reached `docs-site`. The gateway fetches that branch separately. |
+
+**If the website looks old**, compare the source commit recorded on
+`docs-site` with the tip of `docs`. A successful check on `main` builds a
+preview without publishing it. When updating the separate publication
+branch, include the book assets and matching diagram checker. Review
+branch-specific content before publishing.
+
+### OpenBranch
+
+[OpenBranch](https://github.com/WillGle/open-branch/actions) owns application
+releases. The proposed hosted jobs use Tailscale SSH to reach a single deployment target.
+Kepler's smoke tests run only on the GitHub runner.
+
+| Workflow | Purpose |
 |---|---|
-| OpenBranch main | Only `ci.yml` is present. Foundation runs fast, integration, browser and redeploy tests on GitHub-hosted Ubuntu for pushes to main and pull requests. It uploads test artifacts. It has no registry push or production deployment step. |
-| OpenBranch test branch | A manual branch sync from Forgejo passed the GitHub mirror test on 11 December. |
-| Homelab main | Platform static checks passed on 30 November. The expanded staging workflow is local. |
+| CI | Run fast checks on pull requests. Main pushes and manual runs also test integration, browser behavior and redeployment. |
+| Release | Build and publish web and worker images to GHCR after successful main push CI. Version tags and manual releases have separate triggers. |
+| Deploy staging | Deploy a release to Ryzen. Automatic deployment requires a successful main release and `STAGING_DEPLOY_ENABLED=true`. |
+| Deploy production | Manually promote a main commit with a successful staging status and explicit confirmation. |
+| Cleanup images | Prune older GHCR versions weekly. Manual runs default to a dry run. |
 
-The five most recent OpenBranch main runs failed. The [8 December run](https://github.com/WillGle/open-branch/actions/runs/48039560386)
-failed at `pnpm test:run integration`. Resolve the failure before promoting
-any release. The local OpenBranch checkout contains untracked release
-and deploy workflows for GHCR and a self-hosted runner. These files do
-not establish a running deployment pipeline.
+### Last verified blockers
 
-An isolated replay of the failed commit reproduced four database test
-failures. The migration needed two application roles. Two tests also
-assumed the database administrator was named postgres. A local test fix
-created non-login roles in the disposable database and used the actual
-administrator name. All 476 integration tests passed on Node 24 with
-PostgreSQL 16. A second local run used Node 22.22.2, the version in the GitHub workflow.
-All 100 fast tests, 476 integration tests and 130 browser tests passed.
-The Docker redeploy test passed with 20 simulated users after restoring
-the normal Git file permissions in the build context. The fix remains
-local. Verify the patched commit on GitHub before promoting it.
+The [26 December CI run](https://github.com/WillGle/open-branch/actions/runs/51893906427)
+passed fast checks but failed four database integration tests. The lifecycle
+tests lacked application roles. The role tests assumed a `postgres` account
+while CI used `foundation`. Release and staging were skipped.
+
+On 28 December, all 477 integration tests passed locally with fresh PostgreSQL 16 containers.
+
+An earlier local rehearsal created the missing roles and used the actual
+administrator name. On Node 22.22.2, 100 fast tests, 476 integration tests
+and 130 browser tests passed. The redeploy drill passed with 20 simulated
+users. Verify the fix on the remote commit before promotion.
+
+The old deployment jobs expected a self-hosted runner labelled `deploy`.
+The December review found no registered runner or staging enable flag.
+
+### Hosted deployment setup
+
+The proposed OpenBranch workflow
+uses GitHub-hosted jobs with short-lived Tailscale identities. Before enabling deployment,
+
+1. Bind each identity to the trusted OpenBranch workflow on main.
+2. Restrict staging to Ryzen CT 106 and production to Mini CT 108.
+3. Configure the matching Tailscale client ID, audience and target host in GitHub.
+4. Verify the restricted deploy command and rehearse rollback on Ryzen.
+
+Production still requires manual confirmation and a successful staging
+status for the same commit.
+
+The 11 December Forgejo mirror test ran on a separate branch. It only
+verified branch synchronization.
+
+### Registry evidence
 
 Zot on VM 110 passed a staging push and pull test. On 23 December 2026,
 its only tagged image matched none of the live OpenBranch images

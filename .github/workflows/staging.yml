@@ -1,10 +1,10 @@
 ---
-name: Kepler staging checks
+name: Kepler rollout smoke tests
 "on":
   pull_request:
-    paths:
+    paths: &rollout_inputs
       - 'apps/**'
-      - 'tests/static/**'
+      - 'tests/static/requirements.txt'
       - 'platform/**'
       - 'infra/rollout/**'
       - 'infra/inventory/**'
@@ -14,8 +14,10 @@ name: Kepler staging checks
       - 'infra/ansible/playbooks/files/monitoring/rules/*.yml'
       - 'tests/integration/rollout/**'
       - '.github/workflows/staging.yml'
+      - '!**/*.md'
   push:
     branches: [main]
+    paths: *rollout_inputs
   workflow_dispatch:
 
 permissions:
@@ -37,13 +39,17 @@ jobs:
           python -m pip install -r tests/static/requirements.txt
           sudo apt-get update -qq
           sudo apt-get install -y restic acl prometheus
-      - name: Check the release inputs
+      # Static CI already covers these on pull requests and pushes.
+      - name: Validate inputs for a standalone manual run
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          promtool test rules tests/integration/rollout/alert-rules.yml
           just inventory-check
           python3 tests/static/test-rollout.py
           python3 tests/static/test-draw.py
           python3 tests/static/test-draw-restore.py
+      - name: Check alert behavior and Compose configuration
+        run: |
+          promtool test rules tests/integration/rollout/alert-rules.yml
           for config in platform/*/compose.yml; do
             docker compose -f "$config" config -q
           done

@@ -2,7 +2,7 @@
 
 The [December recovery point](../kepler-rollout.md#recovery-point-verified-on-23-december-2026) supersedes the November snapshots below.
 
-The latest verified production dump started on 2026-12-22 at 21:37:34 UTC. Canada
+The production dump used in the December recovery drill started on 2026-12-22 at 21:37:34 UTC. Canada
 copy and recovery are **BLOCKED_APPROVAL**. See [backup and restore procedure](../how-to/recovery.md#openbranch-backup-and-isolated-restore),
 [storage inventory](../reference/storage.md) and [protection ADR](../decisions/ADR-006-protection.md).
 
@@ -57,6 +57,27 @@ space and a maximum of 30 saved points. Retention deletion is a separate
 operator action. Protect a known-good point before pruning. Ryzen uses a
 systemd timer and a restricted key to capture at 02:15 Vietnam time.
 The first successful run on 23 December passed an isolated restore. Gateway archive restore and Canada version history remain untested.
+
+### Scheduled restore checkpoint · 2026-12-24
+
+**The capture succeeded, but the workstation restore check failed.**
+Ryzen verified `openbranch-prod-20261223T191514213779327Z` after its
+02:15 Vietnam time capture. All nine artifacts, nine file references and
+nine originals passed verification. The point was 14.08 hours old at review.
+
+When the workstation woke at 16:19, SSH to Ryzen returned 255. The
+workstation still held the 22 December copy. Verification rejected it
+at 35.71 hours old. CT 107 stayed stopped. The operator preserved the logs
+and failed service without promoting the backup or changing production.
+
+The P0 journal has a 57,453-second gap from 23 December 17:22:22 UTC to
+24 December 09:19:55 UTC. All three nodes resumed healthy sampling.
+The earliest possible end of the restarted 24-hour window was 25 December
+09:19:55 UTC. A full window still needs evidence.
+
+The follow-up requires approval. Confirm network readiness, verify the
+Ryzen point before local promotion, rerun the scheduled check and review
+timer and SSH retry behavior.
 
 ## Off-site backups in Canada
 
