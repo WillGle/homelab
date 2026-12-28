@@ -68,8 +68,8 @@ Kepler's smoke tests run only on the GitHub runner.
 
 | Workflow | Purpose |
 |---|---|
-| CI | Run fast checks on pull requests. Main pushes and manual runs also test integration, browser behavior and redeployment. |
-| Release | Build and publish web and worker images to GHCR after successful main push CI. Version tags and manual releases have separate triggers. |
+| CI | Run fast checks, integration tests, browser tests and a disposable redeploy on pull requests, main pushes and manual runs. |
+| Release | Build and publish web and worker images to GHCR after successful main push CI. Version tags and manual releases also require both main push CI jobs to pass on the exact commit. |
 | Deploy staging | Deploy a release to Ryzen. Automatic deployment requires a successful main release and `STAGING_DEPLOY_ENABLED=true`. |
 | Deploy production | Manually promote a main commit with a successful staging status and explicit confirmation. |
 | Cleanup images | Prune older GHCR versions weekly. Manual runs default to a dry run. |
@@ -82,6 +82,8 @@ tests lacked application roles. The role tests assumed a `postgres` account
 while CI used `foundation`. Release and staging were skipped.
 
 On 28 December, all 477 integration tests passed locally with fresh PostgreSQL 16 containers.
+The [hosted rerun](https://github.com/WillGle/open-branch/actions/runs/52216675433)
+also passed browser and disposable redeployment checks after the UI selectors were updated.
 
 An earlier local rehearsal created the missing roles and used the actual
 administrator name. On Node 22.22.2, 100 fast tests, 476 integration tests
