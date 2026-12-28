@@ -1,6 +1,6 @@
 # ADR-008 · Cloudflare Free-only edge
 
-**Decision · ACCEPTED.** Keep every Kepler zone and the Workers subscription on
+**ACCEPTED.** Keep every Kepler zone and the Workers subscription on
 Free. Cloudflare provides supplementary edge services. Incremental recurring
 cost, usage-based billing, paid add-ons and automatic paid upgrades are
 prohibited. Domain registration and renewal fees are excluded. A metered
@@ -32,7 +32,7 @@ Argo and Load Balancing. [Usage-based billing](https://developers.cloudflare.com
 
 ## Workload and recovery boundaries
 
-Production workloads use DNS and Tunnel to reach Caddy in Vietnam. Keep Workers out
+OpenBranch uses DNS and Tunnel to reach Caddy in Vietnam. Keep Workers out
 of the production request path and keep critical state and infrastructure
 control in Kepler. Canada is the primary independent observer and recovery
 site. Any optional watchdog is scheduled-only, with Worker public routes,
@@ -64,9 +64,8 @@ Recovery timing includes operator response and routing convergence.
    sanitized evidence. [Cloudflare billing dashboard](https://developers.cloudflare.com/billing/)
 2. Use an independent root and protected state under the ownership boundary
    `infra/terraform/stacks/edge` once account access confirms the existing
-   production DNS record and its tunnel target. Start with the single primary
-   published proxied hostname record so the recovery switch has a reproducible
-   owner.
+   production DNS record and its tunnel target. Start with the single proxied
+   `openbranch.link` record so the recovery switch has a reproducible owner.
    Pin the provider, match the observed name, type, target, proxy flag and
    TTL, and keep IDs, tokens and state private. Rehearse adoption with
    separate state after import approval and require a zero-change follow-up

@@ -1,123 +1,113 @@
 # Platform architecture
 
-**Purpose and scope.** Owns site roles, system context and the current/target distinction. The [discovery evidence](../reference/discovery-evidence.md) includes the 2026-12-23 node refresh and earlier infrastructure observations. Target capabilities remain **PROPOSED**. See [reliability](reliability.md) and the [ADR catalog](../decisions/index.md).
+Mini serves live traffic. Ryzen runs staging and backup jobs. Both are in
+Vietnam. The Canadian host, Lenovo, had no guests at the [23 December
+check](../reference/discovery-evidence.md).
 
 ## Physical infrastructure topology
 
-**Current · physical sites and uplinks.** Solid links were observed. Dotted links mark an unverified attachment.
-
 ```mermaid
-flowchart LR
-    WAN["Internet and upstream providers"]
-    subgraph VN["Vietnam · primary site"]
-        VL["Shared Ethernet LAN and gateway"]
-        M["pve-mini · always-on"]
-        R["pve-hp-ryzen · always-on"]
-        G["5600X / MI50 · on-demand, documented"]
-        M --- VL
-        R --- VL
-        G -.-|"Attachment unknown"| VL
-    end
-    subgraph CA["Canada · independent site"]
-        CL["Ethernet and IPv6 uplink"]
-        L["pve-lenovo-m920q · always-on"]
-        L --- CL
-    end
-    VL --- WAN
-    CL --- WAN
+flowchart TB
+    Net[Internet] --- VN[Vietnam LAN]
+    Net --- CA[Canada IPv6 uplink]
+    VN --- Mini
+    VN --- Ryzen
+    VN -.- GPU[5600X / MI50]
+    CA --- Lenovo
 ```
 
-The operator administers the Canadian hardware, PVE host, host network configuration and guests. ISP and upstream administration are UNKNOWN. Vietnam's always-on hosts share a LAN and site. Separate switch and power feeds are unverified.
+Mini and Ryzen share a gateway. Separate switches and power feeds are
+unconfirmed. The dotted line marks the GPU machine's unverified connection.
+It runs batch jobs on demand and plays no part in failover.
+
+I manage the Canadian host, its network settings and guests. Control over
+the upstream network is unconfirmed. See [host names and hardware](../inventory/hardware.md)
+and [network access](networking.md).
 
 ## Current platform architecture
 
-**Current · verified service and recovery boundaries.** Arrows show an active
-path, a scheduled recovery point or a bounded probe, as labeled.
-
-```mermaid
-flowchart LR
-    U["Internet user"] --> CF["Cloudflare DNS, proxy and TLS · verified<br/>Free-only policy, account tier UNKNOWN"]
-    subgraph VN["Vietnam"]
-        subgraph M["Mini · standalone"]
-            GW["100 · observed Tunnel connector and Caddy"]
-            P["108 · production workload"]
-            O["103 · local metrics"]
-            N["CT 106 rollback copy · stopped"]
-            D["111 · auxiliary service"]
-            A102["102 · CI runner guest"]
-        end
-        subgraph R["Ryzen · single-node cluster"]
-            B["Verified production data point"]
-            S106["106 · staging workload"]
-            V110["VM 110 · platform staging"]
-            X["107 · stopped restore guest"]
-        end
-    end
-    subgraph CA["Canada"]
-        L["Lenovo · standalone PVE, no guests<br/>Previously verified on-demand public probe"]
-    end
-    GW -->|"SSH relay"| D
-    CF --> GW -->|"Reverse SSH relay"| P
-    P -->|"2026-12-22 capture"| A["Operator receiver"]
-    A -->|"Checksum-verified copy"| B
-    L -->|"Public probe sample"| CF
-```
-
-## Target platform architecture
-
-**PROPOSED · service and recovery boundaries.** Solid lines show established
-execution or traffic paths. Dashed lines show candidate paths and the local
-HA boundary. Rounded boxes indicate virtual workloads or services.
+### Public requests
 
 ```mermaid
 flowchart TB
-    U["Internet users"] --> E["Cloudflare Free-only edge<br/>DNS, TLS, CDN, DDoS and WAF"]
-    E --> TV["Vietnam Tunnel"]
-    O["Operator management<br/>Terraform (VN) · Ansible · Proxmox Web UI"]
-    CI["GitHub-hosted CI/CD"]
-    subgraph VN["Vietnam · primary site"]
-        subgraph HA["Local HA · BLOCKED_DEPENDENCY"]
-            subgraph M["pve-mini · always on"]
-                GW(["Caddy / ingress"]) --> P(["Production workloads"])
-                P --> S[("Guest storage")]
-            end
-            subgraph R["pve-hp-ryzen · always on"]
-                RS[("Candidate replica")] -.-> RR(["Recovery guests"])
-            end
-            S -.->|"Local replication"| RS
-        end
-        ST["Ryzen · staging"]
-        Q["Independent quorum vote<br/>Location open"] -.- HA
-        GPU["5600X / MI50 · on demand<br/>Non-critical batch work"]
-    end
-    subgraph CA["Canada · independent site"]
-        subgraph L["pve-lenovo-m920q · always on"]
-            B[("Versioned off-site backup<br/>BLOCKED_APPROVAL")] -.->|"Restore"| D(["Recovery origin"])
-            OBS(["Independent monitoring guest<br/>BLOCKED_APPROVAL"])
-        end
-    end
-    TV --> GW
-    CI -.->|"Deploy pinned artifact or revision"| ST
-    ST -.->|"Promote after staging checks pass"| P
-    TV -.->|"Redundant connector after origin validation"| CG["Candidate VN connector and Caddy on Ryzen"]
-    CG -.->|"Same active origin through a private path"| P
-    E -.->|"Approved DNS switch after fencing"| TC["Canada Tunnel"]
-    TC -.-> D
-    S -.->|"Asynchronous backups"| B
-    OBS -.->|"Public probe"| E
-    OBS -.->|"Direct SMTP or REST"| MAIL["Email Sending · PROPOSED<br/>Verified operator destinations"]
-    W["Optional scheduled edge check"] -.->|"Supplementary probe"| E
-    W -.->|"Bounded notifications"| MAIL
-    O --> VN
-    O --> CA
-    O -.->|"Reviewed traffic switch"| E
-    style HA stroke-dasharray: 5 5
+    Browser --> Cloudflare
+    Cloudflare -->|Tunnel| Gateway["Mini · Caddy in CT 100"]
+    Gateway -->|Reverse SSH| App["OpenBranch · CT 108"]
+    Gateway -->|SSH relay| Draw["Draw · CT 111"]
 ```
 
-Canada owns independent observability and recovery. A scheduled watchdog is
-optional and its quota only affects its own signal. Geographic switching
-requires a verified origin, fencing and an operator-approved DNS change.
-VN connector redundancy covers connector failure after origin-path
-validation. The same active origin still shares Mini's failure domain.
-See the [edge policy](../decisions/ADR-008-edge-free-only.md),
-[reliability gates](reliability.md) and [roadmap](../roadmap.md).
+Cloudflare handles DNS, proxying and TLS. A public check from Lenovo
+reached OpenBranch at `/blog`. The [Free plan policy](../decisions/ADR-008-edge-free-only.md)
+still needs an account audit.
+
+### Where the other guests run
+
+| Host | Guests |
+|---|---|
+| Mini · standalone | Local metrics, runner CT 102 and the stopped rollback copy of CT 106 |
+| Ryzen · single-node cluster | Staging CT 106, platform VM 110 and the stopped restore guest |
+| Lenovo · standalone | No guests |
+
+The [guest inventory](../inventory/compute.md) lists allocations.
+The [December backup](../kepler-rollout.md#recovery-point-verified-on-23-december-2026)
+went from OpenBranch through the receiver to a checksum-verified copy on Ryzen.
+
+## Target platform architecture
+
+These are proposals. Solid arrows show existing paths. Dashed arrows show
+the changes each proposal would add.
+
+### Keep one production origin
+
+```mermaid
+flowchart TB
+    Tunnel[Vietnam Tunnel] --> Mini[Mini gateway]
+    Tunnel -.-> Ryzen[Ryzen gateway]
+    Mini --> App[Production on Mini]
+    Ryzen -.-> App
+```
+
+Verify the private path from Ryzen to the same origin before adding a
+second connector. This protects against a connector failure. Losing Mini
+would still take production offline.
+
+### Test releases on Ryzen
+
+```mermaid
+flowchart TB
+    CI[GitHub Actions] -.-> Stage[Test pinned release on Ryzen]
+    Stage -.-> Review{Checks pass?}
+    Review -.->|No| Stop[Stop release]
+    Review -.->|Yes| Approve[Administrator approval]
+    Approve -.-> Prod[Deploy on Mini]
+```
+
+See the [release procedure](../how-to/deployment.md) for the checks and rollback steps.
+I use the Proxmox web interface and Ansible across sites. Terraform currently
+manages resources in Vietnam. See [who manages each resource](management.md).
+
+### Recover locally or off site
+
+```mermaid
+flowchart TB
+    Data[(Mini guest storage)] -.-> Replica[(Ryzen replica)]
+    Replica -.-> Local[Local recovery guests]
+    Data -.-> Backup[(Canada backup history)]
+    Backup -.-> Restore[Isolated restore on Lenovo]
+```
+
+- **Vietnam** — Test replication, available capacity and fencing before enabling
+  automatic recovery. The location of the [independent quorum vote](compute.md#ha-and-quorum-topology) is undecided.
+- **Canada** — Off-site backups require approval. Copy versions asynchronously.
+  Verify the restored service and isolate the previous writer before approving
+  a DNS switch to the Canada tunnel. Follow the [incident procedure](../how-to/recovery.md#incident-procedure).
+
+### Monitor from outside Vietnam
+
+A proposed monitoring guest on Lenovo would check the public endpoint
+and send alerts by SMTP or REST to verified recipients. It still needs approval.
+An optional scheduled Cloudflare Worker could send a second check and
+limited notifications. Exhausting its quota would only silence that check.
+
+See [monitoring](observability.md), [failure scenarios](reliability.md#failure-scenario-matrix)
+and the [roadmap](../roadmap.md).

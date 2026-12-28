@@ -1,6 +1,10 @@
 # Hypervisor inventory
 
-**Purpose and scope.** Owns observed Proxmox versions, cluster state, host resources, package sources, configured jobs and pools. **OBSERVED** on 2026-11-29 at 05:04 UTC and refreshed 2026-12-10 at 16:05 UTC over SSH using `pveversion`, `pvecm status`, `ha-manager status`, `ethtool nic0`, `/proc/meminfo` and local Proxmox API GETs via `pvesh`. See [network inventory](network.md) for bridges and firewall and [storage inventory](storage.md) for datastore capacity.
+The three hosts run Proxmox independently. Ryzen is the only host with a cluster configured, and it has one vote.
+
+The first check ran on 2026-11-29 at 05:04 UTC with a follow-up on 2026-12-10 at 16:05 UTC over SSH using `pveversion`, `pvecm status`, `ha-manager status`, `ethtool nic0`, `/proc/meminfo` and local Proxmox API GETs via `pvesh`. See [network inventory](network.md) for bridges and firewall and [storage inventory](storage.md) for datastore capacity.
+
+## December host checks
 
 **Latest check · 2026-12-11 at 06:54 Vietnam time.** SSH worked on all
 three hosts. The `vmbr0` bridge was up on each host. RAM values come
@@ -12,6 +16,8 @@ from `free -m`, rounded to one decimal place.
 | Ryzen | 9.3.1 / 7.0.14-32-pve | `glework`, one node, quorate | 8 | 22.4 / 20.4 |
 | Lenovo | 9.3.1 / 7.0.14-32-pve | Standalone | 6 | 15.5 / 13.7 |
 
+## Earlier cluster and storage observations
+
 **Historical snapshot · 2026-12-10 at 16:05 UTC.**
 
 | Host | PVE / kernel | Cluster and quorum | CPU / 1-minute load | OS usable RAM / used / available (GiB) |
@@ -21,6 +27,8 @@ from `free -m`, rounded to one decimal place.
 | Lenovo | 9.3.1 / 7.0.2-6-pve | Standalone. No Corosync config | 6 / 0.08 | 15.46 / 1.83 / 13.63 |
 
 All three responded again at 12:50 UTC on 2026-11-29 via Ansible. PVE versions, kernel, quorum, HA status and empty Proxmox backup and replication job lists were corroborated then. The table now carries the 2026-12-10 16:05 UTC snapshot; the 2026-11-29 day-RRD CPU maxima were 28.48% on Mini, 22.71% on Ryzen and 1.80% on Lenovo, against 14.07%, 2.41% and 1.90% in the 2026-12-10 day series (1,440 samples each; day peak memory used 2.47, 1.99 and 1.86 GiB, day minimum available 13.03, 4.72 and 13.60 GiB). Swap use was zero on all three at the snapshot. Use longer workload-specific measurements to size a production survivor. HA manager reported watchdog standby on each host and no HA services, and each local API reported empty backup, replication and pool lists. That scope covers Proxmox scheduling. See [backup and DR](../concepts/backup-and-dr.md) for application backups.
+
+## Package sources and maintenance
 
 Package cache showed Debian trixie and Tailscale stable on all three, with PVE no-subscription package indexes available on Ryzen and Lenovo. Source files explicitly disable enterprise PVE and enterprise Ceph on all three. No enabled PVE repository was found on Mini. Package-update readiness is tracked in [gaps](gap-analysis.md). The specialized hypervisor is UNKNOWN.
 

@@ -14,8 +14,10 @@ has learning, concept, task and reference sections. Static checks and
 explicitly targeted live suites share operator entrypoints. A locked tool
 environment and Renovate reduce dependency drift.
 
-Kepler adopts the domain and execution boundaries, independently targeted scope,
-small shared inputs, structured documentation and offline/live test distinction.
+## What Kepler adopted
+
+Kepler separates infrastructure, applications, documentation and tests.
+Each command targets an explicit scope. Local checks and live tests run separately.
 The stack remains Proxmox, Terraform, Ansible, Tailscale, Cloudflare Tunnel and
 existing release mechanisms. Scope selection is explicit and the default
 command lists workflows.
@@ -46,7 +48,7 @@ docs/                                apps/ (four application deployment boundari
 | Ansible guest addresses mixed with inventory and baseline targeted all | Canonical IDs, private endpoint overlay, site/guest limits and play-specific groups. Baseline/Docker tasks retain their original behavior |
 | Service settings and application release ownership unclear | Application boundaries and existing release controls documented. Runtime adoption of unmanaged specs is deferred |
 | Documentation index, architecture pages and one-time audit overlapped | mdBook navigation, one platform overview, concept diagrams, separate evidence and runbooks. Original docs remain in Git history |
-| No checked-in CI or offline tests at `fb4b6c2` | Read-only PR validation, separate live site checks and reliability procedures. Each external workload repository retains its own CI ownership |
+| No checked-in CI or offline tests at `fb4b6c2` | Read-only PR validation, separate live site checks and reliability procedures. The OpenBranch repository's CI remains under its own ownership |
 | Runtime depends on manually configured PVE, LAN/tailnet, ingress and origin services | Ownership matrix distinguishes managed fields, observed control and proposed automation |
 
 The local production state, provider install, private variables and backup files
@@ -58,7 +60,7 @@ were excluded from the isolated source checkout. Review the
 
 - `just test` passed with Python 3.12, the locked Terraform provider and
   Chromium. Four Ansible playbooks passed syntax and lint checks. The inventory
-  check found three hypervisors, one on-demand node and nine guests.
+  check found three hypervisors, one on-demand worker and nine guests.
   Gitleaks reported zero findings in the Git-visible checkout. The mdBook built
   and all 15 Mermaid diagrams rendered.
 - Both discovery and live check commands exercised the intended hosts at each

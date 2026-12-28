@@ -1,5 +1,9 @@
 # Provisioning and maintenance
 
+For host work, jump to [network changes](#reconcile-a-proxmox-node-network), [installation](#provision-one-bare-metal-candidate) or [replacement](#enroll-or-replace-a-node).
+
+## Review and configure a guest
+
 ```mermaid
 flowchart LR
     Inventory["Canonical identity and placement"] --> Review["Review guest, ownership and recovery"]
@@ -50,6 +54,8 @@ Ansible manages the static nodes' resolver files. Tailnet enrollment and
 ACLs, upstream router settings and guest networking are separate inputs
 to recovery.
 
+### Preview network changes
+
 ```sh
 just check-network vn pve-mini /private/node-connections.json
 just check-network vn pve-hp-ryzen /private/node-connections.json
@@ -60,6 +66,8 @@ The check parses the proposed interfaces with ifupdown2 and inspects the
 running bridge, default route, DNS, Tailscale and Proxmox services. Review
 each reported file change before applying. Proxmox GUI edits staged in
 `/etc/network/interfaces.new` must be resolved first.
+
+### Apply one node at a time
 
 With console access available, run
 `just configure-network <site> <node> <private-connections>` for one
@@ -80,6 +88,8 @@ intended `hardware_role`. The candidate can inherit its role before it
 inherits placement. Leave deployed names, placement and Terraform addresses
 as they are until acceptance. The on-demand GPU node is outside this workflow.
 
+### Record the hardware
+
 In a mode-0700 directory outside any Git checkout, copy the synthetic
 [profile](https://github.com/WillGle/homelab/blob/main/infra/bootstrap/profile.example.toml) and use mode 0600
 for every input. From trusted inspection, record the target DMI product
@@ -89,6 +99,8 @@ disks and backend, GPU/IOMMU and verified console access in the protected
 inventory evidence when the role needs them. The inventory profile covers
 the inputs used in installation.
 
+### Reserve the identity
+
 Supply a JSON array of existing identities with `node`, `address` and
 `hardware_id` per host, covering deployed Proxmox nodes on both sites and
 any concurrently approved candidates. Recheck live cluster nodes, DNS,
@@ -97,6 +109,8 @@ before releasing the answer. Reserve the hostname and address. A stale
 export or incomplete reservation review blocks installation. For a
 same-name rebuild, fence the predecessor and retire its identity from the
 live roster under the approved recovery procedure before registration.
+
+### Prepare credentials and installation media
 
 Create a dedicated, passphrase-protected Ed25519 SSH identity and a unique
 high-entropy temporary console password. In `credentials.toml` set
@@ -137,6 +151,8 @@ flowchart LR
     Trust --> Config["Ansible candidate checks and SSH"]
     Config --> Enroll["Review standalone or same-site enrollment"]
 ```
+
+### Install from the console
 
 After explicit approval for the specific media write and target install:
 
@@ -183,6 +199,8 @@ After explicit approval for the specific media write and target install:
      /private/host-key.pub /private/bootstrap-ed25519
    ```
 
+### Handle an interrupted installation
+
 For an interrupted installation, inspect the console and disk state. The
 RAM answer expires with the boot. A partially installed disk will fail blank
 disk checks on retry. Reuse requires a separately approved disposition
@@ -202,6 +220,8 @@ storage support in the references before assigning ownership. Use a narrowly
 scoped Tailscale key on an approved management tag and test ACLs from the
 independent operator host before relying on it. Cluster-owned `/etc/pve`
 configuration is reconciled through supported Proxmox procedures.
+
+### What the installation test proved
 
 **VERIFIED · 2026-11-30 disposable installation.** The official assistant
 validated the answer and rendered a checksum-verified ISO from pinned stock
@@ -243,7 +263,7 @@ flowchart LR
 | Failed member replacement | Fence the old node, storage access, ingress and application writer first. Verify quorum from the surviving side. Hold on lost quorum or conflicting identity. Review failed-member removal separately and enroll a clean candidate using the approved join above. Recover data and workloads in isolation using the [recovery runbook](recovery.md). |
 | Lost site | Reconstruct an independent scope from the kit and validated backups. Establish management first. Build a fresh same-site cluster only if approved and needed. Resolve old identities and state before recovery or activation. |
 
-Canada never joins a Vietnam cluster. Keep the on-demand GPU node out of
+Canada never joins a Vietnam cluster. Keep the accelerated worker out of
 vote and required capacity calculations. A change to QDevice or cluster
 membership needs separate approval. Membership material and node identity
 come from native enrollment. If joining fails, stop and collect read-only
@@ -262,23 +282,29 @@ flowchart TB
     A --> D["Approve retirement after dependency review"]
 ```
 
+### Planned evacuation
+
 For **planned evacuation**, compare QEMU machine/CPU models, CPU flags and
 vendors, passthrough, storage and live-migration support before choosing
 online or offline migration. For LXC, inspect mount points, bind mounts,
 device mappings, UID/GID and downtime needs. If migration is unsuitable,
 verify a fresh backup and use offline restoration with the canonical VMID
 where safe. Record guest, storage, mount, NIC and ingress identity before
-and after. Approve moves individually. Test the workload's reads,
-controlled writes, background jobs and public ingress before state reconciliation
+and after. Approve moves individually. Test the application's reads,
+controlled writes, worker and public ingress before state reconciliation
 and retirement.
+
+### Recovery after a failure
 
 For **failed recovery**, record fence evidence, latest usable point,
 capacity and independent credential retrieval. Restore exact image
 identities, PostgreSQL, originals, gateway and runtime configuration in
-isolation. Validate reads, a controlled write and background-job activity. Activate
+isolation. Validate reads, a controlled write and worker activity. Activate
 one writer and switch ingress only with explicit approval after fencing
 and recovery checks. Treat cluster membership and data consistency as
 independent checks.
+
+### Verify the move before retirement
 
 After either native move or restore, follow [Terraform reconciliation](terraform-migration.md#hardware-replacement-reconciliation).
 Review the old host for guests, storage/snapshots, backups, gateway/relay,

@@ -4,6 +4,8 @@
 
 Read-only Ansible discovery passed on all three hosts. The catalog matched all ten guest allocations. The two CT 106 instances are on different hosts. Mini and Ryzen passed the network identity check. Ryzen detected its unmounted 1 TB USB disk. Keep raw logs private.
 
+## Earlier checks
+
 The 2026-11-29 baseline was collected at 05:04–05:15 UTC. A second Ansible
 collection began at 12:50:13–12:50:15 UTC on all three always-on nodes.
 A final run through the repository entrypoint collected both sites again at
@@ -24,6 +26,8 @@ staging guest. The checks found no 1 TB USB disk on any host.
 See the [current overview](../overview.md)
 and the detailed inventories below.
 
+## How to read the status labels
+
 | Label | Meaning |
 | --- | --- |
 | **OBSERVED** | A timestamped command, API response or probe recorded the value |
@@ -33,6 +37,8 @@ and the detailed inventories below.
 | **PROPOSED** | A candidate or future state, pending approval and deployment |
 | **UNKNOWN** | Evidence is missing, inaccessible or inconclusive |
 
+## Evidence by topic
+
 | Evidence | Authority and result |
 | --- | --- |
 | Host identity, CPU, DIMM and PCI | [Hardware](hardware.md). Ansible collected DMI, CPU and PCI enumeration on all three |
@@ -40,7 +46,7 @@ and the detailed inventories below.
 | Disk layout, health and datastore | [Storage](storage.md). SMART passes were reobserved for recognized disks. The Lenovo USB bridge rejected SMART. 2026-12-10: three former archive members enumerated unmounted on Mini with fstab UUIDs matching; Mini's former `backup-1tb` filesystem (UUID `973e496b…`) observed unmounted on Ryzen; Lenovo USB media not enumerated; capacities refreshed |
 | Link speed, routes, bridge, firewall and overlay | [Network](network.md). Site routes and speeds were reobserved with six Tailscale and two LAN direction checks. 2026-12-10: Ryzen `nic0` negotiates 1 Gb/s full-duplex, superseding the 2026-11-29 100 Mb/s sample; sustained throughput unverified |
 | Guest list, config, allocation, status and day RRD | [Workloads](workloads.md). Ansible's local API GETs returned eight Mini guests, one Ryzen guest and none on Lenovo at 05:04 UTC on 2026-11-29 (101 and 105 were retired later that day). 2026-12-10: six Mini guests (100, 102, 103, 104, 106, 108), one Ryzen guest (107) and none on Lenovo, all LXC; 104 running and 106 stopped (swapped against baseline); allocations unchanged |
-| External production route | The controller resolved the public name and verified TLS. The homepage returned HTTP 200 and `/api/health` returned 404. This establishes public reachability only. Authenticated journeys, database/originals health and release digest remain unverified. The 2026-12-10 Canada probe again returned HTTP 200 with TLS verified (`good=true`, DYNAMIC, 0.70 s) |
+| External OpenBranch | The controller resolved the public name and verified TLS. The homepage returned HTTP 200 and `/api/health` returned 404. This establishes public reachability only. Authenticated journeys, database/originals health and release digest remain unverified. The 2026-12-10 Canada probe again returned HTTP 200 with TLS verified (`good=true`, DYNAMIC, 0.70 s) |
 | Lifecycle and configuration ownership | [Drift report](configuration-drift.md) and [Terraform comparison](../how-to/terraform-migration.md). Managed VMIDs and plan behavior verified with state serial 46 |
 | On-demand compute | [Canonical inventory](https://github.com/WillGle/homelab/blob/main/infra/inventory/hosts.yml) carries operator-documented CPU (Ryzen 5 5600X), RAM (16 GB) and GPU (AMD Radeon Instinct MI50 32 GB; inventory updated 2026-12-10, replacing the earlier RTX 2060 documentation). Live hardware, placement details and availability remain **UNKNOWN** |
 

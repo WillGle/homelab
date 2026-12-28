@@ -1,18 +1,26 @@
 # ADR-006 · Backup server, independent monitoring and Canada standby
 
-**Decision · VERIFIED manual off-host VN data point and Canada public read
+See the [December backup schedule](../concepts/backup-and-dr.md#scheduled-backups-on-ryzen) for changes since this decision.
+
+**VERIFIED manual off-host VN data point and Canada public read
 probe.** Scheduling, encrypted geographic copies, independent alert delivery
 and the standby tier remain gated.
 
-**Purpose, context and problem.** Protect production data and detect failure of the site that currently hosts both production and its monitoring. [Backup evidence](../concepts/backup-and-dr.md) · [Observability evidence](../concepts/observability.md)
+## Why this matters
 
-**Constraints and evidence.** The 2026-11-29 production capture matched 10
+Protect production data and detect failure of the site that currently hosts both production and its monitoring. [Backup evidence](../concepts/backup-and-dr.md) · [Observability evidence](../concepts/observability.md)
+
+## Evidence
+
+The 2026-11-29 production capture matched 10
 database file references and has a second, checksum-verified copy on Ryzen.
 Lenovo has 59 GiB free on the system filesystem and 141 GiB thin available
 on the same SSD. Native IPv6 works for bounded external probes from the host.
 The mounted Lenovo system disk can fit a bounded pilot copy, but growth,
 independent device capacity, guest networking and long-term retention need
 validation. Approve transfer scope and key custody first.
+
+## Options
 
 | Alternative | Trade-offs and consequences |
 |---|---|
@@ -22,7 +30,9 @@ validation. Approve transfer scope and key custody first.
 | Monitoring on Mini, Lenovo or external service | Mini collects internal metrics but fails with production. Lenovo can verify outside-in and notify independently. A third-party service adds dependency and access scope |
 | Cold, warm or hot Canada standby | Cold uses fewer resources and requires restore on failure. Warm can reduce setup time if kept current. Hot needs proven replication, automated routing, data readiness, fencing, operator coverage and tested failback |
 
-**Reconsideration.** Measure data growth, retain/recover workspace, backup age, restore time and notification delivery during Vietnam loss. Evaluate PBS and cold/warm/hot using those measurements and approved service and data objectives. Geographic standby must work without access to credentials, DNS or configuration stored only in Vietnam.
+## When to review this choice
+
+Measure data growth, retain/recover workspace, backup age, restore time and notification delivery during Vietnam loss. Evaluate PBS and cold/warm/hot using those measurements and approved service and data objectives. Geographic standby must work without access to credentials, DNS or configuration stored only in Vietnam.
 
 The initial Canada recovery review can authorize one encrypted 14:08 UTC
 data point plus the separately verified image archives. Use an operator

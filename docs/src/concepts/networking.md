@@ -1,9 +1,8 @@
 # Network architecture
 
-**Purpose and scope.** Owns network trust boundaries, segmentation, routing
-and overlay design. **CURRENT** based on [network inventory](../reference/network.md).
-Live ingress paths are recorded in [edge access](../reference/network.md#edge-and-management-exposure).
-See [network ADRs](../decisions/ADR-004-network.md).
+Use the private network for administration. Public web requests enter through Cloudflare Tunnel.
+
+**CURRENT** based on [network inventory](../reference/network.md). [Service traffic](services.md) owns application routing. See [network ADRs](../decisions/ADR-004-network.md).
 
 ## Network topology
 
@@ -11,12 +10,12 @@ See [network ADRs](../decisions/ADR-004-network.md).
 
 ```mermaid
 flowchart LR
-    User["Public HTTPS client"] --> DNS["Cloudflare DNS and public TLS · verified<br/>Published homelab hostnames"]
+    User["Public HTTPS client"] --> DNS["Cloudflare DNS and public TLS · verified<br/>gleworks.io.vn and openbranch.link"]
     DNS --> CF["Cloudflare proxy · sampled<br/>Account tier UNKNOWN"]
     subgraph VN["Vietnam · shared LAN"]
         VR["IPv4 LAN router"]
         subgraph M["Mini · DHCP IPv4"]
-            MG["Ingress 100 · one observed Tunnel connector<br/>Four sessions to Cloudflare"]
+            MG["Gateway 100 · one observed connector<br/>Four sessions to Cloudflare"]
         end
         R["Ryzen · static IPv4"]
         VR --- M
@@ -28,26 +27,29 @@ flowchart LR
         L["Lenovo · static IPv6"]
         CR --- L
     end
-    CF -->|"Tunnel path verified from live ingress"| MG
+    CF -->|"Tunnel path verified from live gateway"| MG
     M -.-|"DERP on tailnet"| L
     R -.-|"DERP on tailnet"| L
 ```
 
-Use private management reachability for PVE and SSH. A host with a global address or a listener on all interfaces requires verification of effective host and upstream policy. Keep production and staging credentials and storage separate while they share L2. Evaluate stable host addressing, VLANs or a direct link before adding Corosync or bulk storage traffic. Verify the switch, IPv6 guest exposure and tailnet policy before selecting a segmentation change.
+## Private access
+
+A host with a global address or a listener on all interfaces requires verification of effective host and upstream policy. Keep production and staging credentials and storage separate while they share L2. Evaluate stable host addressing, VLANs or a direct link before adding Corosync or bulk storage traffic. Verify the switch, IPv6 guest exposure and tailnet policy before selecting a segmentation change.
 
 Keep PVE, SSH and monitoring administration on the private management
 network. Lenovo's native IPv6 address has management listeners. A bounded
 probe from one external IPv6 network timed out on the sampled ports.
 Repeat from independent vantage points and review effective filters before
-claiming private-only reachability. The existing public monitoring route is
-an open gap under the policy. See [current evidence](../reference/network.md).
+claiming private-only reachability. The former public Grafana route now returns [404](../security/remediation.md). See [current evidence](../reference/network.md).
 
-Ingress 100 and monitoring 103 have global IPv6 as well as LAN
+Gateway 100 and monitoring 103 have global IPv6 as well as LAN
 connectivity. The sampled service ports on 100, 103 and 108 refused direct
 TCP connections from Lenovo. Verify effective filtering before adding a
 connector or changing a production route. The
 [hostname inventory](../reference/network.md#edge-and-management-exposure)
 records the separate Cloudflare exposure and retired routes.
+
+## Public traffic controls
 
 Layer Free DDoS protection, WAF Free and the available rate limiting rule
 over private Tunnel ingress. Use Turnstile only where observed abuse
