@@ -40,7 +40,7 @@ and [hypervisors](reference/hypervisors.md).
 CI runs on GitHub-hosted runners. The plan is to test application and
 infrastructure changes on Ryzen before deploying them to Mini.
 See the [resource allocation plan](reference/workloads.md#resource-allocation-plan),
-[deployment procedure](how-to/deployment.md) and [roadmap](roadmap.md).
+[deployment procedure](https://github.com/WillGle/homelab/blob/main/apps/deployment.md) and [roadmap](roadmap.md).
 
 See [Mini and Ryzen service ports](reference/network.md#mini-and-ryzen-service-ports)
 for the running services, their ports and how to reach them.

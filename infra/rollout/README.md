@@ -1,6 +1,6 @@
 # Kepler change checks
 
-Run commands from the repository root. Follow the [rollout plan](../../docs/src/kepler-rollout.md).
+Run commands from the repository root. Follow the [rollout plan](kepler-rollout.md).
 Run `just inventory-check` and `just inventory-drift` for both sites.
 Identify each guest by node and VMID. Keep Mini CT 100 and 108 online
 and outside provisioning. Lock the service and record the revision,

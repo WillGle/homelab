@@ -29,4 +29,4 @@ Baseline 2026-11-29. Severity orders risk to present production and recovery. Se
 | ID | Finding | How to verify |
 |---|---|---|
 | G11 | Specialized host availability, installed hardware and GPU lifecycle UNKNOWN | Collect host hardware, network, storage, OS, GPU board/VRAM, checkpoint/restart and wall-power measurements when the operator makes it available. Keep outside required quorum. [ADR-002](../decisions/ADR-002-compute.md) |
-| G12 | Non-production backup/rebuild readiness, runner rebuild, longer history and per-guest app ownership UNKNOWN | Review source/project/runner settings, historical metrics, DHCP changes and least-privilege access. Verify restores by workload. [Workloads](workloads.md) · [Deployment](../how-to/deployment.md) |
+| G12 | Non-production backup/rebuild readiness, runner rebuild, longer history and per-guest app ownership UNKNOWN | Review source/project/runner settings, historical metrics, DHCP changes and least-privilege access. Verify restores by workload. [Workloads](workloads.md) · [Deployment](https://github.com/WillGle/homelab/blob/main/apps/deployment.md) |

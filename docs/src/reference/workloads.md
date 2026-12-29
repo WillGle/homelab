@@ -106,7 +106,7 @@ and 60 GiB of the 80 GiB disk budget. Track thin pool usage and keep
 
 Finish the GitHub Actions CI/CD path, then verify the staging environment
 on Ryzen. Promote a release or configuration revision to Mini production
-only after it passes the [staging acceptance checks](../how-to/deployment.md).
+only after it passes the [staging acceptance checks](https://github.com/WillGle/homelab/blob/main/apps/deployment.md).
 
 ### Future tasks by node
 

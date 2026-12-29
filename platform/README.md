@@ -1,6 +1,6 @@
 # Kepler platform services
 
-These Compose files are release candidates. See the [rollout record](../docs/src/kepler-rollout.md)
+These Compose files are release candidates. See the [rollout record](../infra/rollout/kepler-rollout.md)
 before changing a live service. Keep production secrets out of Git.
 
 | Service | Boundary | Deployment check |

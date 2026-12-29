@@ -1,6 +1,6 @@
 # Backup and disaster recovery
 
-The [December recovery point](../kepler-rollout.md#recovery-point-verified-on-23-december-2026) supersedes the November snapshots below.
+The [December recovery point](https://github.com/WillGle/homelab/blob/main/infra/rollout/kepler-rollout.md#recovery-point-verified-on-23-december-2026) supersedes the November snapshots below.
 
 The production dump used in the December recovery drill started on 2026-12-22 at 21:37:34 UTC. Canada
 copy and recovery are **BLOCKED_APPROVAL**. See [backup and restore procedure](../how-to/recovery.md#openbranch-backup-and-isolated-restore),

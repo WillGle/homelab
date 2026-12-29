@@ -13,14 +13,14 @@ where it can run, how traffic reaches it and how to recover it.
    Pin the image digest. Declare the owner, guest limits, mounts, routes,
    secret references, health endpoint and recovery instructions.
 3. Run `just inventory-build` and `just inventory-check`. Review the
-   [generated routes](../inventory/releases.md) and commit them with the manifest.
+   [generated routes](../docs/src/inventory/releases.md) and commit them with the manifest.
 
 The inventory checks guest limits. Set and verify container limits separately
 when services share a guest. The current format supports one environment
 per application directory. Registration does not deploy a service.
 
-Review [traffic routing](../concepts/services.md), [backup requirements](../concepts/backup-and-dr.md)
-and the [ingress decision](../decisions/ADR-005-ingress.md).
+Review [traffic routing](../docs/src/concepts/services.md), [backup requirements](../docs/src/concepts/backup-and-dr.md)
+and the [ingress decision](../docs/src/decisions/ADR-005-ingress.md).
 
 ## 1. Identify the release
 
@@ -55,7 +55,7 @@ journeys, the worker and the database. Record the revision and downtime.
 
 Isolate any process making harmful writes. Roll back to a known image or
 configuration if compatible. Preserve new writes before choosing a recovery
-point. Follow the [recovery procedure](recovery.md) for data rollback.
+point. Follow the [recovery procedure](../docs/src/how-to/recovery.md) for data rollback.
 
 Record outage duration and reconcile access or configuration changes in Git.
 
@@ -86,7 +86,7 @@ branch-specific content before publishing.
   demonstrate a rebuild from the pinned image and configuration.
 
 Record the result, revision and remaining risks for each service. The
-[service catalog](../inventory/services.md) includes older workloads that
+[service catalog](../docs/src/inventory/services.md) includes older workloads that
 do not yet have a release manifest.
 
 ## Release lifecycle
@@ -94,7 +94,7 @@ do not yet have a release manifest.
 Finish the hosted CI/CD path and verify staging on Ryzen before the
 first promotion to Mini. Use the same image digest or configuration
 revision that passed staging. See the [application boundary](https://github.com/WillGle/homelab/blob/main/apps/README.md)
-and the [observed workload map](../reference/workloads.md) for current placement.
+and the [observed workload map](../docs/src/reference/workloads.md) for current placement.
 
 ```mermaid
 flowchart LR

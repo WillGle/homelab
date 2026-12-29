@@ -54,7 +54,7 @@ ssh -NT \
 
 ## CI
 
-See [Kepler checks and host verification](../../docs/src/how-to/deployment.md#current-workflows).
+See [Kepler checks and host verification](../deployment.md#current-workflows).
 
 Forgejo and Zot run on VM 110 for staging. The proposed design uses
 Forgejo as the source and Zot as the private image registry. A hosted

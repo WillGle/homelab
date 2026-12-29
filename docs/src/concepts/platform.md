@@ -49,7 +49,7 @@ still needs an account audit.
 | Lenovo · standalone | No guests |
 
 The [guest inventory](../inventory/compute.md) lists allocations.
-The [December backup](../kepler-rollout.md#recovery-point-verified-on-23-december-2026)
+The [December backup](https://github.com/WillGle/homelab/blob/main/infra/rollout/kepler-rollout.md#recovery-point-verified-on-23-december-2026)
 went from OpenBranch through the receiver to a checksum-verified copy on Ryzen.
 
 ## Target platform architecture

@@ -43,7 +43,7 @@ application history before discarding older versions.
 1. Record the Git revision, exact image digests, current route and rollback
    command. Keep private values in the operator store. Lock deployments so
    two changes cannot touch the same service at once.
-2. Before each production change, take a fresh [recovery point](how-to/recovery.md#openbranch-backup-and-isolated-restore).
+2. Before each production change, take a fresh [recovery point](../../docs/src/how-to/recovery.md#openbranch-backup-and-isolated-restore).
    Verify age, checksums, references and ingress. Keep the previous version
    until the new one passes an isolated restore. Stop on any mismatch.
 3. Record 15 minutes of normal latency, HTTP status, database health, queue
@@ -58,7 +58,7 @@ application history before discarding older versions.
 5. Never restore an old database over live writes to reverse a deployment.
    Keep a single production writer. If data integrity is in doubt, isolate
    the affected change, preserve both datasets and follow the
-   [recovery procedure](how-to/recovery.md).
+   [recovery procedure](../../docs/src/how-to/recovery.md).
 6. Save sanitized results in the change record. Record the start and end,
    target, previous version, checks, rollback outcome and next decision.
 
