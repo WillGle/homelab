@@ -1,12 +1,16 @@
-# Infrastructure inventory
+# Read the inventory
 
-- Start with the [service catalog](services.md) to find a service, its ports and its host.
-- See [application routes](releases.md) for services with an app.yml file.
-- Use [guest allocations](compute.md) to check memory and mounts.
-- Use [disk assignments](storage.md) to see which services depend on a disk.
-- Check [host capacity](hardware.md) before moving a guest.
+Start with the host, then follow a guest to its disk and network.
+
+1. Check [host capacity](hardware.md). Assigned memory includes stopped guests.
+2. Find the [guest ID](compute.md) on that host. The same ID can appear on another host.
+3. Match its storage pool to a [physical disk](storage.md).
+4. Check the [network bridge](network.md), [listening ports](services.md) and [public routes](releases.md).
+
+A listening port alone doesn't tell you who can reach it.
 
 ## Update the inventory
+
 
 Run these commands from the repository root with the tools in the [setup guide](../getting-started/setup.md).
 

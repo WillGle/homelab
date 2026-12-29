@@ -80,5 +80,5 @@ The application tests below date from 11 December. Guest placement and disk pres
 - **Pending** — Create RAID 1 after confirming disk identities and backup access. The daily Ryzen capture passed an isolated restore. Test gateway recovery and retention
 
 The [platform services guide](https://github.com/WillGle/homelab/blob/main/apps/platform-services/README.md)
-records access, test results and the staging setup. The [roadmap](roadmap.md#mini-and-ryzen-setup-checklist)
+records access, test results and the staging setup. The [roadmap](roadmap.md#next)
 tracks the remaining work. Lenovo is scheduled for later.

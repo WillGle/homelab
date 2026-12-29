@@ -1,17 +1,34 @@
-# Kepler
+# Kepler Homelab
 
-Kepler is my homelab. I use it to run OpenBranch, stream my music and try out
-new services on a few small computers at home.
+**[Hardware](#hardware) • [Get started](#get-started) • [Roadmap](roadmap.md)**
 
-[What I host](services.md) · [How it works](architecture.md) · [My planned workspace](workspace.md)
+I run Kepler on two small PCs at home in Vietnam. I use one for daily work
+and the other to try changes and practice restoring backups.
 
-## Why build it?
+## Hardware
 
-I want to be able to put down my laptop, pick up another device and carry on
-working. The idea is to keep my tools and files on the servers so I can
-change devices without setting everything up again.
+| Host | Model | RAM | Role |
+| --- | --- | --- | --- |
+| Mini | HP EliteDesk 800 G3 | 16 GB | Live guests and public gateway |
+| Ryzen | HP EliteDesk 705 G4 | 24 GB | Testing, monitoring and local backups |
+| Lenovo | ThinkCentre M920q | 16 GB | Planned off-site backups in Canada |
 
-For now, I run my everyday services in Vietnam and test changes on a second
-machine there. I plan to use a third machine in Canada for off-site backups.
+All three run Proxmox. Mini and Ryzen share a network gateway.
+If Mini fails, I have to restore its guests manually. If the whole site
+goes offline, I lose access to both machines.
 
-If you're here to operate Kepler, start with the [owner handbook](operations.md).
+## How I manage the lab
+
+- **Proxmox** runs virtual machines and Linux containers.
+- **Terraform** creates the guests I manage as code in Vietnam.
+- **Ansible** checks the hosts and configures guests.
+- **Tailscale** gives me private access when I'm away from home.
+
+## Get started
+
+1. [Set up a workstation](getting-started/setup.md) and run the local checks.
+2. [Check a site](how-to/discovery.md) without changing it.
+3. [Compare the results with the inventory](inventory/overview.md).
+
+For a tour, start with [how the machines connect](architecture.md).
+For an outage, go straight to [recovery](how-to/recovery.md#incident-procedure).

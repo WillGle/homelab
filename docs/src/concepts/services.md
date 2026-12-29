@@ -1,61 +1,36 @@
-# Service architecture
+# Public access
 
-OpenBranch runs in container 108. Its public requests pass through the gateway in container 100.
-
-**VERIFIED** OpenBranch route at 2026-11-29 05:06 UTC via public IPv6 HTTPS from Lenovo (200, TLS validation passed), local HTTP on 108 and gateway relay (both 200), Caddy configuration and the active origin unit. See [workload inventory](../reference/workloads.md) and [network topology](networking.md).
+I use one gateway for public web traffic. The Proxmox consoles stay on
+the private network.
 
 ## Service traffic flow
 
-**November 2026 snapshot.** Solid arrows show verified configuration and live processes. The external check covered public HTTP reachability.
-
-### From the browser to OpenBranch
-
 ```mermaid
-flowchart TB
-    User[Public user] --> Cloudflare
-    Lenovo[Canada IPv6 probe] --> Cloudflare
-    Cloudflare --> T[cloudflared · CT 100]
-    T --> C[Caddy · port 80]
-    C --> R[Loopback relay · 13080]
-    R -->|Reverse SSH| W[OpenBranch · CT 108 · port 3000]
+flowchart LR
+    Browser -->|HTTPS| Cloudflare
+    Cloudflare -->|Tunnel| Gateway[Gateway on Mini]
+    Gateway -->|Caddy| Files[Static files]
+    Gateway -->|SSH relay| Guest[Guest on Mini]
 ```
 
-One connector on Mini published seven hostnames across the OpenBranch
-and Gleworks zones. Caddy served Gleworks and Keebs from local files.
-See [other routes](#other-routes-at-the-november-check) for the remaining hosts.
-
-### Inside the production container
-
-```mermaid
-flowchart TB
-    Web --> DB[(PostgreSQL 16)]
-    Worker --> DB
-    Web --> Files[(Original files)]
-    Worker --> Files
-```
-
-PostgreSQL uses a private Docker network. The database and originals have
-their own volumes. Both containers, 100 and 108, depend on Mini.
-
-See the [discovery evidence](../reference/discovery-evidence.md) for the later public HTTPS retest.
+1. Cloudflare accepts the HTTPS request.
+2. The tunnel carries it to the gateway in container 100.
+3. Caddy reads the hostname and serves a file or forwards the request.
 
 ## How the relay works
 
-Container 108 opens an SSH session to gateway 100. Request traffic traverses that reverse connection in the opposite direction.
+Container 108 opens an SSH connection to the gateway. The gateway can
+then send requests back through that connection. In this example, port
+`13080` on the gateway forwards to port `3000` inside the guest.
 
-## Release checks
+Both containers run on Mini. A second tunnel alone can't keep the site
+online if Mini fails.
 
-Production and staging run separate web/database deployments. The production web and worker images carry candidate tag `32552e1` with `latest`. The 14:03 UTC inspection resolved the exact running image IDs and recorded them in the private recovery manifest. Staging and production had matching IDs and separate projects and volumes. The application pipeline has no production promotion workflow at the inspected revision.
+## Check a route
 
-OpenBranch implements sign-in at `/?signin=1`. The gateway and native IPv6
-public `/blog` checks exercise the PostgreSQL-backed view. Authenticated
-transactions, job replay and outbound providers remain unverified.
+Check the [hostname and port](../reference/network.md#edge-and-management-exposure)
+before testing. Compare the response inside the guest, at the gateway and
+from another network. Check the content as well as the status code.
+At the November check, Caddy returned an empty HTTP 200 for unknown hosts.
 
-## Other routes at the November check
-
-The connector published the retired Home Assistant hostname. Caddy
-has no named Home Assistant route and returns an empty 200 for unmatched
-hosts. Both media paths returned 502. Review the live origin identities
-before deciding whether to restore or remove those routes. Grafana login
-and health were public. The [later security review](../security/remediation.md) confirmed a 404 on the former public route. Account-level Worker bindings are
-UNKNOWN. [Hostname inventory](../reference/network.md#edge-and-management-exposure) · [Edge policy](../decisions/ADR-008-edge-free-only.md)
+See the [network diagram](networking.md) and [public access review](../security/remediation.md).

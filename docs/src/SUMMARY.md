@@ -1,40 +1,44 @@
 # Summary
 
-[Home](overview.md)
+- [Home](overview.md)
 
-# The homelab
+# Getting started
 
-- [What I host](services.md)
-- [How it works](architecture.md)
-- [My planned workspace](workspace.md)
+- [Prerequisites and local checks](getting-started/setup.md)
+- [Check a site](how-to/discovery.md)
+- [Read the inventory](inventory/overview.md)
 
-# Owner handbook
+# Concepts
 
-- [Find a task](operations.md)
-- [Run the lab](getting-started/setup.md)
-  - [Infrastructure discovery](how-to/discovery.md)
-  - [Provision and configure](how-to/provisioning.md)
-  - [Relocate the VN Terraform root](how-to/terraform-migration.md)
-  - [Release applications](how-to/deployment.md)
-  - [Recover production](how-to/recovery.md)
-- [Inventory](inventory/overview.md)
-  - [Services](inventory/services.md)
-  - [Application routes](inventory/releases.md)
-  - [Hardware and capacity](inventory/hardware.md)
+- [How the lab works](architecture.md)
+- [Hosts and guests](concepts/compute.md)
+- [Networking](concepts/networking.md)
+- [Public access](concepts/services.md)
+- [Storage](concepts/storage.md)
+- [Backups](concepts/backup-and-dr.md)
+- [Monitoring](concepts/observability.md)
+- [Failure scenarios](concepts/reliability.md)
+- [Infrastructure as code](concepts/management.md)
+
+# How-to guides
+
+- [Maintain the lab](operations.md)
+- [Configure guests and replace hosts](how-to/provisioning.md)
+- [Move Terraform state](how-to/terraform-migration.md)
+- [Recover from an outage](how-to/recovery.md)
+- [Secure the lab](security/remediation.md)
+  - [Isolate networks](security/network-isolation.md)
+
+# Reference
+
+- [Architecture diagrams](concepts/platform.md)
+- [Hardware and capacity](inventory/hardware.md)
   - [Guests](inventory/compute.md)
   - [Disks](inventory/storage.md)
   - [Network access](inventory/network.md)
-- [Architecture in detail](concepts/platform.md)
-  - [Ownership and automation](concepts/management.md)
-  - [Compute and quorum](concepts/compute.md)
-  - [Networks](concepts/networking.md)
-  - [Service traffic](concepts/services.md)
-  - [Storage and replication](concepts/storage.md)
-  - [Backup and disaster recovery](concepts/backup-and-dr.md)
-  - [Observability](concepts/observability.md)
-  - [Reliability](concepts/reliability.md)
-- [Security](security/remediation.md)
-  - [Network isolation](security/network-isolation.md)
+  - [Ports and dependencies](inventory/services.md)
+  - [Routes](inventory/releases.md)
+- [December 2026 baseline](baseline.md)
 - [Evidence and audits](reference/discovery-evidence.md)
   - [Archived operator captures](reference/archived-captures.md)
   - [Hardware](reference/hardware.md)
@@ -56,5 +60,3 @@
   - [ADR-008 · Cloudflare Free-only edge](decisions/ADR-008-edge-free-only.md)
   - [ADR-009 · Replaceable Proxmox hardware](decisions/ADR-009-hardware-replacement.md)
 - [Roadmap](roadmap.md)
-  - [Kepler rollout with OpenBranch online](kepler-rollout.md)
-  - [December 2026 baseline](baseline.md)

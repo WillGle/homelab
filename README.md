@@ -1,18 +1,23 @@
-# Kepler — Private Cloud
+# Kepler Homelab
 
-Kepler is my Proxmox homelab. I host applications in Vietnam and plan to use a third machine in Canada for off-site backups.
+**[Overview](docs/src/overview.md) • [Get started](docs/src/getting-started/setup.md) • [Maintenance](docs/src/operations.md)**
 
-[Tour the lab](docs/src/overview.md) · [Owner handbook](docs/src/operations.md) · [Service catalog](docs/src/inventory/services.md)
+I use Proxmox to run a homelab across two sites. Mini runs my live guests
+in Vietnam. Ryzen gives me a place to test changes and restore backups.
+I plan to keep off-site backups on Lenovo in Canada.
 
-| Domain | Responsibility |
+## Repository
+
+| Directory | What's inside |
 | --- | --- |
-| [`infra/`](infra/) | Stable inventory, Proxmox guest provisioning, OS configuration and discovery |
-| [`platform/`](platform/README.md) | Shared identity, secrets, logging, dashboard and backup candidates |
-| [`apps/`](apps/README.md) | Application deployment boundaries and integration |
-| [`docs/`](docs/src/overview.md) | Architecture, operation, evidence and decisions |
-| [`tests/`](tests/README.md) | Offline verification, live checks and reliability exercises |
+| [infra](infra/) | Host inventory, Terraform and Ansible |
+| [docs](docs/src/SUMMARY.md) | Setup, architecture and recovery guides |
+| [tests](tests/README.md) | Local checks, live checks and recovery drills |
+| [platform](platform/README.md) | Shared tools |
+| [apps](apps/README.md) | Workload definitions |
 
-Run `just` for available commands. For tools, local credentials and first
-checks, see [Getting started](docs/src/getting-started/setup.md). Review the
-[Terraform migration report](docs/src/how-to/terraform-migration.md) before
-using existing production state with the relocated VN root.
+Run `just` to list commands. Run `just docs` to build the handbook at
+`docs/book/index.html`.
+
+Before planning changes to existing guests in Vietnam, check the
+[Terraform state migration](docs/src/how-to/terraform-migration.md).

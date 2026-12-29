@@ -71,20 +71,11 @@ Verify the private path from Ryzen to the same origin before adding a
 second connector. This protects against a connector failure. Losing Mini
 would still take production offline.
 
-### Test releases on Ryzen
+### Manage the hosts
 
-```mermaid
-flowchart TB
-    CI[GitHub Actions] -.-> Stage[Test pinned release on Ryzen]
-    Stage -.-> Review{Checks pass?}
-    Review -.->|No| Stop[Stop release]
-    Review -.->|Yes| Approve[Administrator approval]
-    Approve -.-> Prod[Deploy on Mini]
-```
-
-See the [release procedure](../how-to/deployment.md) for the checks and rollback steps.
-I use the Proxmox web interface and Ansible across sites. Terraform currently
-manages resources in Vietnam. See [who manages each resource](management.md).
+I inspect both sites in Proxmox and use Ansible to configure guests.
+Terraform manages selected resources in Vietnam. Check [ownership](management.md)
+before making a change.
 
 ### Recover locally or off site
 

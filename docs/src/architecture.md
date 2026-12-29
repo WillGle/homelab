@@ -1,22 +1,39 @@
-# How it works
+# How the lab works
 
-Two small computers in Vietnam share the work. **Mini** serves live traffic.
-**Ryzen** runs test versions of applications and gives me somewhere to
-practice restoring backups.
+I run each Proxmox host independently. A **guest** is a virtual machine
+or Linux container running on a host.
 
-Both run Proxmox, which lets me divide each machine into virtual machines
-and containers. Terraform creates the guests I manage as code. Ansible
-configures them.
+## Network
 
-## Opening OpenBranch
+```mermaid
+flowchart TD
+    Internet --> Tunnel[Cloudflare Tunnel]
+    Tunnel --> Gateway[Gateway on Mini]
+    Gateway --> Guests[Live guests on Mini]
+    Admin[My workstation] --> Private[Private LAN or Tailscale]
+    Private --> Mini
+    Private --> Ryzen
+    Admin --> VPN[Tailscale]
+    VPN --> Lenovo[Lenovo in Canada]
+```
 
-1. Your browser connects to Cloudflare over HTTPS.
-2. Cloudflare sends the request through a tunnel to Mini.
-3. Caddy, the web server on Mini's gateway, reads the hostname and forwards the request through a relay to OpenBranch.
-4. OpenBranch reads its data from PostgreSQL and returns the page.
+Public traffic enters through the gateway container on Mini.
+I use a private connection to manage Proxmox. Each host connects its
+guests to the physical network through a bridge called `vmbr0`.
 
-The gateway and OpenBranch run in separate containers on the same computer.
-If Mini goes offline, both go down. Ryzen gives me a place to restore a
-backup, but it doesn't take over automatically.
+## Storage
 
-[Where I want to take the lab next](workspace.md)
+Each host keeps guest disks on its own SSD. Moving a guest between hosts
+means moving its data too. The [disk inventory](inventory/storage.md)
+shows which guests share a disk.
+
+## What happens if a machine fails?
+
+| Failure | Impact |
+| --- | --- |
+| Mini stops | The gateway and live guests go offline together. |
+| Ryzen stops | Testing, local backup jobs and backup checks on Ryzen stop. |
+| The Vietnam gateway fails | Both hosts can lose internet access. |
+
+Ryzen can run a restore drill. It doesn't take over automatically.
+See [backup coverage](concepts/backup-and-dr.md) before relying on a copy.

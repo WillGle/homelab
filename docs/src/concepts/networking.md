@@ -2,11 +2,11 @@
 
 Use the private network for administration. Public web requests enter through Cloudflare Tunnel.
 
-**CURRENT** based on [network inventory](../reference/network.md). [Service traffic](services.md) owns application routing. See [network ADRs](../decisions/ADR-004-network.md).
-
 ## Network topology
 
-**Current · routing and access.** Solid links are public ingress or physical/LAN paths. Dotted links are observed Tailscale overlay paths. Native address families refer to host uplinks.
+Solid lines show public traffic and local connections. Dotted lines show
+Tailscale connections. See the [network inventory](../reference/network.md)
+for addresses and the [gateway guide](services.md) for routing.
 
 ```mermaid
 flowchart LR

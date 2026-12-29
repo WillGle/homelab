@@ -1,12 +1,14 @@
-# Management architecture
+# Infrastructure as code
 
-Use the Proxmox web interface for inspection. Check the table below before changing a resource.
-
-The operating model is **ACCEPTED** as user policy. Runtime coverage is partial. See [management ADR](../decisions/ADR-001-management.md), [provisioning](../how-to/provisioning.md) and [drift](../reference/configuration-drift.md).
+I use Proxmox to inspect a host. Before changing it, I check which
+resources Terraform and Ansible already manage. The table below lists
+who can change each resource.
 
 ## Management and automation flow
 
-**Current mechanisms and target coverage.** Solid paths describe established tooling and current scope. Dashed paths depict desired coverage and emergency reconciliation.
+Solid lines show what works today. Dashed lines show planned automation
+and how to record emergency changes. See the [management decision](../decisions/ADR-001-management.md)
+and [known differences](../reference/configuration-drift.md).
 
 ```mermaid
 flowchart LR

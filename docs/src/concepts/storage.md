@@ -1,12 +1,13 @@
-# Storage architecture
+# Storage
 
-Guest disks are local to each host. A disk failure can take several guests offline.
-
-See [actual storage](../reference/storage.md), [backup retention and restore](backup-and-dr.md) and [storage ADR](../decisions/ADR-003-storage.md). Current volumes are **OBSERVED**. Replication and offline retention options are **PROPOSED**.
+Mini and Ryzen each store guest disks on a local SSD. If the SSD fails,
+several guests can go offline at once.
 
 ## Storage and replication topology
 
-**Current and proposed · volumes, device failure domains and candidate copies.** Solid edges show current backing. Dotted edges show an unselected future path.
+Solid lines show where data lives today. Dotted lines show possible
+future copies. See the [disk inventory](../reference/storage.md) and
+[backup coverage](backup-and-dr.md).
 
 ```mermaid
 flowchart TB
@@ -22,4 +23,8 @@ A failed Mini SATA SSD affects all Mini guest roots even with its NVMe boot disk
 
 ## Capacity checks
 
-Track thin data and metadata growth, filesystem reserve and free restore workspace separately. Preserve any existing USB data before assigning devices. Keep shared files and media independent of required production state. Compare application backups, replicated local guest volumes and shared storage using the measured IO, lag and failure budget in the ADR.
+- Check both data and metadata use in each thin pool.
+- Leave room for the host filesystem and a temporary restore.
+- Back up existing USB files before reusing a disk.
+- Compare disk speed, copy delays and recovery time before choosing
+  a [replication method](../decisions/ADR-003-storage.md).

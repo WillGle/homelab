@@ -1,23 +1,25 @@
-# Owner handbook
+# Maintain the lab
 
-For an outage, start with the [incident procedure](how-to/recovery.md#incident-procedure).
-For a restore drill, use the [OpenBranch backup and isolated restore guide](how-to/recovery.md#openbranch-backup-and-isolated-restore).
+> **Outage?** Follow the [incident procedure](how-to/recovery.md#incident-procedure).
+> Keep the old guest isolated before starting another copy that can write data.
 
-## Find a service
+## Before a change
 
-Start with the [service catalog](inventory/services.md) to identify the host
-and guest. Check [routes](inventory/releases.md) and
-[listener ports](reference/network.md#mini-and-ryzen-service-ports) before testing access.
+1. [Check the site](how-to/discovery.md). Match the host, guest ID and disk to the [inventory](inventory/overview.md).
+2. Check [which tool manages the resource](concepts/management.md).
+3. Find a recent backup and confirm you can restore it.
 
-## Make a change
+## Common tasks
 
-- **New workstation** — Run the [local checks](getting-started/setup.md). Keep the existing `plank` names in paths, service IDs and environment variables.
-- **Infrastructure** — [Discover the site](how-to/discovery.md), review [who manages each resource](concepts/management.md) and check the [VN state migration](how-to/terraform-migration.md) before [provisioning](how-to/provisioning.md).
-- **Application** — Follow the [release procedure](how-to/deployment.md). For changes that must keep OpenBranch online, use the [phased rollout](kepler-rollout.md).
-- **Inventory** — [Update the source catalog and regenerate the tables](inventory/overview.md).
+| Task | Guide |
+| --- | --- |
+| Update host records | [Refresh the inventory](inventory/overview.md#update-the-inventory) |
+| Change a guest | [Review the plan and configure the guest](how-to/provisioning.md#review-and-configure-a-guest) |
+| Change a bridge | [Check the host network](how-to/provisioning.md#reconcile-a-proxmox-node-network) |
+| Replace hardware | [Install](how-to/provisioning.md#provision-one-bare-metal-candidate) and [enroll a node](how-to/provisioning.md#enroll-or-replace-a-node) |
+| Practice recovery | [Restore a backup in isolation](how-to/recovery.md#test-a-restore-in-isolation) |
 
-## Review the lab
+## After a change
 
-Use the Proxmox web UI to inspect the hosts. Compare live state with the
-[December 2026 baseline](baseline.md) and check [known gaps](reference/gap-analysis.md)
-before planning work. The [roadmap](roadmap.md) tracks outstanding tasks.
+Check the guest in Proxmox, test access from another machine and confirm
+the next backup is scheduled. Record what changed and how to undo it.

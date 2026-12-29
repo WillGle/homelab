@@ -1,11 +1,10 @@
-# Read-only infrastructure discovery
+# Check a site
 
-## Collect one site at a time
+Discovery reads the hosts without changing them. It checks each host name
+and saves private logs on your workstation. Only your account can read them.
 
-Run discovery from a controller with verified SSH host keys and access
-to the existing private management paths. The overlay supplies endpoints by
-canonical identity. The discovery play verifies the remote host name and
-writes mode-0600 logs under a private temporary directory.
+Use the [private connection file](../getting-started/setup.md#check-a-live-site)
+you tested earlier. Pick one site, Vietnam (`vn`) or Canada (`ca`).
 
 ```sh
 just discover vn /absolute/path/to/connections.yml
@@ -14,27 +13,28 @@ just discover ca /absolute/path/to/connections.yml
 
 ## Review the results
 
-1. **Run details.** Record UTC time, checkout and Terraform state serial. Keep private logs out
-   of Git and review per-section exit statuses. Standalone PVE reports no
-   Corosync configuration through a nonzero exit. SMART polling uses
-   `-n standby`. A skipped or unsupported device remains unknown.
-2. **Redaction.** Review PVE GETs and system output. Redact management addresses, MACs,
-   serials, peer details and guest configuration before publishing observations.
-   Record provenance and timestamps in the [evidence index](../reference/discovery-evidence.md).
-3. **Network paths.** Revalidate overlay paths with three `tailscale ping --c=3 --timeout=3s
-   --until-direct=false <peer>` samples per direction. Use eight bounded
-   ordinary ICMP samples between the known Vietnam LAN endpoints. Run these
-   through Ansible raw against an explicit inventory host. Record first-probe
-   outliers separately. Use a known static endpoint and explicit rate and time
-   caps for any transfer sample.
-4. **Configuration drift.** Compare the recorded guest configurations, status and RRD with Terraform
-   state addresses and declared Ansible groups. Review [configuration
-   drift](../reference/configuration-drift.md) and [plan actions](terraform-migration.md).
-   Only read running guests when confirming application status. Record intended
-   backup schedule, observed recovery point and verified restore separately.
-5. **GPU host.** Collect specialized-compute facts when the node is already available. Its
-   documented CPU and GPU are represented in inventory and it is outside the
-   discovery target group.
+1. Record the UTC time, Git revision and Terraform state serial.
+2. Check each command's exit status. A standalone host may report missing
+   Corosync configuration. SMART skips sleeping disks. Mark skipped or
+   unsupported disks as unknown.
+3. Compare running guests, resource use and disks with the [inventory](../inventory/overview.md),
+   Terraform state and Ansible groups. Record [differences](../reference/configuration-drift.md).
+4. Record the backup schedule, latest successful copy and last tested restore separately.
+
+Keep raw logs outside Git. Remove private addresses, MACs, serial numbers,
+peer details and guest configuration before adding dated results to the
+[evidence index](../reference/discovery-evidence.md).
+
+## Check network paths
+
+Use Ansible's raw module with an explicit host. Test both directions.
+
+- For Tailscale, run `tailscale ping --c=3 --timeout=3s --until-direct=false <peer>`.
+- On the Vietnam LAN, send eight ICMP pings between known hosts.
+- Record any first-probe delay separately. For transfer tests, use a known
+  static endpoint and limit the rate and duration.
+
+The GPU host is outside the discovery group. Check it separately when it's online.
 
 ## Sources to check
 

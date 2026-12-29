@@ -1,10 +1,65 @@
 # Incident response and recovery
 
-For an outage, go to the [incident procedure](#incident-procedure).
-For a drill, use the capture and isolated restore commands below. The
-site recovery procedure is **PROPOSED**. Execute mutating recovery steps only
-during an authorized incident or rehearsal. See [failure matrix](../concepts/reliability.md#failure-scenario-matrix)
-and [backup contract](../concepts/backup-and-dr.md).
+**For an outage**, start with step 1 below. **For a drill**, jump to
+[backup and restore](#openbranch-backup-and-isolated-restore) or the
+[recovery kit](#independent-bootstrap-kit).
+
+Site recovery is still a proposal. Only make changes during an authorized
+incident or rehearsal. Check the [failure scenarios](../concepts/reliability.md#failure-scenario-matrix)
+and [backup coverage](../concepts/backup-and-dr.md).
+
+## Incident procedure
+
+### 1. Identify the outage
+
+Record the first bad external sample in UTC. Check public HTTPS from an independent network, then UI/API reachability, the reverse forward, app readiness, PostgreSQL and storage. Establish the affected layer and identify which origin can write.
+
+### 2. Isolate the old writer
+
+Choose in-place repair when data is intact and the outage permits it. Before restoring or changing ingress, fence the previous writer using independently verified isolation. If control or fencing cannot be confirmed, keep the candidate isolated and escalate.
+
+### 3. Choose a recovery point
+
+Select a checksum-verified consistent point. Calculate its age at the failure timestamp. Confirm destination capacity, host credentials, archived configuration and access to secrets. Use Ryzen for the local path if capacity is confirmed. Use Canada only with an approved usable copy and independent edge access.
+
+### 4. Test the restored guest
+
+Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, worker state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.
+
+### 5. Switch traffic to Canada if approved
+
+After verification, fencing and approval, switch the reviewed proxied
+DNS record to the separate Canada tunnel. Keep the previous record.
+Test DNS, TLS and expected application behavior from outside the
+affected site. Confirm a single write-capable origin, observe errors
+and record elapsed service recovery and recovered point.
+[Edge policy](../decisions/ADR-008-edge-free-only.md)
+
+### 6. Roll back or return to Vietnam
+
+For rollback before new writes, retain isolation and restore the previous route only to a healthy, verified sole writer. Once the recovery site has accepted writes, freeze or fence it, capture a final consistent transfer, restore and validate Vietnam, then return ingress and check single-writer operation again.
+
+## Production failure and recovery flow
+
+**PROPOSED · incident decision and site boundaries.** The local isolated
+validation path is implemented. Live gateway recovery and Canada promotion
+still require rehearsals. Branch labels describe trigger conditions.
+
+```mermaid
+flowchart TB
+    E[External alert] --> T{Identify the writer}
+    T -->|Safe to repair| M[Repair Mini in place]
+    T -->|Replacement needed| F[Fence previous writer]
+    F -->|Local capacity| R[Isolated restore on Ryzen]
+    F -->|Approved off-site copy| C[Isolated restore on Lenovo]
+    R --> V{Data, app and ingress healthy?}
+    C --> V
+    M --> V
+    V -->|Sole writer verified| U[Open route and test externally]
+    V -->|Any check fails| H[Keep isolated and escalate]
+```
+
+After geographic recovery, freeze and transfer new writes before [returning traffic to Vietnam](#6-roll-back-or-return-to-vietnam).
 
 ## OpenBranch backup and isolated restore
 
@@ -167,59 +222,6 @@ matched all nine capture artifacts, ten original file references, and
 three captured image identities. An attempted duplicate preserved the
 original ciphertext. Operational key custody, transfer, and Lenovo
 restore remain gated.
-
-## Incident procedure
-
-### 1. Identify the outage
-
-Record the first bad external sample in UTC. Check public HTTPS from an independent network, then UI/API reachability, the reverse forward, app readiness, PostgreSQL and storage. Establish the affected layer and identify which origin can write.
-
-### 2. Isolate the old writer
-
-Choose in-place repair when data is intact and the outage permits it. Before restoring or changing ingress, fence the previous writer using independently verified isolation. If control or fencing cannot be confirmed, keep the candidate isolated and escalate.
-
-### 3. Choose a recovery point
-
-Select a checksum-verified consistent point. Calculate its age at the failure timestamp. Confirm destination capacity, host credentials, archived configuration and access to secrets. Use Ryzen for the local path if capacity is confirmed. Use Canada only with an approved usable copy and independent edge access.
-
-### 4. Test the restored guest
-
-Restore into an isolated guest. Verify PostgreSQL restoration, sample originals, application read/write acceptance against isolated data, worker state, application configuration and connector/reverse-forward readiness. Prevent job or email side effects during rehearsal.
-
-### 5. Switch traffic to Canada if approved
-
-After verification, fencing and approval, switch the reviewed proxied
-DNS record to the separate Canada tunnel. Keep the previous record.
-Test DNS, TLS and expected application behavior from outside the
-affected site. Confirm a single write-capable origin, observe errors
-and record elapsed service recovery and recovered point.
-[Edge policy](../decisions/ADR-008-edge-free-only.md)
-
-### 6. Roll back or return to Vietnam
-
-For rollback before new writes, retain isolation and restore the previous route only to a healthy, verified sole writer. Once the recovery site has accepted writes, freeze or fence it, capture a final consistent transfer, restore and validate Vietnam, then return ingress and check single-writer operation again.
-
-## Production failure and recovery flow
-
-**PROPOSED · incident decision and site boundaries.** The local isolated
-validation path is implemented. Live gateway recovery and Canada promotion
-still require rehearsals. Branch labels describe trigger conditions.
-
-```mermaid
-flowchart TB
-    E[External alert] --> T{Identify the writer}
-    T -->|Safe to repair| M[Repair Mini in place]
-    T -->|Replacement needed| F[Fence previous writer]
-    F -->|Local capacity| R[Isolated restore on Ryzen]
-    F -->|Approved off-site copy| C[Isolated restore on Lenovo]
-    R --> V{Data, app and ingress healthy?}
-    C --> V
-    M --> V
-    V -->|Sole writer verified| U[Open route and test externally]
-    V -->|Any check fails| H[Keep isolated and escalate]
-```
-
-After geographic recovery, freeze and transfer new writes before [returning traffic to Vietnam](#6-roll-back-or-return-to-vietnam).
 
 ## Independent bootstrap kit
 
